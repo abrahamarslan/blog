@@ -1,7 +1,7 @@
 ---
 import Logo from '../../assets/logo.svg';
 import PostCard from '../components/PostCard.astro';
-import { AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { AUTHOR, SITE_TITLE, TAGLINE } from '../consts';
 import Base from '../layouts/Base.astro';
 import { getPosts } from '../lib/posts';
 
@@ -19,9 +19,9 @@ const posts = (await getPosts()).slice(0, LATEST);
 			aria-label={SITE_TITLE}
 		/>
 	</h1>
-	<div class="rise mt-4" style="--i: 1">
-		<p class="type-lede">{SITE_DESCRIPTION}</p>
-		<p class="mt-1 text-muted">Written by <a class="inline-link" href="/about/">{AUTHOR}</a></p>
+	<div class="rise mt-8" style="--i: 1">
+		<p class="type-title">{TAGLINE}</p>
+		<p class="mt-3 text-muted">Written by <a class="inline-link" href="/about/">{AUTHOR}</a></p>
 	</div>
 
 	<section class="mt-14">
