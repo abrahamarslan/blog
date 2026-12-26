@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output and generated types
+dist/
+.astro/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Private notes
+docs/
+
+# Logs
+*.log
+
+# Editors and operating systems
+.idea/
+.DS_Store
+Thumbs.db
+*.swp

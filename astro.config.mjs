@@ -1,0 +1,49 @@
+// @ts-check
+import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig, fontProviders } from 'astro/config';
+
+export default defineConfig({
+	// Used for canonical URLs, RSS and the sitemap. Set SITE_URL when building for production.
+	site: process.env.SITE_URL ?? 'http://localhost:4321',
+	integrations: [mdx(), sitemap()],
+	vite: { plugins: [tailwindcss()] },
+	markdown: {
+		shikiConfig: {
+			themes: { light: 'github-light', dark: 'github-dark' },
+			// Emit both palettes as CSS variables; global.css picks one with light-dark().
+			defaultColor: false,
+		},
+	},
+	// Downloaded at build time and served from this site. Roles are assigned in global.css.
+	fonts: [
+		{
+			provider: fontProviders.google(),
+			name: 'Bricolage Grotesque',
+			cssVariable: '--font-bricolage',
+			weights: ['400 800'],
+			styles: ['normal'],
+			subsets: ['latin', 'latin-ext'],
+			fallbacks: ['system-ui', 'sans-serif'],
+		},
+		{
+			provider: fontProviders.google(),
+			name: 'Source Serif 4',
+			cssVariable: '--font-source-serif',
+			weights: ['400 700'],
+			styles: ['normal', 'italic'],
+			subsets: ['latin', 'latin-ext'],
+			fallbacks: ['Georgia', 'serif'],
+		},
+		{
+			provider: fontProviders.google(),
+			name: 'JetBrains Mono',
+			cssVariable: '--font-jetbrains',
+			weights: ['400 700'],
+			styles: ['normal'],
+			subsets: ['latin', 'latin-ext'],
+			fallbacks: ['ui-monospace', 'monospace'],
+		},
+	],
+});

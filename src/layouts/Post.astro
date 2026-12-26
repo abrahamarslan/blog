@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import Arrow from '../components/Arrow.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Tag from '../components/Tag.astro';
+import { type Post, readingMinutes } from '../lib/posts';
+import Base from './Base.astro';
+
+interface Props {
+	post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags, draft } = post.data;
+const jump =
+	'type-meta group inline-flex items-center gap-1.5 border border-border bg-surface py-1.5 pr-3.5 pl-2 transition-colors duration-300 hover:border-link hover:text-link';
+---
+
+<Base title={title} description={description} image={heroImage} type="article">
+	<a class={jump} href="/blog/"><Arrow direction="left" />All posts</a>
+	<article class="mt-10">
+		<header>
+			<p class="type-meta flex flex-wrap gap-x-4">
+				<FormattedDate date={pubDate} />
+				<span>{readingMinutes(post.body)} min read</span>
+				{updatedDate && <span>Updated <FormattedDate date={updatedDate} /></span>}
+				{draft && <strong>Draft</strong>}
+			</p>
+			<h1 class="type-title mt-2">{title}</h1>
+			<p class="type-lede mt-3">{description}</p>
+			{
+				tags.length > 0 && (
+					<ul class="mt-5 flex flex-wrap gap-2">
+						{tags.map((tag) => (
+							<li>
+								<Tag tag={tag} />
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</header>
+		{heroImage && <Image class="mt-10" width={1248} src={heroImage} alt="" />}
+		<div class="prose mt-10 border-t border-border pt-8"><slot /></div>
+	</article>
+	<div class="mt-14 flex justify-end">
+		<a class={jump} href="#top"><Arrow direction="up" />Back to top</a>
+	</div>
+</Base>

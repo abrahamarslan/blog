@@ -1,0 +1,16 @@
+---
+interface Props {
+	tag: string;
+	/** Number of posts, shown after the name. */
+	count?: number;
+}
+
+const { tag, count } = Astro.props;
+---
+
+<a
+	class="type-meta inline-flex gap-1.5 bg-accent px-2.5 py-1 text-on-accent underline-offset-4 hover:underline"
+	href={`/tags/${tag}/`}
+>
+	{tag}{count !== undefined && <span aria-label={`${count} ${count === 1 ? 'post' : 'posts'}`}>{count}</span>}
+</a>

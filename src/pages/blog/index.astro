@@ -1,0 +1,30 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import PostCard from '../../components/PostCard.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, groupByYear } from '../../lib/posts';
+
+const years = groupByYear(await getPosts());
+const intro = 'Everything published here, newest first.';
+---
+
+<Base title="Posts" description={intro}>
+	<PageHeader title="Posts" intro={intro} />
+	{years.length === 0 && <p>The first post is on its way.</p>}
+	<div class="space-y-12">
+		{
+			years.map(([year, posts]) => (
+				<section>
+					<h2 class="type-section">{year}</h2>
+					<ul class="mt-5 space-y-4">
+						{posts.map((post) => (
+							<li>
+								<PostCard post={post} year={false} />
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</div>
+</Base>

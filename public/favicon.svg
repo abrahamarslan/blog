@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 116 116">
+  <style>
+    @media (prefers-color-scheme: dark) { #t { fill: #E8EDFC; } #b { fill: #8FA9FF; } }
+  </style>
+  <!-- Every stroke is 12 units. The bowl tucks under the stem so no seam shows. -->
+  <path id="b" fill="#3A5FD9" d="M36 52H96V90A26 26 0 0 1 70 116H36V104H70A14 14 0 0 0 84 90V64H36Z" />
+  <path id="t" fill="#0F2C82" d="M30 0H42V116H30V36H0V24H30Z" />
+</svg>

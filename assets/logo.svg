@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1209 350" width="1209" height="350" role="img" aria-label="techblueprint. wordmark logo">
+  <style>
+    @media (prefers-color-scheme: dark) { #word-tech { fill: #E8EDFC; } #word-blueprint { color: #8FA9FF; } #internal-blueprint-lines { stroke: #0A1129; } #drafting-guides, #crosshairs { stroke: #8FA9FF; } }
+  </style>
+  <g id="drafting-guides" stroke="#3A5FD9" stroke-opacity="0.4" stroke-width="0.9" fill="none">
+    <path d="M 390 80 H 1145 M 390 130 H 1145 M 390 220 H 1145 M 740 270 H 790" />
+    <path d="M 414 62 V 238 M 504 114 V 238 M 519 62 V 238 M 537 62 V 238 M 557 114 V 238 M 637 114 V 238 M 651 114 V 238 M 741 114 V 238 M 756 114 V 288 M 846 114 V 238 M 861 114 V 238 M 922 76 V 238 M 940 76 V 238 M 960 114 V 238 M 1040 114 V 238 M 1048 76 V 238 M 1101 114 V 238" />
+  </g>
+  <g id="word-tech" fill="#0B1536" fill-rule="evenodd">
+    <path transform="translate(80,0)" d="M 15 94 H 26 V 130 H 45 V 141 H 26 V 194 A 15 15 0 0 0 41 209 H 47 V 220 H 41 A 26 26 0 0 1 15 194 V 141 H 0 V 130 H 15 Z" />
+    <path transform="translate(130,0)" d="M 83.97 197.5 A 45 45 0 1 1 90 175 H 11 A 34 34 0 0 0 74.44 192 Z M 77.5 165 A 34 34 0 0 0 12.5 165 Z" />
+    <path transform="translate(232,0)" d="M 81.86 200.81 A 45 45 0 1 1 81.86 149.19 L 72.85 155.5 A 34 34 0 1 0 72.85 194.5 Z" />
+    <path transform="translate(324,0)" d="M 0 80 H 11 V 140.1 A 36 36 0 0 1 72 166 V 220 H 61 V 166 A 25 25 0 0 0 11 166 V 220 H 0 Z" />
+  </g>
+  <!-- Each letter is its centre line drawn 18 units wide; internal-blueprint-lines repeats the same paths. -->
+  <g id="word-blueprint" color="#0F2C82" stroke="currentColor" stroke-width="18" fill="none">
+    <path d="M 423 80 V 220 M 423 175 A 36 36 0 1 1 495 175 A 36 36 0 1 1 423 175" />
+    <path d="M 528 80 V 220" />
+    <path d="M 566 130 V 180 A 31 31 0 0 0 628 180 M 628 130 V 220" />
+    <path d="M 660 175 H 732 A 36 36 0 1 0 726.53 194.08" />
+    <path d="M 765 130 V 270 M 765 175 A 36 36 0 1 1 837 175 A 36 36 0 1 1 765 175" />
+    <path d="M 870 130 V 220 M 870 170 A 31 31 0 0 1 901 139 H 913" />
+    <path d="M 931 94 V 112 M 931 130 V 220" />
+    <path d="M 969 130 V 220 M 969 170 A 31 31 0 0 1 1031 170 V 220" />
+    <path d="M 1072 94 V 190 A 21 21 0 0 0 1093 211 H 1101 M 1048 139 H 1100" />
+    <rect x="1111" y="202" width="18" height="18" fill="currentColor" stroke="none" />
+  </g>
+  <g id="internal-blueprint-lines" stroke="#F6F8FD" stroke-width="1.3" fill="none">
+    <path d="M 423 80 V 220 M 423 175 A 36 36 0 1 1 495 175 A 36 36 0 1 1 423 175" />
+    <path d="M 528 80 V 220" />
+    <path d="M 566 130 V 180 A 31 31 0 0 0 628 180 M 628 130 V 220" />
+    <path d="M 660 175 H 732 A 36 36 0 1 0 726.53 194.08" />
+    <path d="M 765 130 V 270 M 765 175 A 36 36 0 1 1 837 175 A 36 36 0 1 1 765 175" />
+    <path d="M 870 130 V 220 M 870 170 A 31 31 0 0 1 901 139 H 913" />
+    <path d="M 931 94 V 112 M 931 130 V 220" />
+    <path d="M 969 130 V 220 M 969 170 A 31 31 0 0 1 1031 170 V 220" />
+    <path d="M 1072 94 V 190 A 21 21 0 0 0 1093 211 H 1101 M 1048 139 H 1100" />
+  </g>
+  <path id="crosshairs" stroke="#3A5FD9" stroke-opacity="0.7" fill="none" d="M 453 175 H 465 M 459 169 V 181 M 591 180 H 603 M 597 174 V 186 M 795 175 H 807 M 801 169 V 181 M 994 170 H 1006 M 1000 164 V 176" />
+</svg>

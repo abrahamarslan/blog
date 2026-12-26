@@ -1,0 +1,64 @@
+---
+import LogoShort from '../../assets/logo-short.svg';
+import Logo from '../../assets/logo.svg';
+import { SITE_TITLE } from '../consts';
+
+const links = [
+	{ href: '/blog/', label: 'posts' },
+	{ href: '/tags/', label: 'tags' },
+	{ href: '/about/', label: 'about' },
+];
+const path = Astro.url.pathname;
+// The home page already shows the full logo, so its header uses the short one.
+const isHome = path === '/';
+---
+
+<header class="sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
+	<div class="wrap flex items-center justify-between gap-6 py-4">
+		<a class="brand" href="/" aria-label={`${SITE_TITLE} home`}>
+			{/* These viewBoxes trim the empty margin around each logo. */}
+			{
+				!isHome && (
+					<Logo
+						class="hidden sm:block"
+						viewBox="80 78 1049 194"
+						width={195}
+						height={36}
+						aria-hidden="true"
+					/>
+				)
+			}
+			<LogoShort
+				class={isHome ? 'block' : 'block sm:hidden'}
+				viewBox="0 0 96 116"
+				width={30}
+				height={36}
+				aria-hidden="true"
+			/>
+		</a>
+		<nav aria-label="Main">
+			<ul class="flex">
+				{
+					links.map(({ href, label }) => (
+						<li class="not-first:before:mx-2 not-first:before:text-muted not-first:before:content-['/'/'']">
+							<a
+								href={href}
+								aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}
+								class="py-2 text-muted underline-offset-[0.35em] transition-colors hover:text-link aria-[current]:text-primary aria-[current]:underline aria-[current]:decoration-accent aria-[current]:decoration-2"
+							>
+								{label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</div>
+</header>
+
+<style>
+	/* The drafting lines are too fine to read at header size. */
+	.brand :global(:is(#drafting-guides, #internal-blueprint-lines, #crosshairs)) {
+		display: none;
+	}
+</style>

@@ -1,0 +1,18 @@
+---
+interface Props {
+	date: Date;
+	/** Leave out the year where a heading already gives it. */
+	year?: boolean;
+}
+
+const { date, year = true } = Astro.props;
+// Frontmatter dates parse as UTC midnight, so format in UTC to keep the day as written.
+const text = date.toLocaleDateString('en-GB', {
+	year: year ? 'numeric' : undefined,
+	month: 'short',
+	day: 'numeric',
+	timeZone: 'UTC',
+});
+---
+
+<time datetime={date.toISOString()}>{text}</time>

@@ -1,0 +1,21 @@
+---
+interface Props {
+	direction?: 'right' | 'left' | 'up';
+}
+
+const { direction = 'right' } = Astro.props;
+const turn = { right: '', left: 'rotate-180', up: '-rotate-90' }[direction];
+---
+
+{/* A chevron that grows a shaft when the nearest `group` is hovered or focused. */}
+<svg
+	viewBox="0 0 24 24"
+	class:list={['size-5 shrink-0 fill-none stroke-current stroke-2', turn]}
+	aria-hidden="true"
+>
+	<path
+		d="M5 12h14"
+		class="origin-right scale-x-0 transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:scale-x-100 group-focus-visible:scale-x-100"
+	></path>
+	<path d="m12 5 7 7-7 7"></path>
+</svg>

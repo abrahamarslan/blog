@@ -1,0 +1,27 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import Tag from '../../components/Tag.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/posts';
+
+const counts = new Map<string, number>();
+for (const { data } of await getPosts()) {
+	for (const tag of new Set(data.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts].sort(([a], [b]) => a.localeCompare(b));
+const intro = 'Browse posts by topic.';
+---
+
+<Base title="Tags" description={intro}>
+	<PageHeader title="Tags" intro={intro} />
+	{tags.length === 0 && <p>No tags yet.</p>}
+	<ul class="flex flex-wrap gap-2">
+		{
+			tags.map(([tag, count]) => (
+				<li>
+					<Tag tag={tag} count={count} />
+				</li>
+			))
+		}
+	</ul>
+</Base>
