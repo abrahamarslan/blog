@@ -1,0 +1,47 @@
+---
+import { type Reading, books, reading } from '../books';
+import FormattedDate from '../components/FormattedDate.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { GOODREADS_URL } from '../consts';
+import Base from '../layouts/Base.astro';
+
+const intro = 'The few that changed how I decide, and what each one changed.';
+const now = reading as Reading | undefined;
+---
+
+<Base title="Books" description={intro}>
+	<PageHeader title="Books" intro={intro} />
+	{
+		now && (
+			<section class="mb-10 border border-border bg-surface px-5 py-4">
+				<p class="type-meta">
+					Reading since <FormattedDate date={new Date(now.since)} />
+				</p>
+				<h2 class="type-card mt-1">{now.title}</h2>
+				<p class="text-muted">{now.author}</p>
+			</section>
+		)
+	}
+	{
+		books.length === 0 && (
+			<p>
+				The list is on its way. Until then, you can find me on{' '}
+				<a class="inline-link" href={GOODREADS_URL}>
+					Goodreads
+				</a>
+				.
+			</p>
+		)
+	}
+	<ul class="divide-y divide-border">
+		{
+			books.map(({ title, author, changed }) => (
+				<li class="py-6 first:pt-0">
+					<h2 class="type-card">{title}</h2>
+					<p class="type-meta mt-0.5">{author}</p>
+					<p class="mt-2">{changed}</p>
+				</li>
+			))
+		}
+	</ul>
+</Base>

@@ -6,6 +6,7 @@ import { SITE_TITLE } from '../consts';
 const links = [
 	{ href: '/blog/', label: 'posts' },
 	{ href: '/tags/', label: 'tags' },
+	{ href: '/books/', label: 'books' },
 	{ href: '/about/', label: 'about' },
 ];
 const path = Astro.url.pathname;
@@ -40,7 +41,7 @@ const isHome = path === '/';
 			<ul class="flex">
 				{
 					links.map(({ href, label }) => (
-						<li class="not-first:before:mx-2 not-first:before:text-muted not-first:before:content-['/'/'']">
+						<li class="not-first:before:mx-2 max-[350px]:not-first:before:mx-1 not-first:before:text-muted not-first:before:content-['/'/'']">
 							<a
 								href={href}
 								aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}

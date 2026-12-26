@@ -29,7 +29,7 @@ draft: true                 # optional; hides the post from builds
 ---
 ```
 
-The site name, tagline and links are in `src/consts.ts`.
+The site name, tagline and links are in `src/consts.ts`. The book list is in `src/books.ts`.
 
 ## Design
 
