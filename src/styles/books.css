@@ -1222,6 +1222,41 @@
 		font: 400 max(0.75rem, 6.4cqw) / 1.25 var(--font-ui);
 	}
 }
+/* A drawing small enough for a phone to show whole. */
+.bp-small-plate {
+	margin-block: 2rem;
+	& .bp-drawing {
+		min-width: 0;
+		padding: 0.75rem 0;
+	}
+	& svg[viewBox] {
+		max-width: 27rem;
+		margin-inline: auto;
+	}
+	/* The drawing shrinks on a phone, so its labels grow to stay readable. */
+	@media (width < 30rem) {
+		& svg .bp-small {
+			font-size: 13px;
+		}
+	}
+	@media (width < 23rem) {
+		& svg .bp-small {
+			font-size: 17px;
+		}
+	}
+	& .hours rect {
+		fill: var(--tint);
+		stroke: var(--line);
+		stroke-width: 0.75;
+	}
+	& .hours .spent {
+		fill: var(--accent);
+		stroke: var(--accent-ink);
+	}
+}
+.prose + .bp-verdict {
+	margin-top: 2.5rem;
+}
 .bp-verdict {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));

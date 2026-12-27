@@ -35,8 +35,9 @@ const facts = [
 	{ name: 'Score', value: score !== undefined ? `${score}/10` : status === 'reading' ? 'When I finish' : 'Not scored', pips: score },
 	status === 'reading'
 		? { name: 'So far', value: progress ? `${progress.unit} ${progress.at} of ${progress.of}` : 'In progress' }
-		: { name: status === 'dnf' ? 'Stopped' : 'Read', value: finished ? finishedOn(finished) : 'No date' },
+		: finished && { name: status === 'dnf' ? 'Stopped' : 'Read', value: finishedOn(finished) },
 	data.depth && status !== 'reading' && { name: 'How', value: data.depth },
+	data.pages && notes.length === 0 && { name: 'Length', value: plural(data.pages, 'page') },
 	notes.length > 0 && { name: 'Inside', value: plural(notes.length, 'note') + (quotes > 0 ? `, ${plural(quotes, 'quote')}` : '') },
 ].filter((fact) => fact !== false && fact !== '' && fact !== undefined) as { name: string; value: string; pips?: number }[];
 const update = data.update ?? (status === 'dnf' ? `I didn’t finish this one${stopped ? `. I stopped at ${stopped}` : ''}.` : undefined);
@@ -129,8 +130,8 @@ const schema = {
 			<div class="bp-sections"><Fragment set:html={html} /></div>
 		</div>
 		<p class="source">
-			{quotes > 0 && `Quotes belong to ${authorsOf(book, 3)}. `}The notes are my own reading, not the author’s position. Found
-			a wrong page or a misquote? <a class="bp-link" href="/about/">Tell me</a> and I’ll log the correction below.
+			{quotes > 0 && `Quotes belong to ${authorsOf(book, 3)}. `}{notes.length > 0 ? 'The notes are' : 'This is'} my own reading, not {data.authors.length > 1 ? 'the authors’' : 'the author’s'} position. Found
+			something wrong? <a class="bp-link" href="/about/">Tell me</a> and I’ll log the correction below.
 		</p>
 		<TitleBlock entry={entry} title={title} number={ref} label="Book" share={`Notes on ${title}`} />
 	</article>

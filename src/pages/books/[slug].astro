@@ -37,6 +37,9 @@ for (const note of notes) {
 }
 const chapterNames = [...new Set(notes.flatMap(({ chapter }) => chapter ?? []))];
 
+// A short review speaks for itself. Headings only help once there's more on the page.
+const short = calls.length + data.chapters.length + notes.length === 0;
+
 const posts = await getCollection('blog');
 const related = data.related.flatMap((to) => {
 	if ('url' in to) return { href: to.url, label: new URL(to.url).hostname.replace(/^www\./, ''), title: to.title, why: to.why };
@@ -66,9 +69,11 @@ const groups = [
 	{
 		book.body?.trim() && (
 			<>
-				<h2 id="what-changed" data-short="What changed">
-					What changed in my thinking
-				</h2>
+				{!short && (
+					<h2 id="what-changed" data-short="What changed">
+						What changed in my thinking
+					</h2>
+				)}
 				<div class="prose">
 					<Content />
 				</div>
@@ -78,7 +83,7 @@ const groups = [
 	{
 		verdict.length > 0 && (
 			<>
-				<h2 id="verdict">The verdict</h2>
+				{!short && <h2 id="verdict">The verdict</h2>}
 				<div class="bp-verdict">
 					{verdict.map(({ name, reasons }) => (
 						<div>
