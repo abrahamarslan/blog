@@ -21,7 +21,7 @@ const { title, description, pubDate, draft } = post.data;
 	<div class="min-w-0 flex-1">
 		<Heading class="type-card">{title}</Heading>
 		<p class="mt-1 line-clamp-2 text-muted">{description}</p>
-		<p class="type-meta mt-2 flex gap-4">
+		<p class="type-meta bp-facts mt-2">
 			<FormattedDate date={pubDate} year={year} />
 			{draft && <strong>Draft</strong>}
 		</p>

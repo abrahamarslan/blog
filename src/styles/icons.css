@@ -1,0 +1,7 @@
+/* Lucide icons, for the places only CSS can reach. Components import the same files. */
+:root {
+	--icon-check: url('../../node_modules/lucide-static/icons/check.svg');
+	--icon-out: url('../../node_modules/lucide-static/icons/arrow-up-right.svg');
+	--icon-return: url('../../node_modules/lucide-static/icons/corner-up-left.svg');
+	--icon-chevron: url('../../node_modules/lucide-static/icons/chevron-up.svg');
+}

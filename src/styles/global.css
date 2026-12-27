@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './cursors.css';
+@import './icons.css';
 @import './blueprint.css';
 @import './sheet.css';
 @plugin '@tailwindcss/typography';

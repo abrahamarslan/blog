@@ -1,4 +1,8 @@
 ---
+import Out from 'lucide-static/icons/arrow-up-right.svg';
+import Right from 'lucide-static/icons/arrow-right.svg';
+import Up from 'lucide-static/icons/arrow-up.svg';
+
 interface Props {
 	direction?: 'right' | 'left' | 'up' | 'out';
 	/** A whole arrow, sized to the text beside it. The fonts have no arrows of their own. */
@@ -6,25 +10,32 @@ interface Props {
 }
 
 const { direction = 'right', inline = false } = Astro.props;
+const Whole = { right: Right, left: Right, up: Up, out: Out }[direction];
 const turn = { right: '', left: 'rotate-180', up: '-rotate-90', out: '-rotate-45' }[direction];
 ---
 
-{/* A chevron that grows a shaft when the nearest `group` is hovered or focused. */}
-<svg
-	viewBox="0 0 24 24"
-	class:list={[
-		'shrink-0 fill-none stroke-current stroke-2',
-		inline ? 'inline-block size-[1.35em] align-[-0.3em]' : 'size-5',
-		turn,
-	]}
-	aria-hidden="true"
->
-	<path
-		d="M5 12h14"
-		class:list={[
-			!inline &&
-				'origin-right scale-x-0 transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:scale-x-100 group-focus-visible:scale-x-100',
-		]}
-	></path>
-	<path d="m12 5 7 7-7 7"></path>
-</svg>
+{
+	inline ? (
+		<Whole
+			class:list={['inline-block size-[1.2em] shrink-0 align-[-0.2em]', direction === 'left' && turn]}
+			aria-hidden="true"
+		/>
+	) : (
+		/* Lucide's arrow-right as a chevron, which grows its shaft when the nearest `group` is
+		   hovered or focused. */
+		<svg
+			viewBox="0 0 24 24"
+			class:list={[
+				'size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]',
+				turn,
+			]}
+			aria-hidden="true"
+		>
+			<path
+				d="M5 12h14"
+				class="origin-right scale-x-0 transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:scale-x-100 group-focus-visible:scale-x-100"
+			/>
+			<path d="m12 5 7 7-7 7" />
+		</svg>
+	)
+}

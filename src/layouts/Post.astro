@@ -29,7 +29,7 @@ const jump =
 	<a class={jump} href="/blog/"><Arrow direction="left" />All posts</a>
 	<article class="bp-post mt-10">
 		<header>
-			<p class="bp-mono flex flex-wrap gap-x-4">
+			<p class="bp-mono bp-facts">
 				{facts.map((fact) => <span>{fact}</span>)}
 				<FormattedDate date={latest.date} />
 				<span>{Math.max(1, Math.round(minutes))} min read</span>
@@ -65,5 +65,6 @@ const jump =
 	</div>
 	<script>
 		import '../scripts/blueprint.js';
+		import '../scripts/share';
 	</script>
 </Base>

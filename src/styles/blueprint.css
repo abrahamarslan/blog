@@ -34,6 +34,36 @@
 	font: 400 0.8125rem/1.5 var(--font-code);
 	font-variant-numeric: tabular-nums;
 }
+/* Facts in a row, parted by a dimension line with an architect's tick. Each mark sits in the space
+   before its fact, and that space is clipped at the left edge, so no line starts or ends with one. */
+.bp-facts {
+	--gap: 2rem;
+	display: flex;
+	flex-wrap: wrap;
+	margin-left: calc(-1 * var(--gap));
+	clip-path: inset(0 0 0 var(--gap));
+	& > * {
+		position: relative;
+		padding-left: var(--gap);
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: calc(var(--gap) / 2 - 0.5rem);
+			width: 1rem;
+			height: 1px;
+			background: var(--line);
+			print-color-adjust: exact;
+		}
+		&::after {
+			left: calc(var(--gap) / 2 - 0.25rem);
+			width: 0.5rem;
+			background: var(--link);
+			rotate: -45deg;
+		}
+	}
+}
 
 /* ---------- Links ----------
    A quiet underline; on hover a ruler draws itself. Everything is a background, so it
@@ -73,10 +103,14 @@
 		}
 	}
 	&[href^='http']:not([href*='//techblueprint.org'], [href*='//www.techblueprint.org'])::after {
-		content: '\2197\FE0E' / ' (another site)';
-		margin-left: 0.15em;
-		font: 400 0.7em/1 var(--font-ui);
-		vertical-align: 0.3em;
+		content: '' / ' (another site)';
+		display: inline-block;
+		width: 0.8em;
+		height: 0.8em;
+		margin-left: 0.1em;
+		background: currentcolor;
+		mask: var(--icon-out) center / contain no-repeat;
+		vertical-align: 0.1em;
 	}
 }
 
@@ -579,7 +613,7 @@ sup:has(> [data-footnote-ref]) {
 		margin-top: 0.4rem;
 	}
 }
-/* The way back. Drawn here because some phones turn the plain arrow into an emoji. */
+/* The way back. */
 [data-footnote-backref] {
 	padding: 0.1rem 0.3rem;
 	color: var(--link);
@@ -588,8 +622,13 @@ sup:has(> [data-footnote-ref]) {
 	white-space: nowrap;
 	transition: background-color 120ms ease;
 	&::before {
-		content: '\21A9\FE0E';
-		font-size: 0.875rem;
+		content: '';
+		display: inline-block;
+		width: 0.9375rem;
+		height: 0.9375rem;
+		background: currentcolor;
+		mask: var(--icon-return) center / contain no-repeat;
+		vertical-align: -0.15rem;
 	}
 	& sup {
 		margin-left: 0.1em;
@@ -1152,16 +1191,15 @@ sup:has(> [data-footnote-ref]) {
 			/* Points up, and turns over when the list is open. */
 			&::after {
 				content: '';
-				width: 0.45rem;
-				height: 0.45rem;
-				margin: 0.2rem 0.15rem 0 0.25rem;
-				border: solid var(--link);
-				border-width: 1.5px 0 0 1.5px;
-				transform: rotate(45deg);
+				flex: none;
+				width: 1.125rem;
+				height: 1.125rem;
+				background: var(--link);
+				mask: var(--icon-chevron) center / contain no-repeat;
 				transition: transform 180ms var(--ease-draft);
 			}
 			&[aria-expanded='true']::after {
-				transform: translateY(-0.25rem) rotate(225deg);
+				transform: rotate(180deg);
 			}
 			&:focus-visible {
 				outline-offset: -3px;
@@ -1303,19 +1341,6 @@ sup:has(> [data-footnote-ref]) {
 				transform: scaleX(var(--read, 0));
 				transform-origin: left;
 			}
-			&::after {
-				content: '\25B2\FE0E' / '';
-				width: auto;
-				height: auto;
-				margin: 0;
-				border: 0;
-				color: var(--link);
-				font: 400 0.72rem/1 var(--font-code);
-				transform: none;
-			}
-			&[aria-expanded='true']::after {
-				transform: rotate(180deg);
-			}
 			& .no {
 				color: var(--primary);
 				font-weight: 500;
@@ -1424,7 +1449,13 @@ sup:has(> [data-footnote-ref]) {
 		content: counter(bp-section, decimal-leading-zero);
 	}
 	&.done::before {
-		content: '\2713' / 'Copied';
+		content: '' / 'Copied';
+		display: inline-block;
+		width: 1.1em;
+		height: 1.1em;
+		background: currentcolor;
+		mask: var(--icon-check) center / contain no-repeat;
+		vertical-align: -0.15em;
 	}
 	&:focus-visible {
 		color: var(--link);
@@ -2115,7 +2146,222 @@ sup:has(> [data-footnote-ref]) {
 	}
 }
 
+/* ---------- Sharing ----------
+   The title block's last row, and the bar that measures any words you select. share.ts runs both. */
+.bp-issue {
+	display: flex;
+	border-top: 1.5px solid var(--primary);
+	font: 500 0.9375rem/1.3 var(--font-ui);
+	& p {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 5.25rem;
+		margin: 0;
+		color: var(--muted);
+		font: 400 0.75rem/1.3 var(--font-code);
+	}
+	& :is(a, button) {
+		position: relative;
+		display: flex;
+		flex: 1 1 auto;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-height: 2.875rem;
+		padding: 0.5rem 0.6rem;
+		border: 0;
+		border-left: 1px solid var(--line);
+		cursor: var(--cur-dart, pointer);
+		&[hidden] {
+			display: none;
+		}
+	}
+	/* Beside the name, in space the cell already has, so ticking one moves nothing. */
+	& a span {
+		position: relative;
+	}
+	& [data-sent] span::after {
+		content: '' / ' (opened)';
+		position: absolute;
+		top: calc(50% - 0.5rem);
+		left: calc(100% + 0.25rem);
+		width: 1rem;
+		height: 1rem;
+		background: var(--accent-ink);
+		mask: var(--icon-check) center / contain no-repeat;
+		animation: bp-tick 240ms var(--ease-draft);
+	}
+	/* On a phone: the label, the main buttons, then the links two to a row. */
+	@media (width < 40rem) {
+		flex-wrap: wrap;
+		& p {
+			place-items: start;
+			width: 100%;
+			padding: 0.5rem 0.85rem 0.35rem;
+		}
+		& :is(a, button) {
+			flex-basis: 50%;
+			min-height: 3rem;
+			border-top: 1px solid var(--line);
+		}
+		& [data-copy] {
+			flex-basis: 100%;
+			border-left: 0;
+		}
+		& a:nth-of-type(odd),
+		& [data-share] {
+			border-left: 0;
+		}
+	}
+	&[data-sheet] {
+		& a {
+			display: none;
+		}
+		@media (width < 40rem) {
+			& :is([data-share], [data-copy]) {
+				flex: 1 1 0;
+			}
+			& [data-copy] {
+				border-left: 1px solid var(--line);
+			}
+		}
+	}
+}
+.bp-cut {
+	position: absolute;
+	z-index: 8;
+	display: flex;
+	width: max-content;
+	max-width: calc(100vw - 1.5rem);
+	border: 1.5px solid var(--primary);
+	background: var(--surface);
+	font: 500 0.9375rem/1.3 var(--font-ui);
+	user-select: none;
+	-webkit-user-select: none;
+	animation: bp-cut-in 180ms var(--ease-draft);
+	&[hidden] {
+		display: none;
+	}
+	& :is(a, button) {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-height: 2.5rem;
+		padding: 0.4rem 0.85rem;
+		border: 0;
+		cursor: var(--cur-dart, pointer);
+		&[hidden] {
+			display: none;
+		}
+		&:not([hidden]) ~ :is(a, button) {
+			border-left: 1px solid var(--line);
+		}
+	}
+	/* The dimension line, as wide as the words. */
+	& .line {
+		position: absolute;
+		top: calc(100% + 9px);
+		height: 1px;
+		background: var(--accent-ink);
+		pointer-events: none;
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			top: -5px;
+			width: 1px;
+			height: 11px;
+			background: var(--accent-ink);
+		}
+		&::after {
+			right: 0;
+		}
+	}
+	&[data-side='below'] .line {
+		top: -11px;
+	}
+	&[data-side='over'] .line {
+		display: none;
+	}
+	/* On a touch screen, in the place of the section bar. */
+	&[data-docked] {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 11;
+		width: auto;
+		max-width: none;
+		padding-bottom: env(safe-area-inset-bottom);
+		border-width: 1.5px 0 0;
+		--rise: 100%;
+		& :is(a, button) {
+			flex: 1 1 0;
+			min-height: 3.25rem;
+			padding-inline: 0.5rem;
+			-webkit-tap-highlight-color: transparent;
+		}
+		& .line {
+			display: none;
+		}
+	}
+}
+.bp-issue,
+.bp-cut {
+	& :is(a, button) {
+		color: var(--primary);
+		background: none;
+		font: inherit;
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease;
+		&:active {
+			background: color-mix(in srgb, var(--link) 22%, transparent);
+		}
+		@media (hover: hover) {
+			&:hover {
+				background: var(--tint);
+			}
+		}
+		&:focus-visible {
+			outline-offset: -3px;
+		}
+		&[data-done] {
+			color: var(--on-accent);
+			background: var(--accent);
+		}
+	}
+}
+@keyframes bp-tick {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+}
+@keyframes bp-cut-in {
+	from {
+		opacity: 0;
+		translate: 0 var(--rise, 4px);
+	}
+}
+/* The words a shared link points to. */
+::target-text {
+	color: inherit;
+	background: var(--wash-strong);
+}
+@media print {
+	.bp-issue,
+	.bp-cut {
+		display: none;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
+	.bp-cut,
+	.bp-issue [data-sent] span::after {
+		animation: none;
+	}
 	/* Colors may still ease; nothing moves. */
 	:is(.bp-link, .prose a:not([class]), .bp-mark-chisel),
 	.bp-leaders path,
@@ -2212,6 +2458,10 @@ sup:has(> [data-footnote-ref]) {
 	}
 	:where(.bp-link, .prose a:not([class]))[href^='http']::after {
 		content: ' (' attr(href) ')' !important;
+		display: inline !important;
+		margin: 0 !important;
+		background: none !important;
+		mask: none !important;
 		font: 400 8pt/1 var(--font-code);
 		vertical-align: baseline;
 		overflow-wrap: anywhere;

@@ -50,6 +50,7 @@ The site name, tagline and links are in `src/consts.ts`. The book list is in `sr
 ## Sharing and feeds
 
 - Every post gets its own 1200×630 card for shared links, drawn when the site is built by `src/lib/card.ts`. A post with a `heroImage` uses that instead, and all other pages share one card.
+- The title block's last row shares a post, and selecting words in a post offers a link that opens at those words. Both are in `src/scripts/share.ts`. They're plain links, with no scripts from other sites.
 - `/rss.xml` is the feed. `/rss/` explains it to people, and `public/rss.css` tidies the feed itself for anyone who opens it in a browser. It isn't an XSL stylesheet because browsers are dropping XSLT.
 
 ## Newsletter

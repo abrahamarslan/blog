@@ -3,6 +3,7 @@ import LogoShort from '../../assets/logo-short.svg';
 import { AUTHOR } from '../consts';
 import { type Post, drawingNumber, revisions } from '../lib/posts';
 import FormattedDate from './FormattedDate.astro';
+import ShareRow from './ShareRow.astro';
 
 interface Props {
 	post: Post;
@@ -49,4 +50,5 @@ const number = drawingNumber(post);
 		<div class="date"><dt>Date</dt><dd class="num"><FormattedDate date={latest.date} /></dd></div>
 		<div class="rev"><dt>Rev</dt><dd>{latest.letter}</dd></div>
 	</dl>
+	<ShareRow title={post.data.title} />
 </section>
