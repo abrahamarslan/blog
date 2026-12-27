@@ -29,9 +29,3 @@ export function revisions({ data }: Post) {
 		.map((revision, i) => ({ ...revision, letter: String.fromCharCode(65 + i) }))
 		.reverse();
 }
-
-/** Whole minutes at 220 words per minute, never less than one. */
-export function readingMinutes(body = '') {
-	const words = body.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
-	return Math.max(1, Math.round(words / 220));
-}

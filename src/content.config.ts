@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { SECTION_NAV_STYLES } from './consts';
 
 const blog = defineCollection({
 	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
@@ -16,6 +17,8 @@ const blog = defineCollection({
 			heroImage: z.optional(image()),
 			// Lowercase, hyphenated tags, so each one is a safe URL segment.
 			tags: z.array(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)).default([]),
+			// Overrides SECTION_NAV in consts.ts for this post.
+			sectionNav: z.enum(SECTION_NAV_STYLES).optional(),
 			// Drafts show in `npm run dev` and are left out of builds.
 			draft: z.boolean().default(false),
 		}),

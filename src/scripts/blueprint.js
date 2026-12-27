@@ -103,7 +103,7 @@
 	}
 
 	for (const h2 of document.querySelectorAll(
-		'.bp-post .prose h2[id]:not(#footnote-label), .bp-sections h2[id]:not(#footnote-label)',
+		'.bp-post .prose h2[id]:not(#footnote-label, .bp-stop), .bp-sections h2[id]:not(#footnote-label, .bp-stop)',
 	)) {
 		const link = make('a', 'bp-no');
 		link.href = `#${h2.id}`;
@@ -317,11 +317,191 @@
 		);
 	}
 
+	/* ---------- Section navigator ---------- */
+	const nav = document.querySelector('.bp-nav');
+	if (nav) {
+		const text = nav.parentElement;
+		const button = nav.querySelector('button');
+		const list = nav.querySelector('ol');
+		const now = button.querySelector('.now');
+		const number = button.querySelector('.no');
+		const lefts = nav.querySelectorAll('.left');
+		const share = nav.querySelector('.share');
+		const count = nav.querySelector('.count');
+		const links = [...list.querySelectorAll('a')];
+		const rows = [...list.children];
+		const parts = [...button.querySelectorAll('i')];
+		const heads = links.map((a) => a.hash !== '#top' && document.getElementById(decodeURIComponent(a.hash.slice(1))));
+		const words = rows.map((row) => Number(row.style.getPropertyValue('--n')));
+		const total = words.reduce((sum, n) => sum + n, 0);
+		const clamp = (n) => Math.min(1, Math.max(0, n));
+		const root = document.documentElement;
+
+		// Positions change only when the page does, so scrolling never has to measure anything.
+		let page;
+		const measure = () => {
+			const at = (el) => el.getBoundingClientRect().top + scrollY;
+			const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+			const max = Math.max(0, root.scrollHeight - innerHeight);
+			const tops = heads.map((head) => at(head || text));
+			const notes = text.querySelector('[data-footnotes]');
+			const end = notes ? at(notes) : at(text) + text.offsetHeight;
+			page = {
+				max,
+				tops,
+				end,
+				// Where a click on each section lands. The last ones can be past the end of the page.
+				lands: tops.map((top, i) => (heads[i] ? Math.min(max, Math.max(0, top - pad)) : 0)),
+				// Reading is done once the last line is 60% of the way down the screen.
+				finish: Math.min(max, Math.max(0, end - innerHeight * 0.6)),
+				rest: pad + (innerHeight - pad) * 0.2,
+			};
+			// A name too long for the margin can still be read by pointing at it.
+			for (const link of links) {
+				const name = link.querySelector('.name');
+				if (name.scrollWidth > name.clientWidth + 1 && name.clientWidth) link.title = name.textContent;
+				else link.removeAttribute('title');
+			}
+			update();
+			reveal();
+		};
+		// The reading line sits near the top of the screen. Over the last screenful it moves down to
+		// meet the end of the text, so every section gets its turn, however short the last ones are.
+		const readingLine = (y) => {
+			const { tops, end, finish, rest } = page;
+			const span = Math.min(innerHeight, finish) || 1;
+			const first = Math.min(rest, tops[0]);
+			const drop = Math.max(0, end - finish - rest);
+			return y + first + (rest - first) * clamp(y / span) + drop * clamp(1 - (finish - y) / span);
+		};
+
+		// A section the reader picked stays current until they scroll away from where it landed.
+		let chosen = -1;
+		let landed = false;
+		let settle = 0;
+		const arrive = () => {
+			clearTimeout(settle);
+			settle = setTimeout(() => {
+				if (chosen < 0 || landed) return;
+				if (Math.abs(scrollY - page.lands[chosen]) <= 2) landed = true;
+				else chosen = -1;
+				update();
+			}, 200);
+		};
+		const choose = (hash) => {
+			chosen = links.findIndex((a) => a.hash === hash);
+			landed = false;
+			arrive();
+			update();
+		};
+
+		let current = -1;
+		const reveal = () => {
+			const row = rows[current];
+			if (list.scrollHeight > list.clientHeight && row) {
+				list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+			}
+		};
+		const update = () => {
+			const y = Math.min(page.max, Math.max(0, scrollY));
+			if (landed && Math.abs(y - page.lands[chosen]) > 2) {
+				chosen = -1;
+				landed = false;
+			}
+			const line = readingLine(y);
+			const passed = page.tops.findLastIndex((top) => top <= line + 1);
+			const index = chosen < 0 ? Math.max(0, passed) : chosen;
+			const from = page.tops[index];
+			const part = clamp((line - from) / ((page.tops[index + 1] ?? page.end) - from || 1));
+			let read = 0;
+			rows.forEach((row, i) => {
+				const p = i < index ? 1 : i > index ? 0 : part;
+				read += p * words[i];
+				row.style.setProperty('--p', p.toFixed(4));
+				parts[i].style.setProperty('--p', p.toFixed(4));
+			});
+			const minutes = nav.dataset.minutes * (1 - read / total);
+			const elevation = nav.dataset.look === 'elevation';
+			const done = y >= page.finish && chosen < 0;
+			let label = minutes < 0.5 ? 'under 1 min left' : `${Math.round(minutes)} min left`;
+			if (elevation) label = done ? 'End' : minutes < 0.5 ? '<1m left' : `${Math.round(minutes)}m left`;
+			if (lefts[0].textContent !== label) for (const left of lefts) left.textContent = label;
+			share.textContent = `${String(Math.round((100 * read) / total)).padStart(2, '0')}%`;
+			nav.classList.toggle('moved', y > 360);
+			nav.style.setProperty('--read', (read / total).toFixed(4));
+			if (index !== current) {
+				links[current]?.removeAttribute('aria-current');
+				links[index].setAttribute('aria-current', 'location');
+				now.textContent = links[index].querySelector('.name').textContent;
+				number.textContent = links[index].querySelector('.no').textContent;
+				count.textContent = `${number.textContent} / ${links.at(-1).querySelector('.no').textContent}`;
+				current = index;
+				reveal();
+			}
+			// The bar is only there while there's something to read.
+			nav.classList.toggle('done', done);
+			const reading = (elevation || page.tops[0] - y < innerHeight * 0.6) && !done;
+			nav.classList.toggle('on', reading);
+			if (!reading) toggle(false);
+		};
+
+		const toggle = (open) => {
+			if (open === (button.ariaExpanded === 'true')) return;
+			button.setAttribute('aria-expanded', String(open));
+			if (open) reveal();
+		};
+		button.addEventListener('click', () => toggle(button.ariaExpanded !== 'true'));
+		for (const top of nav.querySelectorAll('.top')) top.addEventListener('click', () => toggle(false));
+		for (const link of links) {
+			link.addEventListener('click', () => {
+				choose(link.hash);
+				toggle(false);
+			});
+		}
+		addEventListener('pointerdown', (e) => !nav.contains(e.target) && toggle(false));
+		nav.addEventListener('focusout', (e) => {
+			if (e.relatedTarget && !nav.contains(e.relatedTarget)) toggle(false);
+		});
+		addEventListener('keydown', (e) => {
+			if (e.key !== 'Escape' || button.ariaExpanded !== 'true') return;
+			toggle(false);
+			button.focus();
+		});
+
+		let frame = 0;
+		addEventListener(
+			'scroll',
+			() => {
+				arrive();
+				frame ||= requestAnimationFrame(() => {
+					frame = 0;
+					update();
+				});
+			},
+			{ passive: true },
+		);
+		measure();
+		if (location.hash) choose(location.hash);
+		addEventListener('hashchange', () => choose(location.hash));
+		let width = innerWidth;
+		addEventListener('resize', () => {
+			// Turning the phone closes the list. Its toolbar sliding away only changes the height.
+			if (innerWidth !== width) toggle(false);
+			width = innerWidth;
+			measure();
+		});
+		// Fonts, images and opened margin notes all move the text.
+		new ResizeObserver(measure).observe(document.body);
+	}
+
 	/* ---------- Plates ---------- */
 	const STYLES =
-		'fill stroke stroke-width stroke-opacity stroke-dasharray font-family font-size text-anchor'.split(' ');
+		'fill stroke stroke-width stroke-dasharray stroke-linejoin paint-order font-family font-size font-weight text-anchor'.split(
+			' ',
+		);
 	const save = (svg, name) => {
 		// Write the computed colors in, so the file looks right outside this page.
+		for (const running of svg.getAnimations({ subtree: true })) running.finish();
 		const out = svg.cloneNode(true);
 		const from = [svg, ...svg.querySelectorAll('*')];
 		[out, ...out.querySelectorAll('*')].forEach((el, i) => {
@@ -366,6 +546,19 @@
 				const box = make('input', '', label);
 				box.type = 'checkbox';
 				box.checked = !groups.some((g) => 'off' in g.dataset);
+				const line = groups.flatMap((g) => [g, ...g.querySelectorAll('*')]).find((el) =>
+					el.matches('.bp-line, .bp-hidden, .bp-dim'),
+				);
+				if (line) {
+					const key = document.createElementNS(SVG, 'svg');
+					key.setAttribute('viewBox', '0 0 26 10');
+					key.setAttribute('aria-hidden', 'true');
+					const sample = document.createElementNS(SVG, 'path');
+					sample.setAttribute('class', [...line.classList].filter((c) => c !== 'lit').join(' '));
+					sample.setAttribute('d', line.matches('.bp-dim') ? 'M0 5H26M3 1V9M23 1V9' : 'M0 5H26');
+					key.append(sample);
+					label.append(key);
+				}
 				label.append(name);
 				const sync = () => groups.forEach((g) => g.classList.toggle('off', !box.checked));
 				box.addEventListener('change', sync);
@@ -388,9 +581,15 @@
 			const joined = [...svg.querySelectorAll('[data-joins]')].filter((line) =>
 				line.dataset.joins.split(' ').includes(box.dataset.node),
 			);
+			const shown = () => joined.filter((line) => !line.closest('.off'));
 			const detail = box.dataset.detail && make('span', '', captions, box.dataset.detail);
 			const light = (on) => {
 				for (const el of [box, ...joined]) el.classList.toggle('lit', on);
+				const near = shown().flatMap((line) => line.dataset.joins.split(' '));
+				for (const el of svg.querySelectorAll('[data-node]')) {
+					el.classList.toggle('near', on && near.includes(el.dataset.node));
+				}
+				svg.classList.toggle('tracing', on && joined.length > 0);
 				if (!detail) return;
 				detail.classList.toggle('on', on);
 				title.classList.toggle('on', !on);
@@ -398,13 +597,26 @@
 			box.addEventListener('pointerenter', () => light(true));
 			box.addEventListener('pointerleave', () => light(false));
 			if (detail) {
+				// An "img" hides what's inside it from screen readers, and these boxes can be read.
+				svg.setAttribute('role', 'group');
 				box.setAttribute('tabindex', '0');
 				box.setAttribute('role', 'group');
-				box.setAttribute('aria-label', `${box.textContent.trim()}: ${box.dataset.detail}`);
+				const name = box.querySelector('text')?.textContent.trim();
+				box.setAttribute('aria-label', `${name}: ${box.dataset.detail}`);
 				box.addEventListener('focus', () => light(true));
 				box.addEventListener('blur', () => light(false));
 			}
 		}
+
+		const more = () => {
+			const end = scroll.scrollWidth - scroll.clientWidth;
+			const sides = [scroll.scrollLeft > 1 && 'start', scroll.scrollLeft < end - 1 && 'end'];
+			const value = sides.filter(Boolean).join(' ');
+			if (value) scroll.dataset.more = value;
+			else delete scroll.dataset.more;
+		};
+		scroll.addEventListener('scroll', more, { passive: true });
+		new ResizeObserver(more).observe(scroll);
 
 		// Drafting guides follow a mouse, not a finger, and lock onto the edges and middles of boxes.
 		const REACH = 7;
@@ -425,6 +637,7 @@
 			guide.style.transform = `translate${axis.toUpperCase()}(${near ?? at}px)`;
 		};
 		const [across, down] = [make('i', '', drawing), make('i', '', drawing)];
+		svg.before(across, down);
 		drawing.addEventListener('pointermove', (e) => {
 			if (e.pointerType !== 'mouse') return;
 			const r = drawing.getBoundingClientRect();

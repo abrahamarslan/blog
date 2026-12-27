@@ -72,7 +72,7 @@
 			--l: 100%;
 		}
 	}
-	&[href^='http']:not([href*='//techblueprint.org'])::after {
+	&[href^='http']:not([href*='//techblueprint.org'], [href*='//www.techblueprint.org'])::after {
 		content: '\2197\FE0E' / ' (another site)';
 		margin-left: 0.15em;
 		font: 400 0.7em/1 var(--font-ui);
@@ -681,8 +681,699 @@ sup:has(> [data-footnote-ref]) {
 	}
 }
 
+/* ---------- Section navigator ----------
+   The build makes it from a post's h2 headings (SectionNav.astro), in the look set by SECTION_NAV in
+   consts.ts. Each part is drawn to scale:
+   --n is the section's length in words, and the script sets --p to how much of it is read. */
+
+/* A quiet heading: a section for the navigator and screen readers that doesn't show in the text. */
+:is(.bp-post, .prose) h2.bp-stop {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.bp-nav {
+	font: 400 0.9375rem/1.4 var(--font-ui);
+	& :is(ol, p) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	& ol {
+		position: relative;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+	}
+	& li {
+		position: relative;
+		margin: 0;
+	}
+	& a {
+		color: var(--muted);
+		text-decoration: none;
+		transition: color 160ms ease;
+		&[aria-current] {
+			color: var(--primary);
+			/* Heavier without getting wider, so names never re-wrap. */
+			-webkit-text-stroke: 0.35px currentColor;
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--link);
+			}
+		}
+	}
+	& :is(.left, .time, .top) {
+		font: 400 0.8125rem/1.5 var(--font-code);
+		font-variant-numeric: tabular-nums;
+		-webkit-text-stroke: 0;
+	}
+	& :is(.left, .time) {
+		color: var(--muted);
+		white-space: nowrap;
+	}
+}
+
+/* Shared by Elevation's margin and phone layouts: small capitals in the drawing face. */
+.bp-nav[data-look='elevation'] {
+	& a[aria-current] {
+		-webkit-text-stroke: 0;
+	}
+	& :is(.no, .left, .share, .total, .count, .time, .top, .sheet-head) {
+		color: var(--muted);
+		font: 500 0.72rem/1.3 var(--font-code);
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+	}
+	& :is(.total, .count, .time) {
+		font-weight: 400;
+	}
+	& li .time {
+		letter-spacing: 0;
+	}
+	@media (hover: hover) {
+		& .top:hover {
+			color: var(--primary);
+		}
+	}
+}
+.bp-nav[data-look='off'],
+.bp-nav[data-look='scale'] .for-elevation,
+.bp-nav[data-look='elevation'] .for-scale {
+	display: none;
+}
+/* The current section can't rely on color when the system chooses the colors. */
+@media (forced-colors: active) {
+	.bp-nav a[aria-current] {
+		text-decoration: underline;
+	}
+}
+
+@media (width >= 72rem) {
+	.bp-nav {
+		position: absolute;
+		top: 2.25rem;
+		bottom: 0;
+		right: calc(100% + 3.5rem);
+		width: 11.5rem;
+		& > button {
+			display: none;
+		}
+		& .panel {
+			position: sticky;
+			top: 8rem;
+			display: flex;
+			flex-direction: column;
+			max-height: calc(100dvh - 11rem);
+		}
+		& ol {
+			display: flex;
+			flex-direction: column;
+			height: calc(var(--count) * 2.25rem + 7rem);
+			min-height: 0;
+		}
+		& li {
+			flex: var(--n) 0 auto;
+			min-height: 2.25rem;
+			padding: 0 0 0.6rem 1.25rem;
+			/* What has been read. */
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0 auto 0 0;
+				width: 2px;
+				background: var(--link);
+				transform: scaleY(var(--p, 0));
+				transform-origin: top;
+			}
+		}
+		& li a {
+			display: block;
+			margin-top: -0.1em;
+			/* The whole row is the target. */
+			&::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+			}
+		}
+		& .foot {
+			flex: none;
+			padding-top: 0.6rem;
+		}
+	}
+
+	/* Scale: every name, beside a line with a tick where each section starts. */
+	.bp-nav[data-look='scale'] {
+		& .time,
+		&:not(.done) .top,
+		&.done .foot .left {
+			display: none;
+		}
+		& li {
+			--tick: linear-gradient(var(--line) 0 0) 0 0 / 7px 1px no-repeat;
+			--rule: linear-gradient(var(--line) 0 0) 0 0 / 1px 100% no-repeat;
+			background: var(--tick), var(--rule);
+			&:last-child {
+				background:
+					var(--tick),
+					linear-gradient(var(--line) 0 0) 0 100% / 7px 1px no-repeat,
+					var(--rule);
+			}
+			@media (hover: hover) {
+				&:hover {
+					--tick: linear-gradient(var(--link) 0 0) 0 0 / 12px 1px no-repeat;
+				}
+			}
+		}
+		/* You are here. */
+		& [aria-current]::before {
+			content: '';
+			position: absolute;
+			inset: 0 auto 0 0;
+			width: 12px;
+			background: linear-gradient(var(--accent-ink) 0 0) 0 0 / 100% 2px no-repeat;
+			transform: translateY(calc(var(--p, 0) * (100% - 2px)));
+		}
+	}
+
+	/* Elevation: a readout above a ruler. Only the current name shows until you point at it. */
+	.bp-nav[data-look='elevation'] {
+		position: fixed;
+		top: 6.5rem;
+		right: auto;
+		bottom: auto;
+		left: max(1.25rem, 50% - 34.9rem);
+		z-index: 5;
+		width: min(12.7rem, 50% - 23.5rem);
+		user-select: none;
+		& .panel {
+			position: static;
+			max-height: calc(100dvh - 8rem);
+		}
+		& :is(.sheet-head, .weight) {
+			display: none;
+		}
+		& .readout {
+			position: relative;
+			display: grid;
+			flex: none;
+			grid-template-columns: 1fr auto;
+			row-gap: 0.25rem;
+			margin-bottom: 0.4rem;
+			padding-bottom: 0.75rem;
+			border-bottom: 1px solid var(--border);
+			& .left {
+				color: var(--primary);
+				font: 500 0.78rem/1.2 var(--font-code);
+				letter-spacing: 0.04em;
+			}
+			& :is(.share, .count) {
+				justify-self: end;
+			}
+			&::after {
+				content: '';
+				position: absolute;
+				inset: auto 0 -1px;
+				height: 1.5px;
+				background: var(--primary);
+				transform: scaleX(var(--read, 0));
+				transform-origin: left;
+			}
+		}
+		& ol {
+			--gap: 28px;
+			flex: 0 1 auto;
+			box-sizing: content-box;
+			height: max(clamp(190px, 100dvh - 320px, 320px), var(--count) * var(--gap));
+			/* Room for the first number, and for the marker's point. */
+			margin-left: -4px;
+			padding: 14px 0 6px 4px;
+			/* The ruler's fine divisions. */
+			background: repeating-linear-gradient(
+					color-mix(in srgb, var(--link) 28%, transparent) 0 1px,
+					transparent 1px 14px
+				)
+				4px 14px / 4px calc(100% - 20px) no-repeat local;
+		}
+		& li {
+			flex: var(--n) 0 0;
+			min-height: var(--gap);
+			padding: 0;
+			background: linear-gradient(var(--border) 0 0) 4px 0 / 1px 100% no-repeat;
+			&::before {
+				left: 4px;
+				width: 1.5px;
+			}
+			/* You are here: a marker that slides along the ruler. */
+			&:has([aria-current])::after {
+				content: '';
+				position: absolute;
+				top: calc(var(--p, 0) * 100% - 4px);
+				left: -3px;
+				width: 14px;
+				height: 9px;
+				background:
+					url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 .7L8.3 4.5L4.5 8.3L.7 4.5Z' fill='%23ffb52e' stroke='%230b1536'/%3E%3C/svg%3E")
+						0 0 no-repeat,
+					linear-gradient(var(--accent-ink) 0 0) 4px 3.5px / 10px 2px no-repeat;
+				pointer-events: none;
+			}
+		}
+		& li a {
+			/* One line high, so a time that doesn't fit beside its name drops out of sight. */
+			height: 28px;
+			margin-top: -14px;
+			padding-left: 2.6rem;
+			overflow: hidden;
+			line-height: 28px;
+			&::before {
+				content: '';
+				position: absolute;
+				top: 0;
+				left: 0;
+				width: 13px;
+				height: 1px;
+				background: var(--muted);
+				opacity: 0.55;
+				transform: scaleX(0.62);
+				transform-origin: left;
+				transition:
+					transform 180ms var(--ease-draft),
+					background-color 160ms ease,
+					opacity 160ms ease;
+			}
+			&::after {
+				content: none;
+			}
+		}
+		& li .no {
+			position: absolute;
+			top: -14px;
+			left: 1.15rem;
+			color: var(--muted);
+			line-height: 28px;
+			opacity: 0.8;
+			transition:
+				color 160ms ease,
+				opacity 160ms ease;
+		}
+		& .name {
+			overflow: hidden;
+			color: var(--muted);
+			font: 400 0.78rem/28px var(--font-ui);
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		& li .time {
+			margin-left: 0.3rem;
+			line-height: 28px;
+		}
+		& li :is(.name, .time.for-elevation) {
+			display: inline-block;
+			max-width: 100%;
+			vertical-align: top;
+		}
+		& :is(.name, .time) {
+			opacity: 0;
+			transform: translateX(-4px);
+			transition:
+				opacity 180ms ease,
+				transform 200ms var(--ease-draft),
+				color 160ms ease;
+		}
+		/* Behind the reader. */
+		& li:has(~ li [aria-current]) {
+			& a::before {
+				background: var(--link);
+				opacity: 0.75;
+			}
+			& .no {
+				color: var(--link);
+			}
+		}
+		& [aria-current] {
+			&::before {
+				height: 1.5px;
+				background: var(--primary);
+				opacity: 1;
+				transform: scaleX(0.92);
+			}
+			& .no {
+				color: var(--primary);
+				opacity: 1;
+			}
+			& .name {
+				color: var(--text);
+				font-weight: 600;
+			}
+		}
+		& [aria-current] :is(.name, .time),
+		& .panel:is(:hover, :focus-within) :is(.name, .time) {
+			opacity: 1;
+			transform: none;
+		}
+		& li a:is(:hover, :focus-visible) {
+			& :is(.no, .name) {
+				color: var(--primary);
+				opacity: 1;
+			}
+			&::before {
+				background: var(--accent-ink);
+				opacity: 1;
+				transform: none;
+			}
+		}
+		/* Nothing to point with, so nothing is hidden. */
+		@media (hover: none) {
+			& :is(.name, .time) {
+				opacity: 1;
+				transform: none;
+			}
+		}
+		& .foot {
+			margin-top: 0.6rem;
+			padding: 0;
+		}
+		& .foot .top {
+			display: inline-block;
+			padding-top: 0.55rem;
+			border-top: 1px solid var(--border);
+			visibility: hidden;
+			opacity: 0;
+			transition:
+				opacity 180ms ease,
+				visibility 180ms,
+				color 150ms ease;
+		}
+		&.moved .foot .top {
+			visibility: visible;
+			opacity: 1;
+		}
+	}
+}
+
+@media (width < 72rem) {
+	/* Whatever the keyboard moves to stops above the bar, not under it. */
+	:root:has(.bp-nav.on) {
+		scroll-padding-bottom: 5rem;
+	}
+	.bp-nav {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 9;
+		visibility: hidden;
+		transform: translateY(100%);
+		transition:
+			transform 220ms var(--ease-draft),
+			visibility 0s 220ms;
+		&.on {
+			visibility: visible;
+			transform: none;
+			transition: transform 220ms var(--ease-draft);
+		}
+		& > button {
+			position: relative;
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			box-sizing: border-box;
+			width: 100%;
+			min-height: 3rem;
+			padding-block: 3px 0;
+			border: 0;
+			color: var(--primary);
+			background: var(--surface);
+			font: inherit;
+			text-align: left;
+			cursor: var(--cur-sight, pointer);
+			-webkit-tap-highlight-color: transparent;
+			/* Points up, and turns over when the list is open. */
+			&::after {
+				content: '';
+				width: 0.45rem;
+				height: 0.45rem;
+				margin: 0.2rem 0.15rem 0 0.25rem;
+				border: solid var(--link);
+				border-width: 1.5px 0 0 1.5px;
+				transform: rotate(45deg);
+				transition: transform 180ms var(--ease-draft);
+			}
+			&[aria-expanded='true']::after {
+				transform: translateY(-0.25rem) rotate(225deg);
+			}
+			&:focus-visible {
+				outline-offset: -3px;
+			}
+		}
+		& .scale {
+			position: absolute;
+			inset: 0 0 auto;
+			display: flex;
+			height: 3px;
+			background: var(--surface);
+			& i {
+				flex: var(--n) 1 0;
+				background: var(--border);
+				&::before {
+					content: '';
+					display: block;
+					height: 100%;
+					background: var(--link);
+					transform: scaleX(var(--p, 0));
+					transform-origin: left;
+				}
+			}
+		}
+		& .now {
+			flex: 1;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		& .panel {
+			position: absolute;
+			bottom: 100%;
+			box-sizing: border-box;
+			width: 100%;
+			background: var(--surface);
+			visibility: hidden;
+			opacity: 0;
+			transform: translateY(8px);
+			transition:
+				opacity 140ms ease-out,
+				transform 180ms var(--ease-draft),
+				visibility 0s 180ms;
+		}
+		& [aria-expanded='true'] + .panel {
+			visibility: visible;
+			opacity: 1;
+			transform: none;
+			transition:
+				opacity 140ms ease-out,
+				transform 180ms var(--ease-draft);
+		}
+		& ol {
+			/* The last part keeps it clear of the header on a phone held sideways. */
+			max-height: min(55dvh, 25rem, 100dvh - 12.5rem);
+		}
+		& .foot .left {
+			display: none;
+		}
+		& li + li,
+		& .foot {
+			border-top: 1px solid var(--border);
+		}
+		& .panel a {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			min-height: 2.9rem;
+			box-sizing: border-box;
+			padding-block: 0.6rem;
+			&:focus-visible {
+				outline-offset: -2px;
+			}
+		}
+		& .name {
+			flex: 1;
+			font-size: 1.0625rem;
+		}
+		& [aria-current]::before {
+			content: '';
+			position: absolute;
+			inset: 0.7rem auto 0.7rem 0;
+			width: 3px;
+			background: var(--accent-ink);
+		}
+	}
+
+	/* Scale: a bar across the bottom, with one part of the line for each section. */
+	.bp-nav[data-look='scale'] {
+		--side: max(1.25rem, (100vw - 39rem) / 2);
+		& > button {
+			padding-inline: var(--side);
+			padding-bottom: env(safe-area-inset-bottom);
+		}
+		& .scale {
+			gap: 2px;
+		}
+		& .panel {
+			padding: 0.25rem var(--side);
+			border-block: 1px solid var(--line);
+		}
+		& li a {
+			padding-left: 1.1rem;
+		}
+		& .top {
+			padding-left: 1.1rem;
+		}
+	}
+
+	/* Elevation: a floating card, and a sheet that compares the sections' lengths. */
+	.bp-nav[data-look='elevation'] {
+		padding-bottom: calc(1.1rem + env(safe-area-inset-bottom));
+		pointer-events: none;
+		& > button,
+		& .panel {
+			width: min(26rem, 100% - 1.5rem);
+			margin-inline: auto;
+			border: 1.5px solid var(--primary);
+			box-shadow: 0 8px 24px -10px rgb(11 21 54 / 0.36);
+		}
+		&.on :is(button, [aria-expanded='true'] + .panel) {
+			pointer-events: auto;
+		}
+		& > button {
+			gap: 0.6rem;
+			min-height: 2.75rem;
+			padding: 0 0.8rem;
+			overflow: hidden;
+			background: color-mix(in srgb, var(--surface) 94%, transparent);
+			backdrop-filter: blur(10px);
+			/* How much of the post is read. */
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0 0 auto;
+				height: 2px;
+				background: var(--accent-ink);
+				transform: scaleX(var(--read, 0));
+				transform-origin: left;
+			}
+			&::after {
+				content: '\25B2\FE0E' / '';
+				width: auto;
+				height: auto;
+				margin: 0;
+				border: 0;
+				color: var(--link);
+				font: 400 0.72rem/1 var(--font-code);
+				transform: none;
+			}
+			&[aria-expanded='true']::after {
+				transform: rotate(180deg);
+			}
+			& .no {
+				color: var(--primary);
+				font-weight: 500;
+			}
+			& .now {
+				color: var(--text);
+				font-size: 0.875rem;
+				font-weight: 600;
+			}
+			& .left {
+				padding-left: 0.55rem;
+				border-left: 1px solid var(--border);
+			}
+		}
+		& .panel {
+			inset-inline: 0;
+			/* Measured from the nav's own box, so this is the gap above the card. */
+			bottom: calc(100% + 0.45rem);
+		}
+		& :is(.readout, .foot) {
+			display: none;
+		}
+		& .sheet-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding-left: 0.8rem;
+			border-bottom: 1px solid var(--border);
+			background: color-mix(in srgb, var(--link) 4%, var(--surface));
+			& .top {
+				min-height: 2.4rem;
+				padding-inline: 0.8rem;
+				color: var(--link);
+			}
+		}
+		& ol {
+			max-height: min(50dvh, 100dvh - 12.5rem);
+			padding-block: 0.3rem;
+		}
+		& li + li {
+			border-top: 0;
+		}
+		& li a {
+			display: grid;
+			grid-template-columns: 1.6rem minmax(0, 1fr) 3.4rem 2.1rem;
+			gap: 0.5rem;
+			min-height: 2.6rem;
+			padding: 0.4rem 0.8rem;
+			border-left: 2.5px solid transparent;
+			color: var(--text);
+			&::before {
+				content: none;
+			}
+			&[aria-current] {
+				border-left-color: var(--accent-ink);
+				background: color-mix(in srgb, var(--accent) 10%, transparent);
+			}
+		}
+		& li .no {
+			color: var(--primary);
+		}
+		& .name {
+			font-size: 0.9rem;
+			line-height: 1.35;
+			overflow-wrap: anywhere;
+		}
+		& [aria-current] .name {
+			color: var(--primary);
+			font-weight: 700;
+		}
+		& .weight {
+			height: 4px;
+			background: var(--border);
+			&::before {
+				content: '';
+				display: block;
+				height: 100%;
+				background: var(--link);
+				transform: scaleX(max(0.14, var(--n) / var(--longest)));
+				transform-origin: left;
+			}
+		}
+		& [aria-current] .weight::before {
+			background: var(--accent-ink);
+		}
+		& .time {
+			text-align: right;
+		}
+	}
+}
+
 /* ---------- Section numbers ---------- */
-:is(.bp-post .prose, .bp-sections) h2:not(#footnote-label) {
+:is(.bp-post .prose, .bp-sections) h2:not(#footnote-label, .bp-stop) {
 	position: relative;
 	counter-increment: bp-section;
 }
@@ -890,6 +1581,12 @@ sup:has(> [data-footnote-ref]) {
 		border-left: 1px solid var(--line);
 	}
 }
+/* Phones give that space to the caption. */
+@media (width < 36rem) {
+	.bp-plate .bp-action {
+		display: none;
+	}
+}
 .bp-plate figcaption:not(:has(.bp-caption)) {
 	padding-right: 0.85rem;
 	gap: 0.85rem;
@@ -928,15 +1625,46 @@ sup:has(> [data-footnote-ref]) {
 	& input:checked {
 		background: linear-gradient(var(--link) 0 0) center / 0.5rem 0.5rem no-repeat;
 	}
+	/* A sample of the layer's line, so the switches are also the key. */
+	& svg {
+		width: 26px;
+		height: 10px;
+		overflow: visible;
+		opacity: 0.45;
+		transition: opacity 160ms ease;
+	}
+	& :checked ~ svg {
+		opacity: 1;
+	}
 }
 .bp-scroll {
 	overflow-x: auto;
+	/* On a phone, the drawing fades out on the side that has more of it. */
+	&[data-more] {
+		--fade: 2.5rem;
+		mask-image: linear-gradient(
+			90deg,
+			rgb(0 0 0 / var(--start, 1)),
+			#000 var(--fade) calc(100% - var(--fade)),
+			rgb(0 0 0 / var(--end, 1))
+		);
+	}
+	&[data-more~='start'] {
+		--start: 0.1;
+	}
+	&[data-more~='end'] {
+		--end: 0.1;
+	}
 }
 .bp-drawing {
 	position: relative;
 	min-width: 34rem;
 	overflow: hidden;
 	cursor: var(--cur-reticle, crosshair);
+	/* Above the guides, so they pass behind the boxes. */
+	& > svg {
+		position: relative;
+	}
 	& > i {
 		position: absolute;
 		top: 0;
@@ -963,47 +1691,86 @@ sup:has(> [data-footnote-ref]) {
 		opacity: 0.8;
 	}
 }
-/* Drawing parts, for use inside a plate's SVG. */
+/* Drawing parts, for use inside a plate's SVG. Three weights, as on a real drawing: boxes are
+   heaviest, then the lines between them, then measurements. */
 .bp-box > :is(rect, circle, path) {
 	fill: var(--surface);
 	stroke: var(--link);
-	stroke-width: 1.5;
+	stroke-width: 1.75;
 	transition: fill 160ms ease;
 }
 .bp-box > text {
 	fill: var(--text);
-	font: 400 14.5px var(--font-ui);
+	font: 600 15px var(--font-ui);
 	text-anchor: middle;
 }
 .bp-box.lit > :is(rect, circle, path) {
-	fill: color-mix(in srgb, var(--link) 14%, var(--surface));
+	fill: color-mix(in srgb, var(--link) 16%, var(--surface));
 }
+/* These go on a path, or on a group holding a line, its arrowhead and its label. */
 .bp-line,
 .bp-hidden,
 .bp-dim {
 	fill: none;
-	stroke: var(--link);
-}
-.bp-line.lit {
-	stroke-width: 2.5;
+	color: var(--link);
+	stroke: currentColor;
+	stroke-width: 1.25;
 }
 .bp-hidden {
-	stroke: var(--primary);
 	stroke-dasharray: 6 4;
 }
 .bp-dim {
-	stroke-opacity: 0.7;
+	stroke-width: 0.75;
 }
-.bp-small {
+.bp-fail {
+	color: var(--accent-ink);
+}
+:is(.bp-line, .bp-hidden).lit {
+	stroke-width: 2;
+}
+/* The crossed-out point where something stops. */
+.bp-stopped {
+	stroke-width: 2;
+	stroke-dasharray: none;
+}
+.bp-arrow {
+	fill: currentColor;
+	stroke: none;
+}
+/* The outline is the color of the sheet, which keeps nearby lines clear of the letters. */
+.bp-small,
+.bp-box > .bp-small {
 	fill: var(--muted);
-	font: 400 12.5px var(--font-code);
+	stroke: var(--surface);
+	stroke-width: 6;
+	stroke-dasharray: none;
+	stroke-linejoin: round;
+	paint-order: stroke;
+	font: 400 11.5px var(--font-code);
 	text-anchor: middle;
+}
+.bp-box > .bp-small {
+	stroke: none;
 }
 [data-layer] {
 	transition: opacity 200ms ease;
 	&.off {
 		opacity: 0;
 	}
+}
+/* Focus shows as the box lighting up, with a heavier edge for the keyboard. */
+.bp-box:focus {
+	outline: none;
+}
+.bp-box:focus-visible > :is(rect, circle, path) {
+	stroke-width: 3.5;
+}
+/* While one box is picked out, whatever it doesn't touch steps back. */
+.bp-plate :is([data-node], [data-joins]) {
+	transition: opacity 160ms ease;
+}
+.bp-plate svg.tracing :is([data-node], [data-joins]):not(.lit, .near) {
+	opacity: 0.3;
 }
 
 /* ---------- Code ---------- */
@@ -1122,10 +1889,14 @@ sup:has(> [data-footnote-ref]) {
 		font-size: 0.875rem;
 	}
 }
+/* On the cells, because Safari has painted row backgrounds once per cell. */
 .bp-picked {
-	background:
-		linear-gradient(var(--primary) 0 0) 0 0 / 2px 100% no-repeat,
-		var(--tint);
+	& > :is(th, td) {
+		background: var(--tint);
+	}
+	& > :first-child {
+		box-shadow: inset 2px 0 0 var(--primary);
+	}
 	& th::after {
 		content: 'Picked';
 		display: block;
@@ -1172,6 +1943,12 @@ sup:has(> [data-footnote-ref]) {
 			width: auto;
 			padding: 0;
 			border: 0;
+			background: none;
+			box-shadow: none;
+		}
+		& .bp-picked {
+			background: var(--tint);
+			box-shadow: inset 2px 0 0 var(--primary);
 		}
 		& td {
 			margin-top: 0.5rem;
@@ -1311,7 +2088,10 @@ sup:has(> [data-footnote-ref]) {
 	.bp-leaders path,
 	.bp-lock::before,
 	.bp-lock::after,
-	.bp-peek {
+	.bp-peek,
+	.bp-nav button::after,
+	.bp-nav,
+	.bp-nav .panel {
 		transition: none !important;
 	}
 }
@@ -1362,6 +2142,7 @@ sup:has(> [data-footnote-ref]) {
 	.bp-layers,
 	.bp-leaders,
 	.bp-peek,
+	.bp-nav,
 	[data-footnote-backref],
 	.bp-plate::before {
 		display: none !important;
@@ -1392,6 +2173,9 @@ sup:has(> [data-footnote-ref]) {
 	}
 	.bp-drawing {
 		min-width: 0;
+	}
+	.bp-scroll {
+		mask-image: none !important;
 	}
 	:where(.bp-link, .prose a:not([class]))[href^='http']::after {
 		content: ' (' attr(href) ')' !important;

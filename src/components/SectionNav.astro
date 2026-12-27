@@ -1,0 +1,70 @@
+---
+import type { SectionNavStyle } from '../consts';
+import { type Section, readingTime } from '../lib/sections';
+
+interface Props {
+	sections: Section[];
+	minutes: number;
+	look: Exclude<SectionNavStyle, 'off'>;
+}
+
+const { sections, minutes, look } = Astro.props;
+const total = `${Math.max(1, Math.round(minutes))}m total`;
+const longest = Math.max(...sections.map(({ words }) => words));
+const isDev = import.meta.env.DEV;
+---
+
+{/* One set of parts for every look: blueprint.css arranges them by data-look, and hides the
+for-scale or for-elevation parts of the other one. In the margin on wide screens, and a bar with a
+pop-up list on small ones. */}
+<nav class="bp-nav" data-look={look} aria-label="Sections" data-minutes={minutes.toFixed(2)}>
+	<button type="button" aria-expanded="false" aria-controls="bp-nav-panel">
+		<span class="scale for-scale" aria-hidden="true">
+			{sections.map(({ words }) => <i style={`--n:${words}`} />)}
+		</span>
+		<span class="no for-elevation"></span>
+		<span class="now"></span>
+		<span class="left"></span>
+	</button>
+	<div class="panel" id="bp-nav-panel">
+		<p class="readout for-elevation">
+			<span class="left"></span><span class="share"></span>
+			<span class="total">{total}</span><span class="count"></span>
+		</p>
+		<p class="sheet-head for-elevation">
+			<span>Elevation · {total}</span><a class="top" href="#top">↑ Top</a>
+		</p>
+		<ol style={`--count:${sections.length};--longest:${longest}`}>
+			{
+				sections.map(({ id, number, name, words }) => (
+					<li style={`--n:${words}`}>
+						<a href={`#${id}`}>
+							<span class="no for-elevation">{number}</span>
+							<span class="name" set:html={name} />
+							<span class="weight for-elevation" aria-hidden="true" />
+							<span class="time for-scale">{readingTime(words)}</span>
+							<span class="time for-elevation">{readingTime(words).replace(/ (.).*/, '$1')}</span>
+						</a>
+					</li>
+				))
+			}
+		</ol>
+		<p class="foot">
+			<span class="left for-scale"></span>
+			<a class="top" href="#top">
+				<span class="for-scale">Back to top</span><span class="for-elevation">↑ Sheet top</span>
+			</a>
+		</p>
+	</div>
+</nav>
+{
+	isDev && (
+		<script is:inline>
+			// Only while developing: ?nav=elevation or ?nav=scale previews a look without changing it.
+			{
+				const look = new URLSearchParams(location.search).get('nav');
+				if (look) document.querySelector('.bp-nav').dataset.look = look;
+			}
+		</script>
+	)
+}

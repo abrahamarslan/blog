@@ -2,9 +2,12 @@
 import { Image } from 'astro:assets';
 import Arrow from '../components/Arrow.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import SectionNav from '../components/SectionNav.astro';
 import Tag from '../components/Tag.astro';
 import TitleBlock from '../components/TitleBlock.astro';
-import { type Post, drawingNumber, readingMinutes, revisions } from '../lib/posts';
+import { SECTION_NAV } from '../consts';
+import { type Post, drawingNumber, revisions } from '../lib/posts';
+import { readSections } from '../lib/sections';
 import Base from './Base.astro';
 
 interface Props {
@@ -14,6 +17,8 @@ interface Props {
 const { post } = Astro.props;
 const { title, description, heroImage, tags, draft } = post.data;
 const [latest] = revisions(post);
+const look = post.data.sectionNav ?? SECTION_NAV;
+const { html, minutes, sections } = readSections(await Astro.slots.render('default'));
 const facts = [drawingNumber(post), `Rev ${latest.letter}`].filter(Boolean);
 const jump =
 	'bp-lock type-meta group inline-flex print:hidden items-center gap-1.5 border border-border bg-surface py-1.5 pr-3.5 pl-2 transition-colors duration-300 hover:border-link hover:text-link';
@@ -26,7 +31,7 @@ const jump =
 			<p class="bp-mono flex flex-wrap gap-x-4">
 				{facts.map((fact) => <span>{fact}</span>)}
 				<FormattedDate date={latest.date} />
-				<span>{readingMinutes(post.body)} min read</span>
+				<span>{Math.max(1, Math.round(minutes))} min read</span>
 				{draft && <strong>Draft</strong>}
 			</p>
 			<h1 class="type-title mt-2">{title}</h1>
@@ -44,7 +49,14 @@ const jump =
 			}
 		</header>
 		{heroImage && <Image class="mt-10" width={1248} src={heroImage} alt="" />}
-		<div class="prose mt-10 border-t border-border pt-8"><slot /></div>
+		<div class="relative mt-10 border-t border-border pt-8">
+			{
+				look !== 'off' && sections.length > 0 && (
+					<SectionNav sections={sections} minutes={minutes} look={look} />
+				)
+			}
+			<div class="prose"><Fragment set:html={html} /></div>
+		</div>
 		<TitleBlock post={post} />
 	</article>
 	<div class="mt-14 flex justify-end">

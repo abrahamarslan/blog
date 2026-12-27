@@ -15,7 +15,7 @@ const isHome = path === '/';
 ---
 
 <header class="print:hidden sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
-	<div class="wrap flex items-center justify-between gap-6 py-4">
+	<div class="wrap flex items-center justify-between gap-6 py-4 max-[299px]:gap-3">
 		<a class="brand" href="/" aria-label={`${SITE_TITLE} home`}>
 			{/* These viewBoxes trim the empty margin around each logo. */}
 			{
@@ -38,7 +38,7 @@ const isHome = path === '/';
 			/>
 		</a>
 		<nav aria-label="Main">
-			<ul class="flex">
+			<ul class="flex max-[299px]:text-[0.9375rem]">
 				{
 					links.map(({ href, label }) => (
 						<li class="not-first:before:mx-2 max-[350px]:not-first:before:mx-1 not-first:before:text-muted not-first:before:content-['/'/'']">

@@ -41,6 +41,8 @@ The site name, tagline and links are in `src/consts.ts`. The book list is in `sr
 - Highlights, quotes, margin notes, diagrams, decision tables and the title block are the `bp-*` classes in `src/styles/blueprint.css`. `src/scripts/blueprint.js` adds their interactive parts; without it they still read as finished. Code fences accept `title="file.ts"` and `{2,5-7}` to mark lines.
 - Cursors are in `src/styles/cursors.css`. Always give a fallback: `cursor: var(--cur-sight, pointer)`. Touch screens and high-contrast settings use the system's own.
 - Footnotes are plain Markdown: `[^name]` in the text, `[^name]: The footnote.` at the end. The design is in `src/styles/blueprint.css`.
+- The section navigator is made from a post's `##` headings, when there are at least three sections. For an essay with no visible headings, put `<h2 class="bp-stop">Name</h2>` on its own line where each section starts. It doesn't show in the text.
+- Choose the navigator's look with `SECTION_NAV` in `src/consts.ts`: `scale`, `elevation` or `off`. One post can differ with `sectionNav: elevation` at the top of its file.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 
 ## Deploy
