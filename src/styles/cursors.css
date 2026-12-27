@@ -1,0 +1,66 @@
+/* Drafting cursors. Each drawing is 24px, has a halo so it shows on any background, and falls
+   back to the system cursor of the same meaning.
+
+   They only exist for a mouse or trackpad, and never when someone has asked their system for
+   more contrast. Elsewhere the variables are undefined, so write each use with its fallback:
+   cursor: var(--cur-sight, pointer). */
+
+/* --on-light and --on-dark: one is always empty and the other undefined, which makes
+   var(--on-light, x) var(--on-dark, y) give x or y. light-dark() can't choose images. */
+:root {
+	--on-light: initial;
+	--on-dark: ;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--on-light: ;
+		--on-dark: initial;
+	}
+}
+:root[data-theme='dark'] {
+	--on-light: ;
+	--on-dark: initial;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-contrast: no-preference) {
+	:root {
+		/* The rest of the page */
+		--img-dart: var(--on-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M3 2L18 11.5L10.4 12.6L6.8 19.6Z' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M3 2L18 11.5L10.4 12.6L6.8 19.6Z' fill='%230f2c82'/%3E%3C/svg%3E"))
+			var(--on-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M3 2L18 11.5L10.4 12.6L6.8 19.6Z' stroke='%230a1129' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M3 2L18 11.5L10.4 12.6L6.8 19.6Z' fill='%238fa9ff'/%3E%3C/svg%3E"));
+		--cur-dart: var(--img-dart) 3 2, auto;
+		/* Links and buttons */
+		--img-sight: var(--on-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M4.5 9V4.5H9M15 4.5H19.5V9M19.5 15V19.5H15M9 19.5H4.5V15' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpath d='M4.5 9V4.5H9M15 4.5H19.5V9M19.5 15V19.5H15M9 19.5H4.5V15' stroke='%230f2c82' stroke-width='1.5'/%3E%3Cpath d='M11 11H13V13H11Z' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M11 11H13V13H11Z' fill='%230f2c82'/%3E%3C/svg%3E"))
+			var(--on-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M4.5 9V4.5H9M15 4.5H19.5V9M19.5 15V19.5H15M9 19.5H4.5V15' stroke='%230a1129' stroke-width='3.5'/%3E%3Cpath d='M4.5 9V4.5H9M15 4.5H19.5V9M19.5 15V19.5H15M9 19.5H4.5V15' stroke='%238fa9ff' stroke-width='1.5'/%3E%3Cpath d='M11 11H13V13H11Z' stroke='%230a1129' stroke-width='1.5'/%3E%3Cpath d='M11 11H13V13H11Z' fill='%238fa9ff'/%3E%3C/svg%3E"));
+		--cur-sight: var(--img-sight) 12 12, pointer;
+		/* Text you can select */
+		--img-beam: var(--on-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M9 3.5H16M9 20.5H16M12.5 3.5V20.5' stroke='%23ffffff' stroke-width='3.2'/%3E%3Cpath d='M9 3.5H16M9 20.5H16M12.5 3.5V20.5' stroke='%230f2c82' stroke-width='1.2'/%3E%3Cpath d='M10.5 12H14.5' stroke='%230f2c82' stroke-width='1.2'/%3E%3C/svg%3E"))
+			var(--on-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M9 3.5H16M9 20.5H16M12.5 3.5V20.5' stroke='%230a1129' stroke-width='3.2'/%3E%3Cpath d='M9 3.5H16M9 20.5H16M12.5 3.5V20.5' stroke='%238fa9ff' stroke-width='1.2'/%3E%3Cpath d='M10.5 12H14.5' stroke='%238fa9ff' stroke-width='1.2'/%3E%3C/svg%3E"));
+		--cur-beam: var(--img-beam) 12 12, text;
+		/* Things a click will copy */
+		--img-copy: var(--on-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M5.5 5.5H14V14H5.5Z' fill='%23ffffff' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpath d='M10 10H18.5V18.5H10Z' fill='%23ffffff' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpath d='M5.5 5.5H14V14H5.5Z' fill='%23ffffff' stroke='%230f2c82' stroke-width='1.4'/%3E%3Cpath d='M10 10H18.5V18.5H10Z' fill='%23ffffff' stroke='%230f2c82' stroke-width='1.4'/%3E%3C/svg%3E"))
+			var(--on-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M5.5 5.5H14V14H5.5Z' fill='%23141e42' stroke='%230a1129' stroke-width='3.5'/%3E%3Cpath d='M10 10H18.5V18.5H10Z' fill='%23141e42' stroke='%230a1129' stroke-width='3.5'/%3E%3Cpath d='M5.5 5.5H14V14H5.5Z' fill='%23141e42' stroke='%238fa9ff' stroke-width='1.4'/%3E%3Cpath d='M10 10H18.5V18.5H10Z' fill='%23141e42' stroke='%238fa9ff' stroke-width='1.4'/%3E%3C/svg%3E"));
+		--cur-copy: var(--img-copy) 14 14, copy;
+		/* Copied */
+		--img-done: var(--on-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M5.5 5.5H14V14H5.5Z' fill='%23ffffff' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpath d='M10 10H18.5V18.5H10Z' fill='%23ffffff' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpath d='M5.5 5.5H14V14H5.5Z' fill='%23ffffff' stroke='%230f2c82' stroke-width='1.4'/%3E%3Cpath d='M10 10H18.5V18.5H10Z' fill='%23ffb52e' stroke='%230b1536' stroke-width='1.4'/%3E%3Cpath d='M12 14.4L13.7 16.1L16.6 12.6' stroke='%230b1536' stroke-width='1.5'/%3E%3C/svg%3E"))
+			var(--on-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M5.5 5.5H14V14H5.5Z' fill='%23141e42' stroke='%230a1129' stroke-width='3.5'/%3E%3Cpath d='M10 10H18.5V18.5H10Z' fill='%23141e42' stroke='%230a1129' stroke-width='3.5'/%3E%3Cpath d='M5.5 5.5H14V14H5.5Z' fill='%23141e42' stroke='%238fa9ff' stroke-width='1.4'/%3E%3Cpath d='M10 10H18.5V18.5H10Z' fill='%23ffb52e' stroke='%230b1536' stroke-width='1.4'/%3E%3Cpath d='M12 14.4L13.7 16.1L16.6 12.6' stroke='%230b1536' stroke-width='1.5'/%3E%3C/svg%3E"));
+		--cur-done: var(--img-done) 14 14, default;
+		/* Diagrams */
+		--img-reticle: var(--on-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M12.5 2V9M12.5 16V23M2 12.5H9M16 12.5H23' stroke='%23ffffff' stroke-width='3'/%3E%3Cpath d='M12.5 2V9M12.5 16V23M2 12.5H9M16 12.5H23' stroke='%230f2c82' stroke-width='1'/%3E%3Cpath d='M12 12H13V13H12Z' fill='%230f2c82'/%3E%3C/svg%3E"))
+			var(--on-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M12.5 2V9M12.5 16V23M2 12.5H9M16 12.5H23' stroke='%230a1129' stroke-width='3'/%3E%3Cpath d='M12.5 2V9M12.5 16V23M2 12.5H9M16 12.5H23' stroke='%238fa9ff' stroke-width='1'/%3E%3Cpath d='M12 12H13V13H12Z' fill='%238fa9ff'/%3E%3C/svg%3E"));
+		--cur-reticle: var(--img-reticle) 12 12, crosshair;
+	}
+}
+
+body {
+	cursor: var(--cur-dart, auto);
+}
+:where(a[href], button, summary, label:has(input)) {
+	cursor: var(--cur-sight, pointer);
+}
+/* Text keeps an I-beam, except where the text is itself a control. */
+main
+	:where(p, li, h1, h2, h3, h4, blockquote, figcaption, pre, th, td, dt, dd):not(
+		:where(a, button, label, .bp-drawing) *
+	) {
+	cursor: var(--cur-beam, auto);
+}

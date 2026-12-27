@@ -1,0 +1,31 @@
+/* The theme. Each light-dark() pair is "light, dark" and follows color-scheme, so the
+   system setting and the theme toggle both work. */
+:root {
+	--primary: light-dark(#0f2c82, #8fa9ff);
+	--on-primary: light-dark(#ffffff, #0a1129);
+	--link: light-dark(#3a5fd9, #8fa9ff);
+	--accent: #ffb52e;
+	--on-accent: #0b1536;
+	--text: light-dark(#0b1536, #e8edfc);
+	--muted: light-dark(#55607f, #a3afd0);
+	--border: light-dark(#dfe6fa, #223063);
+	--surface: light-dark(#ffffff, #141e42);
+	--bg: light-dark(#f6f8fd, #0a1129);
+	/* A full-width band of the dark theme's pale primary would glare, so it uses surface there. */
+	--footer: light-dark(#0f2c82, #141e42);
+	--on-footer: light-dark(#ffffff, #e8edfc);
+
+	--font-heading: var(--font-bricolage);
+	--font-body: var(--font-source-serif);
+	--font-ui: var(--font-bricolage);
+	--font-code: var(--font-jetbrains);
+
+	/* Blueprint details: hairlines, tints, amber ink and the motion curve they share. */
+	--line: color-mix(in srgb, var(--link) 50%, var(--surface));
+	--tint: color-mix(in srgb, var(--link) 11%, transparent);
+	--strong: light-dark(#071850, #ffffff);
+	--accent-ink: light-dark(#b87300, #ffb52e);
+	--wash: light-dark(rgb(255 181 46 / 0.32), rgb(255 181 46 / 0.2));
+	--wash-strong: light-dark(rgb(255 181 46 / 0.46), rgb(255 181 46 / 0.3));
+	--ease-draft: cubic-bezier(0.23, 1, 0.32, 1);
+}

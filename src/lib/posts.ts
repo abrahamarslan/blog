@@ -18,6 +18,18 @@ export function groupByYear(posts: Post[]) {
 	return [...years];
 }
 
+/** "TB-001", for posts that have a number. */
+export function drawingNumber({ data }: Post) {
+	return data.number && `TB-${String(data.number).padStart(3, '0')}`;
+}
+
+/** Every version of a post, newest first. The first version is A, and each revision adds a letter. */
+export function revisions({ data }: Post) {
+	return [{ date: data.pubDate, change: 'First version.' }, ...data.revisions]
+		.map((revision, i) => ({ ...revision, letter: String.fromCharCode(65 + i) }))
+		.reverse();
+}
+
 /** Whole minutes at 220 words per minute, never less than one. */
 export function readingMinutes(body = '') {
 	const words = body.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;

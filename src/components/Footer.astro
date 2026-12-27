@@ -3,7 +3,7 @@ import { AUTHOR, GITHUB_URL } from '../consts';
 import ThemeToggle from './ThemeToggle.astro';
 ---
 
-<footer class="bg-footer text-on-footer [&_:focus-visible]:outline-on-footer">
+<footer class="print:hidden bg-footer text-on-footer [&_:focus-visible]:outline-on-footer">
 	<div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6">
 		<p>&copy; {new Date().getFullYear()} {AUTHOR}</p>
 		<div class="flex items-center gap-5">

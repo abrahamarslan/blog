@@ -2,6 +2,7 @@
 title: A Cheap Place to Be Wrong
 description: What drawings are for, and why software still needs them.
 pubDate: 2026-12-26
+number: 1
 tags: [design]
 ---
 

@@ -9,7 +9,10 @@ const blog = defineCollection({
 			title: z.string(),
 			description: z.string(),
 			pubDate: z.coerce.date(),
-			updatedDate: z.coerce.date().optional(),
+			// Drawing number: 1 shows as TB-001. Give each post its own and never reuse one.
+			number: z.number().int().positive().optional(),
+			// Corrections after publishing, oldest first. Each one moves the post on a letter.
+			revisions: z.array(z.object({ date: z.coerce.date(), change: z.string() })).default([]),
 			heroImage: z.optional(image()),
 			// Lowercase, hyphenated tags, so each one is a safe URL segment.
 			tags: z.array(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)).default([]),

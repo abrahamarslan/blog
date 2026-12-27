@@ -1,0 +1,52 @@
+---
+import LogoShort from '../../assets/logo-short.svg';
+import { AUTHOR } from '../consts';
+import { type Post, drawingNumber, revisions } from '../lib/posts';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	post: Post;
+}
+
+const { post } = Astro.props;
+const history = revisions(post);
+const [latest] = history;
+const number = drawingNumber(post);
+---
+
+<section class="bp-title-block" aria-label="About this post">
+	{
+		history.length > 1 && (
+			<table>
+				<thead>
+					<tr>
+						<th scope="col">Rev</th>
+						<th scope="col">Date</th>
+						<th scope="col">What changed</th>
+					</tr>
+				</thead>
+				<tbody>
+					{history.map(({ letter, date, change }) => (
+						<tr>
+							<td>{letter}</td>
+							<td>
+								<FormattedDate date={date} />
+							</td>
+							<td>{change}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		)
+	}
+	<dl>
+		<div class="logo">
+			<LogoShort viewBox="0 0 96 116" width={34} height={41} aria-hidden="true" />
+		</div>
+		<div class="title"><dt>Title</dt><dd>{post.data.title}</dd></div>
+		<div class="drawn"><dt>Drawn by</dt><dd>{AUTHOR}</dd></div>
+		{number && <div class="number"><dt>Drawing</dt><dd class="num">{number}</dd></div>}
+		<div class="date"><dt>Date</dt><dd class="num"><FormattedDate date={latest.date} /></dd></div>
+		<div class="rev"><dt>Rev</dt><dd>{latest.letter}</dd></div>
+	</dl>
+</section>

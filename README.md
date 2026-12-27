@@ -23,7 +23,10 @@ title: My post
 description: One sentence, shown in lists and link previews.
 pubDate: 2026-12-26
 tags: [architecture, web]   # optional; lowercase, hyphenated
-updatedDate: 2027-01-05     # optional
+number: 2                   # optional; shows as TB-002. Never reuse one
+revisions:                  # optional; corrections, oldest first
+  - date: 2027-01-05
+    change: What changed, in a sentence.
 heroImage: ./my-image.jpg   # optional; relative to the post
 draft: true                 # optional; hides the post from builds
 ---
@@ -33,8 +36,11 @@ The site name, tagline and links are in `src/consts.ts`. The book list is in `sr
 
 ## Design
 
-- Colors and fonts are theme tokens in `src/styles/global.css`. Use them through Tailwind (`text-muted`, `bg-surface`, `font-body`): each color already handles light and dark.
+- Colors and fonts are theme tokens in `src/styles/tokens.css`. Use them through Tailwind (`text-muted`, `bg-surface`, `font-body`): each color already handles light and dark.
 - Fonts: Source Serif 4 inside posts, Bricolage Grotesque everywhere else, JetBrains Mono for code. Text styles are the `type-*` utilities in `global.css`. The fonts are configured in `astro.config.mjs`, downloaded at build time and served from the site, so an uncached build needs internet access.
+- Highlights, quotes, margin notes, diagrams, decision tables and the title block are the `bp-*` classes in `src/styles/blueprint.css`. `src/scripts/blueprint.js` adds their interactive parts; without it they still read as finished. Code fences accept `title="file.ts"` and `{2,5-7}` to mark lines.
+- Cursors are in `src/styles/cursors.css`. Always give a fallback: `cursor: var(--cur-sight, pointer)`. Touch screens and high-contrast settings use the system's own.
+- Footnotes are plain Markdown: `[^name]` in the text, `[^name]: The footnote.` at the end. The design is in `src/styles/blueprint.css`.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 
 ## Deploy

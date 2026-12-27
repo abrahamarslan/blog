@@ -14,7 +14,7 @@ const path = Astro.url.pathname;
 const isHome = path === '/';
 ---
 
-<header class="sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
+<header class="print:hidden sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
 	<div class="wrap flex items-center justify-between gap-6 py-4">
 		<a class="brand" href="/" aria-label={`${SITE_TITLE} home`}>
 			{/* These viewBoxes trim the empty margin around each logo. */}

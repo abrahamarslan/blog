@@ -1,28 +1,8 @@
 @import 'tailwindcss';
+@import './tokens.css';
+@import './cursors.css';
+@import './blueprint.css';
 @plugin '@tailwindcss/typography';
-
-/* The theme. Each light-dark() pair is "light, dark" and follows color-scheme, so the
-   system setting and the theme toggle both work. */
-:root {
-	--primary: light-dark(#0f2c82, #8fa9ff);
-	--on-primary: light-dark(#ffffff, #0a1129);
-	--link: light-dark(#3a5fd9, #8fa9ff);
-	--accent: #ffb52e;
-	--on-accent: #0b1536;
-	--text: light-dark(#0b1536, #e8edfc);
-	--muted: light-dark(#55607f, #a3afd0);
-	--border: light-dark(#dfe6fa, #223063);
-	--surface: light-dark(#ffffff, #141e42);
-	--bg: light-dark(#f6f8fd, #0a1129);
-	/* A full-width band of the dark theme's pale primary would glare, so it uses surface there. */
-	--footer: light-dark(#0f2c82, #141e42);
-	--on-footer: light-dark(#ffffff, #e8edfc);
-
-	--font-heading: var(--font-bricolage);
-	--font-body: var(--font-source-serif);
-	--font-ui: var(--font-bricolage);
-	--font-code: var(--font-jetbrains);
-}
 
 /* Expose the theme as Tailwind utilities (text-muted, bg-surface, font-body) and drop the
    default colors, so nothing off-palette can slip in. */
@@ -122,17 +102,6 @@
 @utility wrap {
 	width: min(39rem, 100% - 2.5rem);
 	margin-inline: auto;
-}
-
-@utility inline-link {
-	color: var(--link);
-	text-decoration: underline;
-	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-	text-underline-offset: 0.2em;
-	transition: text-decoration-color 200ms;
-	&:hover {
-		text-decoration-color: currentColor;
-	}
 }
 
 /* Drafting guides that extend past the corners on hover, as they do around the logo. */
@@ -239,12 +208,9 @@ article {
 		font-family: var(--font-ui);
 		font-weight: 700;
 	}
-	& a {
-		@apply inline-link;
-		font-weight: inherit;
-	}
-	& blockquote {
-		font-weight: inherit;
+	/* Links, quotes, marks and code blocks are in blueprint.css. */
+	& strong {
+		font-weight: 600;
 	}
 	/* The plugin prints literal backticks and quote marks; leave them out. */
 	& :is(code, blockquote p)::before,
@@ -256,14 +222,6 @@ article {
 		background: var(--border);
 		font-weight: inherit;
 	}
-	& pre {
-		border: 1px solid var(--border);
-		border-radius: 0;
-		tab-size: 2;
-	}
-}
-.astro-code {
-	background-color: var(--surface);
 }
 .astro-code span {
 	color: light-dark(var(--shiki-light), var(--shiki-dark));
