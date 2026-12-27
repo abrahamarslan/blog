@@ -18,6 +18,10 @@ const BUTTONS: Partial<Record<HotkeyId, string>> = {
 	halfScale: '[data-scale-button]',
 };
 
+/** While a picture is open, only its own keys and these three do something. The page is out of sight. */
+const ANYWHERE: HotkeyId[] = ['theme', 'sound', 'help', 'pictureTags', 'pictureWalk', 'pictureMap', 'picturePlay'];
+const fits = (id: HotkeyId) => ANYWHERE.includes(id) || !document.documentElement.hasAttribute('data-viewing');
+
 const connected = new Set<HotkeyId>();
 export const connect = () => {
 	if (!HOTKEYS.on) return;
@@ -26,7 +30,7 @@ export const connect = () => {
 		if (!key || connected.has(id)) continue;
 		connected.add(id);
 		// A held key counts once.
-		manager.register(key, run, { enabled, requireReset: true });
+		manager.register(key, run, { enabled: () => fits(id) && enabled(), requireReset: true });
 		for (const button of document.querySelectorAll(BUTTONS[id] ?? 'none')) button.setAttribute('aria-keyshortcuts', formatForAria(key as 'A') ?? '');
 	}
 };

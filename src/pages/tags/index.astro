@@ -6,7 +6,7 @@ import { countTags, describeCount, getTagged } from '../../lib/tags';
 
 const all = await getTagged();
 const tags = countTags(all).map(([tag]) => ({ tag, count: describeCount(all.filter((item) => item.tags.includes(tag))) }));
-const intro = 'Pick a subject. Each one gathers its posts, papers and books.';
+const intro = 'Pick a subject. Each one gathers its posts, papers, books and pictures.';
 ---
 
 <Base title="Tags" description={intro}>

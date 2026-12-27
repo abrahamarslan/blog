@@ -2,12 +2,16 @@
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const slide = (track: HTMLElement, left: number) => track.scrollTo({ left, behavior: still.matches ? 'instant' : 'smooth' });
 
-for (const slider of document.querySelectorAll('.bp-slider')) {
+for (const slider of document.querySelectorAll<HTMLElement>('.bp-slider, .bp-set')) {
 	const track = slider.querySelector<HTMLElement>('.track')!;
 	const update = () => {
 		const end = track.scrollWidth - track.clientWidth;
 		slider.toggleAttribute('data-back', track.scrollLeft > 2);
 		slider.toggleAttribute('data-on', track.scrollLeft < end - 2);
+		if (!slider.matches('.bp-set')) return;
+		// For the line that shows where you are.
+		slider.style.setProperty('--seen', String(track.clientWidth / track.scrollWidth));
+		slider.style.setProperty('--at', String(end > 0 ? track.scrollLeft / end : 0));
 	};
 	track.addEventListener('scroll', update, { passive: true });
 	const watch = new ResizeObserver(update);

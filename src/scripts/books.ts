@@ -3,6 +3,7 @@
 import { bind } from './hotkeys';
 import type { ShelfRecord } from '../lib/books';
 import { make } from './copy';
+import { draggable } from './drag';
 import { play } from './sound';
 
 const library = document.querySelector<HTMLElement>('.bp-library');
@@ -518,9 +519,9 @@ function start(library: HTMLElement) {
 	};
 
 	/* ---------- Sliding: buttons, dragging with a mouse, and keys. Touch and trackpads just scroll. ---------- */
-	let gliding = 0;
+	const hand = draggable(stage);
 	const slideTo = (left: number) => {
-		gliding++;
+		hand.stop();
 		const far = Math.abs(left - stage.scrollLeft) > stage.clientWidth * 3;
 		stage.scrollTo({ left, behavior: far ? 'instant' : smooth() });
 	};
@@ -543,58 +544,6 @@ function start(library: HTMLElement) {
 		{ passive: true },
 	);
 	addEventListener('pagehide', keep);
-	stage.addEventListener('wheel', () => gliding++, { passive: true });
-	stage.addEventListener('dragstart', (e) => e.preventDefault());
-
-	let grab: { x: number; left: number; speed: number; time: number; last: number; moved: boolean } | undefined;
-	stage.addEventListener('pointerdown', (e) => {
-		if (e.pointerType !== 'mouse' || e.button !== 0 || stage.scrollWidth <= stage.clientWidth + 2) return;
-		gliding++;
-		grab = { x: e.clientX, left: stage.scrollLeft, speed: 0, time: e.timeStamp, last: e.clientX, moved: false };
-	});
-	addEventListener('pointermove', (e) => {
-		if (!grab) return;
-		if (!(e.buttons & 1)) return drop(e);
-		const by = e.clientX - grab.x;
-		if (!grab.moved && Math.abs(by) < 6) return;
-		grab.moved = true;
-		stage.setAttribute('data-dragging', '');
-		stage.scrollLeft = grab.left - by;
-		const time = e.timeStamp - grab.time;
-		if (time > 0) {
-			grab.speed = (0.7 * (e.clientX - grab.last)) / time + 0.3 * grab.speed;
-			grab.time = e.timeStamp;
-			grab.last = e.clientX;
-		}
-	});
-	const drop = (e: PointerEvent) => {
-		const held = grab;
-		grab = undefined;
-		if (!held?.moved) return;
-		setTimeout(() => stage.removeAttribute('data-dragging'));
-		// Letting go of a book you dragged isn't a click on it.
-		const cancel = (click: Event) => {
-			click.preventDefault();
-			click.stopPropagation();
-		};
-		addEventListener('click', cancel, { capture: true, once: true });
-		setTimeout(() => removeEventListener('click', cancel, { capture: true }), 80);
-		let speed = e.timeStamp - held.time < 60 ? held.speed : 0;
-		if (calm.matches) return;
-		const mine = ++gliding;
-		let last = performance.now();
-		const glide = (now: number) => {
-			if (mine !== gliding || Math.abs(speed) < 0.03) return;
-			const time = Math.min(32, now - last);
-			last = now;
-			stage.scrollLeft -= speed * time;
-			speed *= 0.95 ** (time / 16);
-			requestAnimationFrame(glide);
-		};
-		requestAnimationFrame(glide);
-	};
-	addEventListener('pointerup', drop);
-	addEventListener('pointercancel', drop);
 
 	/** Picks one by hand, so it knocks. The tallest spine is a 10. */
 	const touch = (i: number) => {
@@ -604,7 +553,7 @@ function start(library: HTMLElement) {
 	const spineAt = (e: Event) => (e.target as Element).closest<HTMLElement>('.spine');
 	run.addEventListener('pointerover', (e) => {
 		const spine = spineAt(e);
-		if (!spine || e.pointerType !== 'mouse' || grab?.moved) return;
+		if (!spine || e.pointerType !== 'mouse' || hand.moved) return;
 		hovering = true;
 		touch(Number(spine.dataset.i));
 	});
@@ -673,7 +622,7 @@ function start(library: HTMLElement) {
 		tag.style.left = `${clamp(x - tag.offsetWidth / 2, 0, geo.track - tag.offsetWidth)}px`;
 	};
 	const pull = (x: number) => {
-		gliding++;
+		hand.stop();
 		const before = first();
 		stage.scrollLeft = clamp((x - hold!) / (geo.track - geo.window), 0, 1) * (geo.full - stage.clientWidth);
 		if (first() !== before) play('slid');

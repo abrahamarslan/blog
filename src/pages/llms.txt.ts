@@ -1,7 +1,9 @@
 import type { APIRoute } from 'astro';
 import { AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { authorsOf, bookPath, getBooks, hasPage } from '../lib/books';
+import { getPictures } from '../lib/images';
 import { getPapers, paperPath } from '../lib/papers';
+import { picturePath } from '../lib/picture';
 import { getPosts } from '../lib/posts';
 
 /** A plain list of what's here, for language models. See https://llmstxt.org. */
@@ -10,6 +12,7 @@ export const GET: APIRoute = async ({ site }) => {
 	const posts = await getPosts();
 	const papers = await getPapers();
 	const books = (await getBooks()).filter(hasPage);
+	const pictures = await getPictures();
 	const lines = [
 		`# ${SITE_TITLE}`,
 		`> ${SITE_DESCRIPTION} Written by ${AUTHOR}.`,
@@ -18,6 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
 		...(books.length > 0
 			? [`## Books\n\n${books.map((book) => `- [Notes on ${book.data.title}](${url(bookPath(book))}): ${book.data.take ?? `By ${authorsOf(book, 3)}.`}`).join('\n')}`]
 			: []),
+		...(pictures.length > 0 ? [`## Images\n\n${pictures.map(({ slug, title, alt }) => `- [${title}](${url(picturePath(slug))}): ${alt}`).join('\n')}`] : []),
 		`## More\n\n- [About](${url('/about/')}): Who writes this.\n- [RSS](${url('/rss.xml')}): Every post, newest first.`,
 	];
 	return new Response(`${lines.join('\n\n')}\n`);

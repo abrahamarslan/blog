@@ -1,0 +1,165 @@
+---
+import Hash from 'lucide-static/icons/hash.svg';
+import Left from 'lucide-static/icons/chevron-left.svg';
+import Map from 'lucide-static/icons/map.svg';
+import Right from 'lucide-static/icons/chevron-right.svg';
+import PageHeader from '../../components/PageHeader.astro';
+import Slider from '../../components/Slider.astro';
+import Thumbs from '../../components/Thumbs.astro';
+import { IMAGES } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { icon as draw } from '../../lib/icons';
+import { getPictures } from '../../lib/images';
+import { KINDS, type Kind } from '../../lib/picture';
+
+const intro = 'Places I’ve stood, things I’ve drawn, and work by others worth keeping.';
+const pictures = await getPictures();
+const icon = { width: 18, height: 18 } as const;
+const tally = (names: (string | undefined)[]) => {
+	const counts: Record<string, number> = {};
+	for (const name of names) if (name) counts[name] = (counts[name] ?? 0) + 1;
+	return Object.entries(counts).sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+};
+const kinds = (Object.keys(KINDS) as Kind[]).map((kind) => ({ kind, total: pictures.filter((picture) => picture.kind === kind).length })).filter(({ total }) => total > 0);
+const sets = tally(pictures.map(({ set }) => set));
+// Rarer ones are still found by searching.
+const tags = tally(pictures.flatMap(({ tags }) => tags)).slice(0, 60);
+const many = pictures.length > 4;
+---
+
+<Base title="Images" description={intro}>
+	{pictures.length > 0 && <link slot="head" rel="preload" as="fetch" href="/images/index.json" crossorigin />}
+	<PageHeader title="Images" intro={intro} />
+	{pictures.length === 0 && <p>The wall is up. The first pictures are on their way.</p>}
+	{
+		pictures.length > 0 && (
+			<div class="bp-gallery" data-per-page={IMAGES.perPage}>
+				<div class="bp-filters bp-finder needs-script" hidden={!many}>
+					{kinds.length > 1 && (
+						<Slider class="kinds">
+							<div role="group" aria-label="Kind">
+								<button type="button" aria-pressed="true" data-kind="">
+									All <span data-n>{pictures.length}</span>
+								</button>
+								{kinds.map(({ kind, total }) => (
+									<button type="button" aria-pressed="false" data-kind={kind}>
+										<Fragment set:html={draw(kind, 16)} />
+										{KINDS[kind].many} <span data-n>{total}</span>
+									</button>
+								))}
+							</div>
+						</Slider>
+					)}
+					<div class="find">
+						<input type="search" placeholder="Title, place or #hashtag" aria-label="Search images" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+						<label>
+							<span>Arrange by</span>
+							<span class="pick">
+								<select data-sort>
+									<option value="date">Date</option>
+									<option value="set">Set</option>
+									<option value="kind">Kind</option>
+									<option value="title">Title</option>
+								</select>
+							</span>
+						</label>
+					</div>
+					{sets.length > 1 && (
+						<Slider class="kinds">
+							<div role="group" aria-label="Set">
+								<button type="button" aria-pressed="true" data-set="">
+									Every set
+								</button>
+								{sets.map(([set, total]) => (
+									<button type="button" aria-pressed="false" data-set={set} dir="auto">
+										{set} <span data-n>{total}</span>
+									</button>
+								))}
+							</div>
+						</Slider>
+					)}
+					{tags.length > 0 && (
+						<Slider class="kinds tags">
+							<div role="group" aria-label="Hashtags">
+								{tags.map(([tag, total]) => (
+									<button type="button" aria-pressed="false" data-tag={tag} dir="auto">
+										<Hash width={14} height={14} aria-hidden="true" />
+										{tag} <span data-n>{total}</span>
+									</button>
+								))}
+							</div>
+						</Slider>
+					)}
+					<div class="result">
+						<p role="status" data-result>
+							{pictures.length} images
+						</p>
+						<button class="bp-link" type="button" data-clear hidden>
+							Clear filters
+						</button>
+						{pictures.some(({ used }) => used.length > 0) && (
+							<label>
+								<input type="checkbox" data-used /> Only ones I’ve written about
+							</label>
+						)}
+					</div>
+				</div>
+
+				<section class="bp-shelf bp-wall bleed needs-script" aria-label="Wall of images">
+					<div class="bar">
+						<p data-where>{pictures.length} images</p>
+						<div>
+							{IMAGES.globe && pictures.some(({ at }) => at) && (
+								<button type="button" class="wide" data-map>
+									<Map {...icon} aria-hidden="true" />
+									Map
+								</button>
+							)}
+							<button type="button" data-way="back" aria-label="Slide the wall back">
+								<Left {...icon} aria-hidden="true" />
+							</button>
+							<button type="button" data-way="on" aria-label="Slide the wall forward">
+								<Right {...icon} aria-hidden="true" />
+							</button>
+						</div>
+					</div>
+					<div class="stage" tabindex="-1">
+						<div class="run" role="group" aria-label="Images. Use the arrow keys to move between them." />
+					</div>
+					<div class="scale" role="slider" tabindex="0" aria-label="Position on the wall" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+						<div>
+							<svg aria-hidden="true" />
+							<div class="window" />
+							<div class="marks" aria-hidden="true" />
+							<div class="tag" hidden />
+						</div>
+					</div>
+					<div class="inspect" />
+				</section>
+
+				<section class="bp-image-index" aria-labelledby="index">
+					<h2 class="type-section mb-4" id="index">
+						Index
+					</h2>
+					<Thumbs pictures={pictures} />
+				</section>
+				<nav class="bp-pager" aria-label="Index pages" hidden>
+					<p data-range />
+					<div>
+						<button type="button" data-turn="-1" aria-label="Previous page">
+							<Left {...icon} aria-hidden="true" />
+						</button>
+						<span data-pages />
+						<button type="button" data-turn="1" aria-label="Next page">
+							<Right {...icon} aria-hidden="true" />
+						</button>
+					</div>
+				</nav>
+			</div>
+		)
+	}
+	<script>
+		import '../../scripts/gallery';
+		import '../../scripts/slider';
+	</script>
+</Base>

@@ -93,6 +93,10 @@ export const SOUNDS = {
 	eggFound: 'easterEggFound',
 	/** Stepping back from the page, and returning. */
 	zoomed: 'scaleZoom',
+	pictureOpened: 'marginOpen',
+	pictureClosed: 'marginClose',
+	/** On to the next picture. */
+	pictureTurned: 'pageTurn',
 	/** The plotter's own motor and pen follow the drawing. These are its other moments. */
 	redrawn: 'redlinePencil',
 	drawingDone: 'checkedStamp',
@@ -115,11 +119,18 @@ export const HOTKEYS = {
 		footer: 'Shift+F',
 		/** On the books page. */
 		searchBooks: '/',
+		/** On the images page. */
+		searchImages: '/',
 		/** The list of shortcuts. It's in the footer too. */
 		help: '?',
 		/** Easter eggs. The list only shows them to readers who have found them. */
 		blueSheet: 'Shift+B',
 		plotter: 'Shift+P',
+		/** These four only work while a picture is open. */
+		pictureTags: 'T',
+		pictureWalk: 'W',
+		pictureMap: 'G',
+		picturePlay: 'P',
 	},
 } as const satisfies { on: boolean; keys: Record<string, RegisterableHotkey | false> };
 
@@ -128,6 +139,21 @@ export const SCALE = {
 	on: true,
 	/** False leaves 1:1 in the footer as a label, and only the shortcuts work. */
 	button: true,
+};
+
+/** The gallery, and the pictures in posts. */
+export const IMAGES = {
+	/** What's shown with a picture, when it's known. False leaves that part out. */
+	globe: true,
+	light: true,
+	camera: true,
+	colors: true,
+	/** A click on a picture in a post, a paper or a review opens it full screen. */
+	openInPosts: true,
+	/** How long each picture stays in a slideshow, in seconds. */
+	slideshow: 6,
+	/** How many are on one page of the index. */
+	perPage: 24,
 };
 
 /** The plotter, an easter egg in the footer: its shortcut, or hold the tb mark. */

@@ -8,6 +8,7 @@ const links = [
 	{ href: '/papers/', label: 'papers' },
 	{ href: '/tags/', label: 'tags' },
 	{ href: '/books/', label: 'books' },
+	{ href: '/images/', label: 'images' },
 	{ href: '/about/', label: 'about' },
 ];
 const path = Astro.url.pathname;
@@ -27,10 +28,10 @@ const path = Astro.url.pathname;
 			/>
 		</a>
 		<nav aria-label="Main">
-			<ul class="menu five flex">
+			<ul class="menu six flex">
 				{
 					links.map(({ href, label }) => (
-						<li class="sm:not-first:before:mx-2 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
+						<li class="sm:not-first:before:mx-1.5 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
 							<a
 								href={href}
 								aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}
@@ -50,6 +51,9 @@ const path = Astro.url.pathname;
 	// On phones the menu steps aside while you read down, and returns as soon as you scroll up.
 	const header = document.querySelector<HTMLElement>('header.site')!;
 	let from = scrollY;
+	const current = header.querySelector<HTMLElement>('[aria-current]');
+	const nav = header.querySelector('nav')!;
+	if (current && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = current.offsetLeft - nav.clientWidth / 2;
 	addEventListener(
 		'scroll',
 		() => {
@@ -98,10 +102,19 @@ const path = Astro.url.pathname;
 				}
 			}
 		}
-		/* Five links share the width a small phone has. */
-		.five {
-			--side: clamp(0.2rem, 4.5vw - 0.75rem, 0.8rem);
-			font-size: clamp(0.8125rem, 5vw - 1px, 1.0625rem);
+		/* Six links share the width a small phone has. On the smallest they slide. */
+		nav {
+			min-width: 0;
+			margin-right: -1.25rem;
+			padding-right: 1.25rem;
+			overflow: auto hidden;
+			scrollbar-width: none;
+		}
+		.six {
+			--side: clamp(0.125rem, 2.4vw - 0.33rem, 0.8rem);
+			width: max-content;
+			margin-right: 0;
+			font-size: clamp(0.75rem, 4.1vw - 1px, 1.0625rem);
 		}
 		.brand {
 			display: flex;

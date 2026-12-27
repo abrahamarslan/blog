@@ -1,0 +1,33 @@
+---
+import { type Picture, KINDS, dateOf, picturePath } from '../lib/picture';
+
+interface Props {
+	pictures: Picture[];
+	id?: string;
+}
+
+const { pictures, id } = Astro.props;
+---
+
+<ul class="bp-thumbs" id={id}>
+	{
+		pictures.map(({ slug, title, alt, kind, date, thumb, w, h, mat, color, credit, draft }) => (
+			<li>
+				<a href={picturePath(slug)} data-picture={slug}>
+					<span data-kind={kind} style={`background:${mat ?? color}`}>
+						<img src={thumb} alt={alt} width={w} height={h} loading="lazy" decoding="async" />
+					</span>
+					<b dir="auto">{title}</b>
+				</a>
+				<small>
+					{[KINDS[kind].one, dateOf(date?.slice(0, 7))].filter(Boolean).join(', ')}
+					{credit && <> by {credit.name}</>}
+					{draft && <strong> Draft</strong>}
+				</small>
+			</li>
+		))
+	}
+</ul>
+<script>
+	import '../scripts/pictures';
+</script>

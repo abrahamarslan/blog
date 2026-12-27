@@ -76,6 +76,23 @@ status: queued # essential, recommended, selective, read, reading, queued or dnf
 
 Once you've read it, add `score`, `finished`, `take`, `notes` and a `pubDate`, and write what it changed under the settings. The book then gets its own page. `src/content.config.ts` lists the rest, and anything you leave out is left off the page. The cover is drawn from the title and page count, unless you give it a `cover` image. An ISBN with a mistake in it stops the build.
 
+## Add a picture
+
+```sh
+npm run picture -- ~/Photos/IMG_2041.jpg --title "Canal at dusk"
+```
+
+This puts a smaller copy in `assets/images/` and writes `src/content/images/canal-at-dusk.md`, with the date and the camera filled in. Say what's in the picture under `alt`, take out `draft`, and it's in the gallery at `/images/` with a page of its own.
+
+- Your camera stores the exact place inside the photo. The command takes that out and shows it in the terminal, rounded, to add as `at` if you want it on the globe. A photo that still has it stops the build.
+- Show it in a post, a paper or a book's review with `![[canal-at-dusk]]` on its own line, or `![[canal-at-dusk|Another caption]]`. Several on one line become one figure (Fig 2a, 2b and so on), all at the same height, whatever their shapes. If they don't fit, they slide. In `.astro` and `.mdx` pages, use `<Figure name="canal-at-dusk" />`.
+- A picture that's only for one post is ordinary Markdown: `![What's in it](./sketch.jpg "The caption")`.
+- Hashtags work in captions. Put quotes around the caption, or YAML drops everything after the `#`.
+- `src/content.config.ts` lists the rest: sets, credits, tags on people and things, before and after, a scale to measure with. While the site runs on your computer, an open picture has a **Copy a mark** button that writes a tag's position for you.
+- `IMAGES` in `src/consts.ts` turns off the parts you don't want, such as the globe.
+
+The globe is drawn in the browser from [Natural Earth](https://www.naturalearthdata.com/)'s public domain maps, in `src/data/globe.json`. No map service is involved.
+
 ## Design
 
 - Colors and fonts are theme tokens in `src/styles/tokens.css`. Use them through Tailwind (`text-muted`, `bg-surface`, `font-body`): each color already handles light and dark.

@@ -8,6 +8,7 @@ import TitleBlock from '../components/TitleBlock.astro';
 import { AUTHOR, SECTION_NAV } from '../consts';
 import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, hatchesOf, inline, plural, readSoFar } from '../lib/books';
 import { CARD } from '../lib/card';
+import { placeFigures } from '../lib/figures';
 import { checkMath } from '../lib/math';
 import { revisions } from '../lib/posts';
 import { readSections } from '../lib/sections';
@@ -30,7 +31,7 @@ const hatch = hatchesOf(books)(data.topic);
 const description = data.take ?? `Notes on ${title} by ${authorsOf(book, 3)}.`;
 
 // Markdown puts footnotes straight after the text they belong to. Here they go after the last section.
-let source = await Astro.slots.render('default');
+let source = await placeFigures(await Astro.slots.render('default'), book.id);
 const footnotes = source.match(/<section\b[^>]*data-footnotes[\s\S]*?<\/section>/)?.[0];
 if (footnotes) source = `${source.replace(footnotes, '')}<div class="prose">${footnotes}</div>`;
 const { html, minutes, sections } = readSections(source);
@@ -164,5 +165,6 @@ const schema = {
 		import '../scripts/share';
 		import '../scripts/slider';
 		import '../scripts/book';
+		import '../scripts/pictures';
 	</script>
 </Base>

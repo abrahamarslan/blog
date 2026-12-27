@@ -1,4 +1,6 @@
 // Copying, and saying whether it worked. Shared by everything with a Copy button.
+import { front } from './note';
+
 export const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = '') => {
 	const el = document.createElement(tag);
 	el.className = className;
@@ -26,7 +28,7 @@ export const copy = async (text: string) => {
 		const area = make('textarea', 'sr-only');
 		area.value = text;
 		area.readOnly = true;
-		document.body.append(area);
+		front().append(area);
 		area.select();
 		const done = document.execCommand('copy');
 		area.remove();
@@ -47,6 +49,7 @@ export const report = (button: HTMLElement, done: boolean) => {
 	button.style.minWidth = `${button.getBoundingClientRect().width}px`;
 	button.textContent = done ? 'Copied' : 'Blocked';
 	button.toggleAttribute('data-done', done);
+	if (status.parentElement !== front()) front().append(status);
 	status.textContent = done ? `${button.dataset.label}: done` : 'Your browser blocked copying';
 	clearTimeout(timers.get(button));
 	timers.set(

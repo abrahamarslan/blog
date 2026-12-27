@@ -8,6 +8,7 @@ import SectionNav from '../components/SectionNav.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
+import { placeFigures } from '../lib/figures';
 import { checkMath } from '../lib/math';
 import { type Post, drawingNumber, revisions } from '../lib/posts';
 import { getPapers, paperPath } from '../lib/papers';
@@ -24,7 +25,7 @@ const { title, description, heroImage, draft } = post.data;
 const [latest] = revisions(post);
 const tags = await tagsOf(post);
 const look = post.data.sectionNav ?? SECTION_NAV;
-const { html, minutes, sections } = readSections(await Astro.slots.render('default'));
+const { html, minutes, sections } = readSections(await placeFigures(await Astro.slots.render('default'), post.id));
 const facts = [drawingNumber(post), `Rev ${latest.letter}`].filter(Boolean);
 const paper = (await getPapers()).find(({ data }) => data.post === post.id && !data.supersededBy);
 ---
@@ -44,7 +45,7 @@ const paper = (await getPapers()).find(({ data }) => data.post === post.id && !d
 			<p class="type-lede mt-3">{description}</p>
 			<Hashtags tags={tags} class="mt-5" />
 		</header>
-		{heroImage && <Image class="mt-10" width={1248} src={heroImage} alt="" />}
+		{heroImage && <Image class="mt-10" layout="none" width={1248} src={heroImage} alt="" />}
 		<div class="relative mt-10 border-t border-border pt-8">
 			{
 				look !== 'off' && sections.length > 0 && (
@@ -73,5 +74,7 @@ const paper = (await getPapers()).find(({ data }) => data.post === post.id && !d
 	<script>
 		import '../scripts/blueprint.js';
 		import '../scripts/share';
+		import '../scripts/pictures';
+		import '../scripts/slider';
 	</script>
 </Base>

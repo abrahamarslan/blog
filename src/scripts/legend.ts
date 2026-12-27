@@ -10,10 +10,17 @@ const WHAT: Record<HotkeyId, string> = {
 	sound: 'Turn sound on or off',
 	footer: 'Open or fold the footer',
 	searchBooks: 'Search the books',
+	searchImages: 'Search the images',
+	pictureTags: 'Show or hide the tags',
+	pictureWalk: 'Walk through them',
+	pictureMap: 'Open the large map',
+	picturePlay: 'Play as a slideshow',
 	help: 'Show this list',
 	blueSheet: 'Turn the page into a blueprint',
 	plotter: 'Open the plotter',
 };
+/** These have a list of their own, once a picture has been open. */
+const PICTURE: HotkeyId[] = ['pictureTags', 'pictureWalk', 'pictureMap', 'picturePlay'];
 /** Not listed until you've found them. */
 const EGGS: Partial<Record<HotkeyId, string>> = { blueSheet: 'blue-sheet', plotter: 'plotter' };
 const wasFound = (egg: string) => {
@@ -53,7 +60,7 @@ const build = () => {
 	let hidden = 0;
 	for (const id of Object.keys(HOTKEYS.keys) as HotkeyId[]) {
 		const key = HOTKEYS.keys[id];
-		if (!key || !actions.has(id)) continue;
+		if (!key || !actions.has(id) || PICTURE.includes(id)) continue;
 		const egg = EGGS[id];
 		if (egg && !wasFound(egg)) hidden++;
 		else row(list, partsOf(key), WHAT[id]);
@@ -64,6 +71,14 @@ const build = () => {
 		row(small, ['↑', '↓'], 'Choose a section');
 		row(small, ['Enter'], 'Open it');
 		row(small, ['Esc'], 'Go back to where you were');
+	}
+	if (actions.has('pictureTags')) {
+		make('h3', 'While a picture is open', box);
+		const its = make('dl', '', box);
+		row(its, ['←', '→'], 'Go to another one');
+		row(its, ['+', '−', '0'], 'Closer, farther, all of it');
+		for (const id of PICTURE) if (HOTKEYS.keys[id]) row(its, partsOf(HOTKEYS.keys[id]), WHAT[id]);
+		row(its, ['Esc'], 'Close it');
 	}
 	if (hidden > 0) make('p', `${hidden === 1 ? 'One more isn’t' : 'Two more aren’t'} on this list. You’ll have to find ${hidden === 1 ? 'it' : 'them'}.`, box);
 

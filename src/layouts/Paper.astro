@@ -9,6 +9,7 @@ import SectionNav from '../components/SectionNav.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
+import { placeFigures } from '../lib/figures';
 import { checkMath } from '../lib/math';
 import { type Paper, accessOf, describeKind, findPaper, paperPath, peopleOf, pdfOf } from '../lib/papers';
 import { getPosts, revisions } from '../lib/posts';
@@ -26,7 +27,7 @@ const { data } = paper;
 const { authors, places, notes } = peopleOf(paper);
 const tags = await tagsOf(paper);
 const [latest] = revisions(paper);
-const { html, minutes, sections } = readSections(await Astro.slots.render('default'));
+const { html, minutes, sections } = readSections(await placeFigures(await Astro.slots.render('default'), paper.id));
 const url = new URL(paperPath(paper), Astro.site).href;
 const current = data.supersededBy && findPaper(papers, data.supersededBy, paper);
 
@@ -198,5 +199,7 @@ const schema = {
 		import '../scripts/blueprint.js';
 		import '../scripts/share';
 		import '../scripts/papers';
+		import '../scripts/pictures';
+		import '../scripts/slider';
 	</script>
 </Base>

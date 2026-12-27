@@ -1,0 +1,19 @@
+---
+import { figuresOf } from '../lib/figures';
+
+interface Props {
+	/** A picture in the gallery, or several to put in a row. */
+	name: string | string[];
+	/** Instead of its own caption. */
+	caption?: string;
+}
+
+const { name, caption } = Astro.props;
+---
+
+{/* For .astro and .mdx pages. In Markdown, ![[name]] does the same. */}
+<Fragment set:html={await figuresOf([name].flat(), Astro.url.pathname, caption)} />
+<script>
+	import '../scripts/pictures';
+	import '../scripts/slider';
+</script>

@@ -1,0 +1,76 @@
+---
+import Jump from '../../components/Jump.astro';
+import ShareRow from '../../components/ShareRow.astro';
+import { AUTHOR } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { icon } from '../../lib/icons';
+import { cardOf, getPictures } from '../../lib/images';
+import { type Picture, describe, picturePath } from '../../lib/picture';
+
+export async function getStaticPaths() {
+	const pictures = await getPictures();
+	return pictures.map((picture, i) => ({
+		params: { slug: picture.slug },
+		props: { picture, pictures, before: pictures[i - 1], after: pictures[i + 1] },
+	}));
+}
+
+interface Props {
+	picture: Picture;
+	pictures: Picture[];
+	before?: Picture;
+	after?: Picture;
+}
+
+const { picture, pictures, before, after } = Astro.props;
+const { slug, title, alt, src, w, h, mat, color, kind, credit, date, place } = picture;
+const here = picturePath(slug);
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': kind === 'photo' ? 'Photograph' : 'ImageObject',
+	name: title,
+	description: alt,
+	url: new URL(here, Astro.site).href,
+	image: new URL(src, Astro.site).href,
+	dateCreated: date,
+	contentLocation: place && { '@type': 'Place', name: place },
+	author: { '@type': 'Person', name: credit?.name ?? AUTHOR, url: credit?.url },
+	license: credit?.license?.startsWith('http') ? credit.license : undefined,
+};
+const neighbours = [
+	{ picture: before, way: 'Previous' },
+	{ picture: after, way: 'Next' },
+].filter((neighbour): neighbour is { picture: Picture; way: string } => Boolean(neighbour.picture));
+---
+
+<Base title={title} description={alt} image={await cardOf(slug)} type="article">
+	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+	<Jump href="/images/" direction="left">All images</Jump>
+	<article class="bp-one mt-6">
+		<figure class="bleed" style={`--ratio:${w / h}`}>
+			<a href={src} data-picture={slug} aria-label="See it full screen">
+				<img src={src} alt={alt} width={w} height={h} fetchpriority="high" style={`background:${mat ?? color}`} />
+				<i set:html={icon('enlarge')} />
+			</a>
+		</figure>
+		<div class="bp-about" data-about={slug} set:html={describe(picture, pictures, { heading: 'h1', here })} />
+		<ShareRow title={title} />
+	</article>
+	{
+		neighbours.length > 0 && (
+			<nav class="bp-neighbours" aria-label="More images">
+				{neighbours.map(({ picture: other, way }) => (
+					<a href={picturePath(other.slug)} data-way={way}>
+						<small>{way}</small>
+						<b dir="auto">{other.title}</b>
+					</a>
+				))}
+			</nav>
+		)
+	}
+	<script>
+		import '../../scripts/share';
+		import '../../scripts/pictures';
+		import '../../scripts/one-picture';
+	</script>
+</Base>

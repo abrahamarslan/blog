@@ -12,6 +12,8 @@ export default defineConfig({
 	// Used for canonical URLs, RSS and the sitemap. Set SITE_URL when building for production.
 	site: process.env.SITE_URL ?? 'http://localhost:4321',
 	integrations: [mdx(), sitemap()],
+	// Pictures in Markdown come in several widths. figures.ts says how wide they're shown.
+	image: { layout: 'constrained' },
 	vite: { plugins: [tailwindcss()] },
 	markdown: {
 		processor: satteri({ features: { math: true }, mdastPlugins: [mathPlugin, hashtagPlugin] }),

@@ -1,3 +1,4 @@
+import type { ImageMetadata } from 'astro';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
@@ -120,6 +121,10 @@ const roughDate = z.preprocess(
 	(value) => (value instanceof Date ? value.toISOString().slice(0, 10) : typeof value === 'number' ? String(value) : value),
 	z.string().regex(/^\d{4}(-\d{2}){0,2}$/, 'A year, a month (2026-11) or a day (2026-11-14).'),
 );
+/** A bare file name, such as canal.jpg, is in assets/images/. */
+const fileOf = (name: unknown) => (typeof name === 'string' && !/^[./]/.test(name) ? `../../../assets/images/${name}` : name);
+const picture = (image: () => z.ZodType<ImageMetadata>) => z.preprocess(fileOf, image());
+const percent = z.number().min(0).max(100);
 const isbn = z
 	.string()
 	.transform((value) => value.replace(/\D/g, ''))
@@ -206,4 +211,75 @@ const books = defineCollection({
 			.refine(({ status, score }) => score === undefined || !['reading', 'queued'].includes(status), 'A book you haven’t finished has no score yet.'),
 });
 
-export const collections = { blog, papers, books };
+// One file for each picture in the gallery. Its file name is the picture's address, and the name to use in
+// a post: ![[canal-at-dusk]]. `npm run picture` writes this file from a photo. The Markdown under the
+// settings is anything more there is to say about it.
+const images = defineCollection({
+	loader: glob({ base: './src/content/images', pattern: '**/*.md' }),
+	schema: ({ image }) =>
+		z.preprocess(
+			// Its colors are read from the file itself, so where that is gets kept too.
+			(data) => ({ ...(data as object), file: fileOf((data as { image?: unknown }).image) }),
+			z
+			.object({
+				image: picture(image),
+				file: z.string(),
+				title: z.string(),
+				// What's in it, for people who can't see it. Only a draft can go without.
+				alt: z.string(),
+				// A sentence or two. It can hold #hashtags.
+				caption: z.string().optional(),
+				// photo, diagram, screenshot, or saved: work by somebody else, which needs a credit.
+				kind: z.enum(['photo', 'diagram', 'screenshot', 'saved']).default('photo'),
+				// Pictures that belong together, such as Lahore.
+				set: z.string().optional(),
+				tags,
+				// A year, month or day, or the exact time with its time zone, such as 2026-11-14T17:12+05:00.
+				taken: z
+					.preprocess(
+						(value) => (value instanceof Date && value.toISOString().endsWith('T00:00:00.000Z') ? value.toISOString().slice(0, 10) : typeof value === 'number' ? String(value) : value),
+						z
+							.string('Write the time without seconds, or in quotes. Otherwise its time zone is lost.')
+							.regex(/^\d{4}(-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?)?)?)?$/, 'Such as 2026, 2026-11-14 or 2026-11-14T17:12+05:00.'),
+					)
+					.optional(),
+				place: z.string().optional(),
+				// Latitude and longitude, for the globe. It's rounded to about a kilometer unless `exact` is true.
+				at: z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180)]).optional(),
+				exact: z.boolean().default(false),
+				// The way the camera pointed, in degrees from north. South-west is 225.
+				facing: z.number().min(0).max(360).optional(),
+				camera: z
+					.object({
+						name: z.string().optional(),
+						lens: z.string().optional(),
+						// In millimeters, as on a 35 mm camera.
+						focal: z.number().positive().optional(),
+						aperture: z.number().positive().optional(),
+						shutter: z.union([z.string(), z.number()]).optional(),
+						iso: z.number().positive().optional(),
+					})
+					.optional(),
+				credit: z.object({ name: z.string(), url: z.url().optional(), license: z.string().optional() }).optional(),
+				// People and things to point out. x and y are the middle, w and h the size, all in percent.
+				marks: z
+					.array(
+						z
+							.object({ x: percent, y: percent, w: percent.optional(), h: percent.optional(), who: z.string().optional(), title: z.string().optional(), text: z.string().optional(), url: z.url().optional() })
+							.refine(({ who, title, text }) => who || title || text, 'A mark needs who, title or text.'),
+					)
+					.default([]),
+				// The same picture before something changed, the same shape.
+				before: picture(image).optional(),
+				// For measuring a drawing: how much one pixel of the file is, such as { perPixel: 0.5, unit: mm }.
+				scale: z.object({ perPixel: z.number().positive(), unit: z.string() }).optional(),
+				// What shows behind it, if it has see-through parts.
+				mat: z.string().optional(),
+				draft: z.boolean().default(false),
+			})
+			.refine(({ alt, draft }) => draft || alt.trim(), 'Describe the picture under alt, for people who can’t see it.')
+			.refine(({ kind, credit }) => kind !== 'saved' || credit, 'Say whose work this is, under credit.'),
+		),
+});
+
+export const collections = { blog, papers, books, images };

@@ -534,7 +534,7 @@
 		setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 	};
 
-	document.querySelectorAll('.bp-plate').forEach((plate, i) => {
+	document.querySelectorAll('.bp-plate:not(.bp-picture)').forEach((plate, i) => {
 		const svg = plate.querySelector('svg');
 		if (!svg) return;
 		const scroll = make('div', 'bp-scroll');

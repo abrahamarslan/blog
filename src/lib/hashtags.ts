@@ -1,4 +1,5 @@
 import { type MdastVisitorContext, defineMdastPlugin } from 'satteri';
+import { tagPath } from './tag-path';
 
 /**
  * Hashtags. Typing #design in a sentence links it to everything else with that hashtag, and files the
@@ -16,7 +17,7 @@ export const slugOf = (name: string) =>
 
 export const isSlug = (slug: string) => /^(?=.*\p{L})[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(-[\p{L}\p{M}\p{N}]+)*$/u.test(slug);
 
-export const tagPath = (slug: string) => `/tags/${encodeURIComponent(slug)}/`;
+export { tagPath };
 
 // It starts with a letter, so #1 is only a number, and it can't be part of a word or an address. #ai/#ml is two.
 const HASHTAG = /(?:(?<![^\s([{"'“‘«>;,—–])|(?<=#[\p{L}\p{M}\p{N}_-]+\/))#(\p{L}[\p{L}\p{M}\p{N}]*(?:[-_][\p{L}\p{M}\p{N}]+)*)(?![\p{L}\p{N}#])/gu;
@@ -61,6 +62,10 @@ function isClosed(node: object, ctx: MdastVisitorContext) {
 
 export const hashtagPlugin = defineMdastPlugin({
 	name: 'hashtags',
+	/** A picture's caption is its title, which figures.ts puts on the page. Its hashtags count too. */
+	image({ title }, ctx) {
+		if (title?.includes('#')) linkHashtags(title, (slug) => ((ctx.data as Bag).hashtags ??= []).push(slug));
+	},
 	text(node, ctx) {
 		if (!node.value.includes('#')) return;
 		const pieces: object[] = [];

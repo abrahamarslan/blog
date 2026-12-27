@@ -1,7 +1,9 @@
 import { markdownToHtml, mdxToJs } from 'satteri';
 import { type Book, STATUS, authorsOf, bookPath, getBooks, hasPage, inline } from './books';
 import { hashtagPlugin } from './hashtags';
+import { getPictures } from './images';
 import { type Paper, describeKind, getPapers, paperPath } from './papers';
+import { type Picture, picturePath } from './picture';
 import { type Post, getPosts } from './posts';
 
 const options = { features: { math: true }, mdastPlugins: [hashtagPlugin] };
@@ -36,7 +38,9 @@ export interface Tagged {
 	description?: string;
 	date: Date;
 	tags: string[];
-	kind: 'post' | 'paper' | 'book';
+	kind: 'post' | 'paper' | 'book' | 'picture';
+	/** Pictures are shown as themselves. */
+	picture?: Picture;
 	/** What it is, when it isn't a post. */
 	label?: string;
 	draft: boolean;
@@ -73,7 +77,16 @@ export async function getTagged(): Promise<Tagged[]> {
 		label: `Book, ${STATUS[book.data.status].toLowerCase()}`,
 		draft: book.data.draft,
 	}));
-	const all: Tagged[] = await Promise.all([...posts, ...papers, ...books]);
+	const pictures = (await getPictures()).map(async (picture) => ({
+		href: picturePath(picture.slug),
+		title: picture.title,
+		date: new Date(picture.date ?? 0),
+		tags: picture.tags,
+		kind: 'picture' as const,
+		picture,
+		draft: picture.draft,
+	}));
+	const all: Tagged[] = await Promise.all([...posts, ...papers, ...books, ...pictures]);
 	return all.filter(({ tags }) => tags.length > 0).sort((a, b) => b.date.valueOf() - a.date.valueOf());
 }
 
@@ -86,7 +99,7 @@ export function countTags(items: Tagged[]) {
 
 /** "2 posts and 1 book" */
 export function describeCount(items: Tagged[]) {
-	const parts = (['post', 'paper', 'book'] as const).flatMap((kind) => {
+	const parts = (['post', 'paper', 'book', 'picture'] as const).flatMap((kind) => {
 		const n = items.filter((item) => item.kind === kind).length;
 		return n ? `${n} ${kind}${n === 1 ? '' : 's'}` : [];
 	});
