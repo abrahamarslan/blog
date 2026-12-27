@@ -17,7 +17,8 @@
 		--on-dark: initial;
 	}
 }
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root[data-sheet='blue'] {
 	--on-light: ;
 	--on-dark: initial;
 }

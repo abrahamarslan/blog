@@ -463,8 +463,9 @@
 	.bp-note {
 		position: absolute;
 		top: var(--y, auto);
-		left: calc(100% + 2.25rem);
-		width: 13.5rem;
+		/* Past the edge of the sheet, so the number doesn't sit on the line. */
+		left: calc(100% + 3.9rem);
+		width: 11.8rem;
 		padding-left: 1.85rem;
 	}
 }
@@ -829,37 +830,71 @@ sup:has(> [data-footnote-ref]) {
 		}
 	}
 
-	/* Scale: every name, beside a line with a tick where each section starts. */
+	/* Scale: the edge of the sheet is the ruler, and the names hang off it. */
 	.bp-nav[data-look='scale'] {
+		right: calc(100% + var(--sheet-edge, 3.25rem) - 1px);
+		font-size: 0.875rem;
+		text-align: right;
 		& .time,
 		&:not(.done) .top,
 		&.done .foot .left {
 			display: none;
 		}
+		& .foot {
+			padding-right: 1.4rem;
+		}
+		& ol {
+			box-sizing: content-box;
+			/* Room for the first name, which is centered on its mark, and for the pointer. */
+			padding-block: 0.7em 6px;
+			/* A list too long for the window fades out instead of cutting a name in half. */
+			mask: linear-gradient(
+				transparent,
+				#000 var(--up, 0px) calc(100% - var(--down, 0px)),
+				transparent
+			);
+		}
 		& li {
-			--tick: linear-gradient(var(--line) 0 0) 0 0 / 7px 1px no-repeat;
-			--rule: linear-gradient(var(--line) 0 0) 0 0 / 1px 100% no-repeat;
-			background: var(--tick), var(--rule);
-			&:last-child {
-				background:
-					var(--tick),
-					linear-gradient(var(--line) 0 0) 0 100% / 7px 1px no-repeat,
-					var(--rule);
-			}
+			--mark: 13px;
+			--fine: color-mix(in srgb, var(--link) 45%, transparent);
+			padding: 0 1.4rem 1.15rem 0;
+			/* A mark where each section starts, and a small one for every ten seconds of reading. */
+			background:
+				linear-gradient(var(--link) 0 0) 100% 0 / var(--mark) 1px no-repeat,
+				linear-gradient(var(--fine) 1px, transparent 0) 100% 0 / 5px calc(100% / (var(--n) / 36.7)) repeat-y,
+				linear-gradient(var(--line) 0 0) 100% 0 / 1px 100% no-repeat;
 			@media (hover: hover) {
 				&:hover {
-					--tick: linear-gradient(var(--link) 0 0) 0 0 / 12px 1px no-repeat;
+					--mark: 19px;
 				}
 			}
+			&::before {
+				inset: 0 0 0 auto;
+				width: 3px;
+			}
+			&:last-child::after {
+				content: '';
+				position: absolute;
+				inset: auto 0 0 auto;
+				width: 13px;
+				height: 1px;
+				background: var(--link);
+			}
 		}
-		/* You are here. */
+		& li a {
+			margin-top: -0.7em;
+			text-wrap: balance;
+		}
+		/* You are here. Placed with top, because a transform would make the list taller. */
 		& [aria-current]::before {
 			content: '';
 			position: absolute;
-			inset: 0 auto 0 0;
-			width: 12px;
-			background: linear-gradient(var(--accent-ink) 0 0) 0 0 / 100% 2px no-repeat;
-			transform: translateY(calc(var(--p, 0) * (100% - 2px)));
+			top: calc(var(--p, 0) * 100% - 4px);
+			right: 0;
+			width: 17px;
+			height: 9px;
+			background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='9'%3E%3Cpath d='M.7 .8L10 4.5L.7 8.2Z' fill='%23ffb52e' stroke='%23b87300'/%3E%3Cpath d='M10 4.5H17' stroke='%23b87300' stroke-width='2'/%3E%3C/svg%3E")
+				no-repeat;
 		}
 	}
 
@@ -869,9 +904,10 @@ sup:has(> [data-footnote-ref]) {
 		top: 6.5rem;
 		right: auto;
 		bottom: auto;
-		left: max(1.25rem, 50% - 34.9rem);
+		left: max(1.25rem, 50% - 35.9rem);
 		z-index: 5;
-		width: min(12.7rem, 50% - 23.5rem);
+		/* Stops just short of the edge of the sheet. */
+		width: min(12.7rem, 50% - 24.4rem);
 		user-select: none;
 		& .panel {
 			position: static;

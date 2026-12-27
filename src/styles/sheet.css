@@ -1,0 +1,158 @@
+/* The page is a sheet on a drawing board: squared paper in the margins, clear paper behind the
+   words. One square is 1/24 of the 39rem column, so both edges of the text land on a line. */
+:root {
+	--square: 1.625rem;
+	--bold-square: 6.5rem;
+	/* From the text to the edge of the sheet: two squares. */
+	--sheet-edge: 3.25rem;
+	--square-line: color-mix(in srgb, var(--link) 7%, transparent);
+	--bold-line: color-mix(in srgb, var(--link) 15%, transparent);
+	/* Upright lines are measured from the middle of the page, where the column is. */
+	--squares:
+		linear-gradient(90deg, var(--bold-line) 1px, transparent 0) calc(50% + var(--bold-square) / 2) 0 /
+			var(--bold-square) var(--bold-square),
+		linear-gradient(var(--bold-line) 1px, transparent 0) 0 0 / var(--bold-square) var(--bold-square),
+		linear-gradient(90deg, var(--square-line) 1px, transparent 0) calc(50% + var(--square) / 2) 0 /
+			var(--square) var(--square),
+		linear-gradient(var(--square-line) 1px, transparent 0) 0 0 / var(--square) var(--square);
+}
+body {
+	position: relative;
+	isolation: isolate;
+}
+
+@media screen and (forced-colors: none) {
+	/* Wide enough for margins. On anything smaller every line would be behind words. */
+	@media (width >= 72rem) {
+		.on-sheet::before,
+		.on-sheet::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+			pointer-events: none;
+		}
+		.on-sheet::before {
+			--half: calc(19.5rem + var(--sheet-edge));
+			background: var(--squares);
+			mask: linear-gradient(
+				90deg,
+				#000 calc(50% - var(--half)),
+				transparent 0 calc(50% + var(--half)),
+				#000 0
+			);
+		}
+		.on-sheet::after {
+			width: calc(39rem + 2 * var(--sheet-edge) + 1px);
+			margin-inline: auto;
+			translate: 0.5px;
+			border: solid color-mix(in srgb, var(--link) 30%, transparent);
+			border-width: 0 1px;
+		}
+		/* A cross on the right edge where a section starts. The left edge is the navigator's. */
+		.on-sheet .prose {
+			& h2.bp-stop + p {
+				position: relative;
+			}
+			& > h2:not(.bp-stop)::after,
+			& > h2.bp-stop + p::after {
+				content: '';
+				position: absolute;
+				top: calc(0.5lh - 6px);
+				left: calc(39rem + var(--sheet-edge) - 6px);
+				width: 13px;
+				height: 13px;
+				background:
+					linear-gradient(var(--link) 0 0) center / 13px 1px no-repeat,
+					linear-gradient(var(--link) 0 0) center / 1px 13px no-repeat;
+			}
+		}
+	}
+
+	/* The footer is already blueprint blue, so its squares are white, at every size. */
+	.on-sheet > footer {
+		--square-line: light-dark(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.03));
+		--bold-line: light-dark(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.07));
+		background:
+			linear-gradient(90deg, var(--bold-line) 1px, transparent 0) calc(50% + var(--bold-square) / 2) 0 /
+				var(--bold-square) var(--bold-square),
+			linear-gradient(var(--bold-line) 1px, transparent 0) 0 0 / var(--bold-square) var(--bold-square),
+			linear-gradient(90deg, var(--square-line) 1px, transparent 0) calc(50% + var(--square) / 2) 0 /
+				var(--square) var(--square),
+			linear-gradient(var(--square-line) 1px, transparent 0) 0 0 / var(--square) var(--square),
+			var(--footer);
+	}
+}
+
+/* ---------- The blue sheet ----------
+   Hidden: Shift + B, or two quick clicks on the footer's empty squares. blue-sheet.ts sets it. */
+@media screen {
+	:root[data-sheet='blue'] {
+		color-scheme: dark;
+		--bg: #0f2c82;
+		--surface: #0b236c;
+		--footer: #0b236c;
+		--border: #3350a6;
+		--text: #edf2ff;
+		--muted: #b9c8f5;
+		--primary: #ffffff;
+		--link: #b9caff;
+	}
+	/* Small screens have no margins, so here the squares do go behind the words, very faintly. */
+	@media (width < 72rem) and (forced-colors: none) {
+		[data-sheet='blue'] .on-sheet {
+			--square-line: transparent;
+			--bold-line: rgb(255 255 255 / 0.07);
+			background-image:
+				linear-gradient(90deg, var(--bold-line) 1px, transparent 0), linear-gradient(var(--bold-line) 1px, transparent 0);
+			background-position:
+				calc(50% + var(--square)) 0,
+				0 0;
+			background-size: calc(2 * var(--square)) calc(2 * var(--square));
+		}
+	}
+}
+body > footer {
+	/* Two quick taps are the trigger, not a zoom. */
+	touch-action: manipulation;
+	/* The only hint: over the empty squares, the cursor becomes a crosshair. */
+	cursor: var(--cur-reticle, auto);
+	& p {
+		cursor: var(--cur-dart, auto);
+	}
+}
+
+/* The blue spreads from where it was called, and goes back there. */
+[data-developing]::view-transition-group(root),
+[data-developing]::view-transition-old(root),
+[data-developing]::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+[data-developing='out']::view-transition-old(root) {
+	z-index: 1;
+}
+
+.sheet-note {
+	position: fixed;
+	bottom: calc(4.5rem + env(safe-area-inset-bottom));
+	left: 50%;
+	z-index: 40;
+	width: max-content;
+	max-width: calc(100% - 2.5rem);
+	padding: 0.5rem 0.9rem;
+	border: 1px solid var(--line);
+	color: var(--text);
+	background: var(--surface);
+	font: 400 0.9375rem/1.4 var(--font-ui);
+	translate: -50%;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 250ms ease;
+	&.on {
+		opacity: 1;
+	}
+	@media print {
+		display: none;
+	}
+}

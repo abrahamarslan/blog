@@ -396,11 +396,19 @@
 		};
 
 		let current = -1;
+		// How far the list can still scroll each way, for the fade at its ends.
+		const fade = () => {
+			const { scrollTop, scrollHeight, clientHeight } = list;
+			list.style.setProperty('--up', `${Math.min(28, scrollTop)}px`);
+			list.style.setProperty('--down', `${Math.min(28, Math.max(0, scrollHeight - clientHeight - scrollTop))}px`);
+		};
+		list.addEventListener('scroll', fade, { passive: true });
 		const reveal = () => {
 			const row = rows[current];
 			if (list.scrollHeight > list.clientHeight && row) {
 				list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
 			}
+			fade();
 		};
 		const update = () => {
 			const y = Math.min(page.max, Math.max(0, scrollY));

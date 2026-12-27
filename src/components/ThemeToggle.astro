@@ -31,6 +31,8 @@ const icon =
 </theme-toggle>
 
 <script>
+	import { isBlue, setBlue } from '../scripts/blue-sheet';
+
 	// Base.astro applies a saved choice before first paint; this handles changes.
 	const system = matchMedia('(prefers-color-scheme: dark)');
 	const root = document.documentElement;
@@ -43,9 +45,16 @@ const icon =
 			this.sync();
 			this.querySelector('button')!.addEventListener('click', () => this.toggle());
 			system.addEventListener('change', () => this.sync());
+			document.addEventListener('sheetchange', () => this.sync());
 		}
 
 		toggle() {
+			// On the blue sheet, the button leads back to the theme underneath.
+			if (isBlue()) {
+				const { left, top, width, height } = this.getBoundingClientRect();
+				setBlue(false, left + width / 2, top + height / 2);
+				return;
+			}
 			const next = currentTheme() === 'dark' ? 'light' : 'dark';
 			// Choosing the system's own theme clears the override, so the site follows it again.
 			const override = next !== systemTheme();
@@ -61,9 +70,9 @@ const icon =
 		}
 
 		sync() {
-			const dark = currentTheme() === 'dark';
-			this.toggleAttribute('data-dark', dark);
-			const label = `Switch to ${dark ? 'light' : 'dark'} theme`;
+			const next = isBlue() ? currentTheme() : currentTheme() === 'dark' ? 'light' : 'dark';
+			this.toggleAttribute('data-dark', next === 'light');
+			const label = `Switch to ${next} theme`;
 			const button = this.querySelector('button')!;
 			button.setAttribute('aria-label', label);
 			button.title = label;

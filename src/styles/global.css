@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './cursors.css';
 @import './blueprint.css';
+@import './sheet.css';
 @plugin '@tailwindcss/typography';
 
 /* Expose the theme as Tailwind utilities (text-muted, bg-surface, font-body) and drop the

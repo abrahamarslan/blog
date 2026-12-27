@@ -4,7 +4,7 @@ import type { ImageMetadata } from 'astro';
 import { Font } from 'astro:assets';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SHEET_GRID, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 interface Props {
 	title?: string;
@@ -33,6 +33,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 			try {
 				const theme = localStorage.getItem('theme');
 				if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+				if (sessionStorage.getItem('sheet') === 'blue') document.documentElement.dataset.sheet = 'blue';
 			} catch {}
 		</script>
 		<Font cssVariable="--font-bricolage" preload={[{ subset: 'latin' }]} />
@@ -51,7 +52,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 	</head>
 	<body
 		id="top"
-		class="flex min-h-dvh flex-col bg-bg text-[1.0625rem] leading-[1.6] text-text antialiased"
+		class:list={[
+			'flex min-h-dvh flex-col bg-bg text-[1.0625rem] leading-[1.6] text-text antialiased',
+			SHEET_GRID && 'on-sheet',
+		]}
 	>
 		<a
 			class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:bg-bg focus:px-4 focus:py-2"
@@ -60,5 +64,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<Header />
 		<main id="main" class="wrap flex-1 pt-10 pb-24"><slot /></main>
 		<Footer />
+		<script>
+			import '../scripts/blue-sheet';
+		</script>
 	</body>
 </html>
