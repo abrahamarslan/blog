@@ -1,6 +1,7 @@
-// The ways into the plotter: Shift + P, or holding the tb mark in the footer. It's an easter egg,
+// The ways into the plotter: its shortcut, or holding the tb mark in the footer. It's an easter egg,
 // so nothing on the page says so. The blue sheet's note does.
 import { PLOTTER } from '../consts';
+import { bind } from './hotkeys';
 
 /** Long enough that nobody does it by accident, and as long as a phone's own long press. */
 const HOLD = 550;
@@ -18,11 +19,7 @@ if (PLOTTER.on) {
 		busy = false;
 	};
 
-	addEventListener('keydown', (e) => {
-		if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.toLowerCase() !== 'p') return;
-		if ((e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return;
-		toggle(true);
-	});
+	bind('plotter', () => toggle(true));
 
 	const footer = document.querySelector<HTMLElement>('body > footer');
 	for (const mark of footer?.querySelectorAll<HTMLElement>('.home, .brand, .id') ?? []) {

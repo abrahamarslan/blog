@@ -1,4 +1,5 @@
 // Two ways to pass a post on: the last row of the title block, and a bar for any words you select.
+import { layer } from './hotkeys';
 import { copy, make, report } from './copy';
 import { type Quote, readQuote } from './quote';
 
@@ -143,11 +144,14 @@ if (row && prose) {
 			soon(10);
 		});
 	}
-	addEventListener('keydown', (e) => {
-		if (e.key !== 'Escape' || bar.hidden) return;
-		dismissed = quote!.text;
-		using = false;
-		hide();
+	layer({
+		order: 20,
+		isOpen: () => !bar.hidden,
+		close: () => {
+			dismissed = quote!.text;
+			using = false;
+			hide();
+		},
 	});
 	addEventListener('resize', () => !bar.hidden && !touch && float());
 	addEventListener('pagehide', hide);

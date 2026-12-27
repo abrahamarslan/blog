@@ -17,6 +17,9 @@ import { SOUND } from '../consts';
 }
 
 <script>
+	import { SOUND } from '../consts';
+	import { bind } from '../scripts/hotkeys';
+	import { tell } from '../scripts/note';
 	import { isSoundOn, setSound } from '../scripts/sound';
 
 	class SoundToggle extends HTMLElement {
@@ -31,6 +34,13 @@ import { SOUND } from '../consts';
 		}
 	}
 	customElements.define('sound-toggle', SoundToggle);
+	if (SOUND.button) {
+		bind('sound', () => {
+			setSound(!isSoundOn());
+			// The speaker is probably out of sight.
+			tell(isSoundOn() ? 'Sound is on.' : 'Sound is off.');
+		});
+	}
 </script>
 
 <style>

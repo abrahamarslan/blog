@@ -3,6 +3,7 @@ import Chevron from 'lucide-static/icons/chevron-down.svg';
 import LogoShort from '../../assets/logo-short.svg';
 import { AUTHOR, type FooterStyle, SITE_TITLE, TAGLINE } from '../consts';
 import Join from './Join.astro';
+import ScaleButton from './ScaleButton.astro';
 import SoundToggle from './SoundToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
@@ -48,9 +49,9 @@ const { look, stations } = Astro.props;
 					<span>{TAGLINE}</span>
 				</div>
 				<p>
-					<span class="scale" aria-hidden="true"><i /><i /><i /><i /></span>
+					<ScaleButton />
 					<span>
-						<span class="ratio" aria-hidden="true">1:1 · </span>&copy; {new Date().getFullYear()} <span class="who">{AUTHOR}</span>
+						&copy; {new Date().getFullYear()} <span class="who">{AUTHOR}</span>
 					</span>
 				</p>
 			</div>
@@ -468,15 +469,6 @@ const { look, stations } = Astro.props;
 			translate: 0 -2px;
 		}
 	}
-	.scale {
-		display: grid;
-		grid-template-columns: repeat(4, 10px);
-		height: 5px;
-		border: 1px solid var(--link);
-		& i:nth-child(odd) {
-			background: var(--link);
-		}
-	}
 	.acts {
 		display: flex;
 		align-items: center;
@@ -709,12 +701,6 @@ const { look, stations } = Astro.props;
 		.panels ul {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
-		}
-	}
-	@container (width < 34rem) {
-		.scale,
-		.ratio {
-			display: none;
 		}
 	}
 	@container (width < 27rem) {

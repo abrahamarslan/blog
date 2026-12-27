@@ -89,6 +89,8 @@ Once you've read it, add `score`, `finished`, `take`, `notes` and a `pubDate`, a
 - Choose the footer with `FOOTER` in `src/consts.ts`: `open`, `row`, `sheet`, `drawn`, `dot` or `index`.
 - The squared paper in the margins is in `src/styles/sheet.css`. Turn it off with `SHEET_GRID` in `src/consts.ts`. One square is 1/24 of the text column, so keep the two in step.
 - Sound is off until a reader presses the speaker in the footer. `SOUND` in `src/consts.ts` sets the volume or removes it, and `SOUNDS` chooses what each action plays, or `false` for silence. The sounds are made in `src/scripts/sounds.ts`, with no audio files.
+- `HOTKEYS` in `src/consts.ts` holds every keyboard shortcut. Change a key or set it to `false`, and `npm run check` finds typing mistakes. [TanStack Hotkeys](https://tanstack.com/hotkeys/latest) listens for them, in `src/scripts/hotkeys-engine.ts`. Press `?` on the site for the list.
+- `Z` shows a page at half size and `Shift + Z` fits all of it on the screen, with a button for each section. `SCALE` turns that off, or only its button in the footer.
 - There are two easter eggs: `src/scripts/blue-sheet.ts` and `src/scripts/plotter.ts`. `PLOTTER` in `src/consts.ts` turns the second one off or changes how long each drawing stays.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 

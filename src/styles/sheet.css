@@ -72,7 +72,7 @@ body {
 }
 
 /* ---------- The blue sheet ----------
-   Hidden: Shift + B, or two quick clicks on the footer's empty paper. blue-sheet.ts sets it. */
+   Hidden: its shortcut, or two quick clicks on the footer's empty paper. blue-sheet.ts sets it. */
 @media screen {
 	:root[data-sheet='blue'] {
 		color-scheme: dark;

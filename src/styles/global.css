@@ -8,6 +8,7 @@
 @import './books.css';
 @import './hashtags.css';
 @import './sheet.css';
+@import './legend.css';
 @plugin '@tailwindcss/typography';
 
 /* Expose the theme as Tailwind utilities (text-muted, bg-surface, font-body) and drop the

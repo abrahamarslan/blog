@@ -1,4 +1,5 @@
 // Opens and folds the footer. FOOTER in consts.ts decides which of these parts are on the page.
+import { bind, layer } from './hotkeys';
 import { play } from './sound';
 
 const footer = document.querySelector<HTMLElement>('body > footer')!;
@@ -66,6 +67,28 @@ const unfold = async (part: HTMLElement, open: boolean) => {
 const writeEmail = () => footer.querySelector<HTMLElement>('.join [type=email]')!.focus({ preventScroll: true });
 const isOpen = (button: Element) => button.getAttribute('aria-expanded') === 'true';
 
+/** Opened with a key, it comes to you, and folding it takes you back to where you were. */
+const byKey = (button: () => HTMLElement, isOpen: () => boolean, press: () => void) => {
+	let from: { y: number; focus: Element | null } | undefined;
+	const close = () => {
+		press();
+		if (!from) return button().focus({ preventScroll: true });
+		const { y, focus } = from;
+		from = undefined;
+		watching?.abort();
+		(focus && focus !== document.body ? (focus as HTMLElement) : button()).focus({ preventScroll: true });
+		scrollTo({ top: y, behavior: 'instant' });
+	};
+	bind('footer', () => {
+		if (isOpen()) return close();
+		from = { y: scrollY, focus: document.activeElement };
+		scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+		press();
+		button().focus({ preventScroll: true });
+	});
+	layer({ order: 10, isOpen: () => isOpen() && footer.contains(document.activeElement), close });
+};
+
 /* ---------- 'row', 'sheet', 'drawn' and 'dot' ---------- */
 const toggle = footer.querySelector<HTMLElement>('[data-footer-toggle]');
 if (toggle) {
@@ -90,11 +113,11 @@ if (toggle) {
 		form.setAttribute('data-glow', '');
 		form.addEventListener('animationend', () => form.removeAttribute('data-glow'), { once: true });
 	});
-	footer.addEventListener('keydown', (e) => {
-		if (e.key !== 'Escape' || !isOpen(toggle)) return;
-		press(false);
-		toggle.focus({ preventScroll: true });
-	});
+	byKey(
+		() => toggle,
+		() => isOpen(toggle),
+		() => press(!isOpen(toggle)),
+	);
 	// Where the newsletter sends you back to.
 	if (location.hash === '#joined') set(true);
 
@@ -148,11 +171,11 @@ if (headings.length > 0) {
 		play(isOpen(heading) ? 'footerOpened' : 'footerClosed');
 	};
 	for (const heading of headings) heading.addEventListener('click', () => press(heading));
-	footer.addEventListener('keydown', (e) => {
-		const chosen = headings.find(isOpen);
-		if (e.key !== 'Escape' || !chosen) return;
-		press(chosen);
-		chosen.focus({ preventScroll: true });
-	});
+	let last = headings[0];
+	byKey(
+		() => last,
+		() => headings.some(isOpen),
+		() => press((last = headings.find(isOpen) ?? headings[0])),
+	);
 	if (location.hash === '#joined') choose(headings.at(-1)!);
 }

@@ -1,6 +1,8 @@
-// The easter egg: Shift + B, or two quick clicks on the footer's empty paper, turns the site
+// The easter egg: its shortcut, or two quick clicks on the footer's empty paper, turns the site
 // into a real blueprint. It lasts until the tab closes. Base.astro applies it before first paint.
 import { PLOTTER } from '../consts';
+import { bind, keyName } from './hotkeys';
+import { tell } from './note';
 import { found, play } from './sound';
 
 const root = document.documentElement;
@@ -14,27 +16,6 @@ const paint = (blue: boolean) => {
 	document.dispatchEvent(new Event('sheetchange'));
 };
 
-let note: HTMLElement | undefined;
-let timer = 0;
-const tell = (text: string) => {
-	if (!note) {
-		note = document.createElement('p');
-		note.className = 'sheet-note';
-		note.setAttribute('role', 'status');
-		document.body.append(note);
-	}
-	const line = note;
-	clearTimeout(timer);
-	line.classList.remove('on');
-	if (!text) return;
-	// A screen reader only reads what changes after the element is on the page.
-	timer = window.setTimeout(() => {
-		line.textContent = text;
-		line.classList.add('on');
-		timer = window.setTimeout(() => line.classList.remove('on'), 5000);
-	}, 100);
-};
-
 let busy = false;
 export const setBlue = async (blue: boolean, x = innerWidth / 2, y = innerHeight, byKey = false) => {
 	if (busy || blue === isBlue()) return;
@@ -46,9 +27,10 @@ export const setBlue = async (blue: boolean, x = innerWidth / 2, y = innerHeight
 	}
 	play(blue ? 'turnedBlue' : 'turnedLight');
 	if (blue) found('blue-sheet');
-	const back = byKey ? 'Shift + B to go back.' : 'Two quick taps on the footer to go back.';
+	const back = byKey ? `${keyName('blueSheet')} to go back.` : 'Two quick taps on the footer to go back.';
 	// One easter egg leads to the other.
-	const next = !PLOTTER.on ? '' : byKey ? ' Shift + P draws.' : ' Hold the tb mark to draw.';
+	const draws = keyName('plotter');
+	const next = !PLOTTER.on ? '' : byKey && draws ? ` ${draws} draws.` : ' Hold the tb mark to draw.';
 	const hint = blue ? `You found the blueprint. ${back}${next}` : '';
 	if (!document.startViewTransition || calm.matches) {
 		paint(blue);
@@ -84,11 +66,7 @@ export const setBlue = async (blue: boolean, x = innerWidth / 2, y = innerHeight
 	tell(hint);
 };
 
-addEventListener('keydown', (e) => {
-	if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.toLowerCase() !== 'b') return;
-	if ((e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return;
-	setBlue(!isBlue(), undefined, undefined, true);
-});
+bind('blueSheet', () => setBlue(!isBlue(), undefined, undefined, true));
 
 const footer = document.querySelector<HTMLElement>('body > footer');
 const isEmpty = (e: Event) => !(e.target as Element).closest('a, button, p, form, .plot');
@@ -113,5 +91,3 @@ addEventListener('pageshow', (e) => {
 		// Storage is blocked: leave the page as it was.
 	}
 });
-
-console.info(`%cEvery sheet has another side. Shift + B.${PLOTTER.on ? ' And somebody to draw on it. Shift + P.' : ''}`, 'color:#fff;background:#0f2c82;padding:4px 8px');

@@ -1,3 +1,5 @@
+import type { RegisterableHotkey } from '@tanstack/hotkeys';
+
 export const SITE_TITLE = 'techblueprint';
 /** The motto: in the footer, and where the home page's drafts end up (src/components/Drafts.astro). */
 export const TAGLINE = 'Simple is the last draft.';
@@ -89,13 +91,46 @@ export const SOUNDS = {
 	turnedBlue: 'cyanotype',
 	/** The first time someone finds an easter egg. */
 	eggFound: 'easterEggFound',
+	/** Stepping back from the page, and returning. */
+	zoomed: 'scaleZoom',
 	/** The plotter's own motor and pen follow the drawing. These are its other moments. */
 	redrawn: 'redlinePencil',
 	drawingDone: 'checkedStamp',
 } as const satisfies Record<string, SoundName | false>;
 export type SoundName = keyof typeof import('./scripts/sounds').recipes;
 
-/** The plotter, an easter egg in the footer: Shift + P, or hold the tb mark. */
+/**
+ * Keyboard shortcuts. Change a key here and the notes, the list and the screen readers follow.
+ * Write it as 'Z', 'Shift+Z' or 'Mod+K' (Command on a Mac, Control elsewhere), or false for none.
+ * `on: false` turns off all of them, except Escape, which always closes what's open.
+ */
+export const HOTKEYS = {
+	on: true,
+	keys: {
+		/** The page at half size, and small enough to see all of it. See SCALE. */
+		halfScale: 'Z',
+		fitScale: 'Shift+Z',
+		theme: 'Shift+M',
+		sound: 'Shift+S',
+		footer: 'Shift+F',
+		/** On the books page. */
+		searchBooks: '/',
+		/** The list of shortcuts. It's in the footer too. */
+		help: '?',
+		/** Easter eggs. The list only shows them to readers who have found them. */
+		blueSheet: 'Shift+B',
+		plotter: 'Shift+P',
+	},
+} as const satisfies { on: boolean; keys: Record<string, RegisterableHotkey | false> };
+
+/** Stepping back to see the whole page: its shortcuts, or the 1:1 in the footer. */
+export const SCALE = {
+	on: true,
+	/** False leaves 1:1 in the footer as a label, and only the shortcuts work. */
+	button: true,
+};
+
+/** The plotter, an easter egg in the footer: its shortcut, or hold the tb mark. */
 export const PLOTTER = {
 	on: true,
 	/** How long a finished drawing stays before the next one starts, in seconds. */

@@ -29,6 +29,7 @@ const icon =
 
 <script>
 	import { isBlue, setBlue } from '../scripts/blue-sheet';
+	import { bind } from '../scripts/hotkeys';
 	import { play } from '../scripts/sound';
 
 	// Base.astro applies a saved choice before first paint; this handles changes.
@@ -79,4 +80,5 @@ const icon =
 		}
 	}
 	customElements.define('theme-toggle', ThemeToggle);
+	bind('theme', () => document.querySelector<ThemeToggle>('theme-toggle')?.toggle());
 </script>

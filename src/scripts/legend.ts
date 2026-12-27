@@ -1,0 +1,91 @@
+// The list of shortcuts: the ? key, or Shortcuts in the footer.
+import { HOTKEYS } from '../consts';
+import { type HotkeyId, actions } from './hotkeys';
+import { areOn, partsOf, setOn } from './hotkeys-engine';
+
+const WHAT: Record<HotkeyId, string> = {
+	halfScale: 'See the page at half size',
+	fitScale: 'Fit the whole page on the screen',
+	theme: 'Switch between light and dark',
+	sound: 'Turn sound on or off',
+	footer: 'Open or fold the footer',
+	searchBooks: 'Search the books',
+	help: 'Show this list',
+	blueSheet: 'Turn the page into a blueprint',
+	plotter: 'Open the plotter',
+};
+/** Not listed until you've found them. */
+const EGGS: Partial<Record<HotkeyId, string>> = { blueSheet: 'blue-sheet', plotter: 'plotter' };
+const wasFound = (egg: string) => {
+	try {
+		return localStorage.getItem(egg) === 'found';
+	} catch {
+		return false;
+	}
+};
+
+const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', to?: Element) => {
+	const el = document.createElement(tag);
+	el.textContent = text;
+	to?.append(el);
+	return el;
+};
+const row = (list: Element, keys: string[], what: string) => {
+	const line = make('div', '', list);
+	const dt = make('dt', '', line);
+	for (const key of keys) make('kbd', key, dt);
+	make('dd', what, line);
+};
+
+let dialog: HTMLDialogElement | undefined;
+const build = () => {
+	dialog = make('dialog', '', document.body);
+	dialog.className = 'legend';
+	dialog.setAttribute('aria-labelledby', 'legend-title');
+	const box = make('div', '', dialog);
+	const head = make('header', '', box);
+	make('h2', 'Shortcuts', head).id = 'legend-title';
+	const close = make('button', 'Close', head);
+	close.type = 'button';
+	close.addEventListener('click', () => dialog!.close());
+
+	const list = make('dl', '', box);
+	let hidden = 0;
+	for (const id of Object.keys(HOTKEYS.keys) as HotkeyId[]) {
+		const key = HOTKEYS.keys[id];
+		if (!key || !actions.has(id)) continue;
+		const egg = EGGS[id];
+		if (egg && !wasFound(egg)) hidden++;
+		else row(list, partsOf(key), WHAT[id]);
+	}
+	if (actions.has('halfScale') || actions.has('fitScale')) {
+		make('h3', 'While the page is small', box);
+		const small = make('dl', '', box);
+		row(small, ['↑', '↓'], 'Choose a section');
+		row(small, ['Enter'], 'Open it');
+		row(small, ['Esc'], 'Go back to where you were');
+	}
+	if (hidden > 0) make('p', `${hidden === 1 ? 'One more isn’t' : 'Two more aren’t'} on this list. You’ll have to find ${hidden === 1 ? 'it' : 'them'}.`, box);
+
+	const label = make('label', '', box);
+	const box_ = make('input', '', label);
+	box_.type = 'checkbox';
+	box_.checked = areOn();
+	box_.addEventListener('change', () => setOn(box_.checked));
+	const words = make('span', '', label);
+	make('b', 'Use shortcuts', words);
+	make('small', 'If you turn them off, this list stays in the footer.', words);
+
+	// A click beside it closes it. Everything inside is in the box.
+	dialog.addEventListener('click', (e) => e.target === dialog && dialog!.close());
+	// Built again each time, because what you've found changes.
+	dialog.addEventListener('close', () => {
+		dialog?.remove();
+		dialog = undefined;
+	});
+};
+export const toggle = () => {
+	if (dialog) return dialog.close();
+	build();
+	dialog!.showModal();
+};

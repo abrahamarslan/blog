@@ -1,0 +1,70 @@
+---
+import { SCALE } from '../consts';
+---
+
+{/* The scale in the footer. scale-door.ts makes it work, and without that it's only a label. */}
+{
+	SCALE.on && SCALE.button ? (
+		<button class="scale-button" type="button" data-scale-button aria-label="See the whole page smaller">
+			<span class="blocks" aria-hidden="true"><i /><i /><i /><i /></span>
+			<span data-ratio aria-hidden="true">1:1</span>
+		</button>
+	) : (
+		<span class="scale-button" aria-hidden="true">
+			<span class="blocks"><i /><i /><i /><i /></span>
+			<span>1:1</span>
+		</span>
+	)
+}
+
+<style>
+	.scale-button {
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 2.75rem;
+		color: inherit;
+		font: inherit;
+		vertical-align: middle;
+	}
+	button {
+		pointer-events: auto;
+		cursor: var(--cur-dart, pointer);
+		-webkit-tap-highlight-color: transparent;
+		& [data-ratio] {
+			text-decoration: underline color-mix(in srgb, currentcolor 45%, transparent) 1px;
+			text-underline-offset: 0.35em;
+		}
+		&:hover {
+			color: var(--link);
+			& [data-ratio] {
+				text-decoration-color: currentcolor;
+			}
+		}
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+	.blocks {
+		display: grid;
+		grid-template-columns: repeat(4, 10px);
+		height: 5px;
+		border: 1px solid var(--link);
+		& i:nth-child(odd) {
+			background: var(--link);
+		}
+	}
+	@container (width < 34rem) {
+		.blocks {
+			display: none;
+		}
+	}
+	/* The smallest phones have room for the year or this. */
+	@container (width < 19rem) {
+		.scale-button {
+			display: none;
+		}
+	}
+</style>

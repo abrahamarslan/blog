@@ -5,7 +5,8 @@ import Arrow from './Arrow.astro';
 import FooterStrip from './FooterStrip.astro';
 import Join from './Join.astro';
 import Ruler from './Ruler.astro';
-import { AUTHOR, FOOTER, PROFILES, SITE_TITLE, SOURCE_URL, TAGLINE } from '../consts';
+import { AUTHOR, FOOTER, HOTKEYS, PROFILES, SITE_TITLE, SOURCE_URL, TAGLINE } from '../consts';
+import ScaleButton from './ScaleButton.astro';
 import SoundToggle from './SoundToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
@@ -27,6 +28,7 @@ const stations = [
 			{ href: '/llms.txt', label: 'llms.txt', tag: 'TXT' },
 			{ href: '/sitemap.xml', label: 'Sitemap', tag: 'XML' },
 			{ href: SOURCE_URL, label: 'Source', tag: 'GIT' },
+			...(HOTKEYS.on ? [{ href: '#shortcuts', label: 'Shortcuts', tag: 'KEYS' }] : []),
 		],
 	},
 	{ name: 'Elsewhere', links: PROFILES.map((profile) => ({ ...profile, tag: undefined, rel: 'me' })) },
@@ -84,8 +86,8 @@ const sheet = FOOTER === 'sheet';
 							!sheet && (
 								<div class="bottom">
 									<p>
-										<span class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-										<span aria-hidden="true">1:1 ·</span> &copy; {new Date().getFullYear()} {AUTHOR}
+										<ScaleButton />
+										<span aria-hidden="true">·</span> &copy; {new Date().getFullYear()} {AUTHOR}
 									</p>
 									<div>
 										<SoundToggle />
@@ -105,6 +107,7 @@ const sheet = FOOTER === 'sheet';
 <script>
 	import '../scripts/footer';
 	import '../scripts/plotter-door';
+	import '../scripts/scale-door';
 
 	const plan = document.querySelector<HTMLElement>('.station-plan')!;
 	const caliper = plan.querySelector<HTMLElement>('.caliper');
@@ -370,15 +373,6 @@ const sheet = FOOTER === 'sheet';
 		}
 		& :global(button) {
 			text-transform: inherit;
-		}
-	}
-	.bar {
-		display: grid;
-		grid-template-columns: repeat(4, 10px);
-		height: 5px;
-		border: 1px solid var(--link);
-		& i:nth-child(odd) {
-			background: var(--link);
 		}
 	}
 	.up {
@@ -658,9 +652,6 @@ const sheet = FOOTER === 'sheet';
 		}
 		.brand {
 			gap: 1.5rem;
-		}
-		.bar {
-			display: none;
 		}
 	}
 	@container (width < 21.5rem) {

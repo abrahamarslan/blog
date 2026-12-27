@@ -1,5 +1,6 @@
 // The library: a bookcase that slides sideways, a ruler to jump along it, and the catalogue underneath.
 // The page already lists every book, so without this script it's still a complete list.
+import { bind } from './hotkeys';
 import type { ShelfRecord } from '../lib/books';
 import { make } from './copy';
 import { play } from './sound';
@@ -796,12 +797,14 @@ function start(library: HTMLElement) {
 		if (shown.length === 1 && shown[0].href) location.href = shown[0].href;
 		else if (shown.length > 0 && search.value.trim()) focusBook(0);
 	});
-	addEventListener('keydown', (e) => {
-		if (e.key !== '/' || finder.hidden || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).closest('input, textarea, select')) return;
-		e.preventDefault();
-		search.focus();
-		search.select();
-	});
+	bind(
+		'searchBooks',
+		() => {
+			search.focus();
+			search.select();
+		},
+		() => !finder.hidden,
+	);
 
 	stand();
 	drawFinder();

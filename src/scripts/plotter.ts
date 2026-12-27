@@ -4,6 +4,7 @@ import Close from 'lucide-static/icons/x.svg?raw';
 import Pencil from 'lucide-static/icons/pencil.svg?raw';
 import { PLOTTER } from '../consts';
 import '../styles/plotter.css';
+import { layer } from './hotkeys';
 import { found, machine, play } from './sound';
 
 type Point = [number, number];
@@ -689,14 +690,5 @@ part('done').addEventListener('click', () => {
 for (const button of penButtons) button.addEventListener('click', () => choose(Number(button.dataset.pen) as Pen));
 new ResizeObserver(() => open && measure()).observe(bed);
 calm.addEventListener('change', () => calm.matches && steps.length && run(steps));
-addEventListener(
-	'keydown',
-	(e) => {
-		if (e.key !== 'Escape' || !open) return;
-		// Once for the plotter, and again for the footer.
-		e.stopPropagation();
-		close();
-	},
-	true,
-);
+layer({ order: 40, isOpen: () => open, close });
 
