@@ -1,5 +1,5 @@
 export const SITE_TITLE = 'techblueprint';
-/** The motto under the logo on the home page. */
+/** The motto: in the footer, and where the home page's drafts end up (src/components/Drafts.astro). */
 export const TAGLINE = 'Simple is the last draft.';
 /** For search results, link previews and RSS, where the motto alone would say too little. */
 export const SITE_DESCRIPTION = 'Strategy, architecture, and the few decisions that last.';

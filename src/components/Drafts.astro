@@ -1,0 +1,281 @@
+---
+import { TAGLINE } from '../consts';
+
+// Each draft is the one above it with words crossed out. Nothing is added or moved, and the build
+// stops if that isn't true. Only the punctuation may change.
+const drafts = [
+	'Simple is not where you start, though it looks that way once you’ve finished. It’s the place you reach last, after every other draft, the ones with everything still in them.',
+	'Simple is not where you start. It’s the place you reach last, after every other draft.',
+	'Simple is the place you reach last, after every other draft.',
+	TAGLINE,
+];
+
+const split = (text: string) =>
+	text.split(' ').map((word) => {
+		const [, letters, mark] = word.match(/^(.*?)([.,]?)$/)!;
+		return { letters, mark };
+	});
+// For every word: the punctuation after it in each draft it survives to.
+const words = split(drafts[0]).map(({ letters, mark }) => ({ letters, marks: [mark] }));
+drafts.slice(1).forEach((draft, i) => {
+	let at = 0;
+	for (const { letters, mark } of split(draft)) {
+		while (at < words.length && (words[at].letters !== letters || words[at].marks.length <= i)) at++;
+		if (at === words.length) throw new Error(`Draft ${i + 2} has "${letters}", which draft ${i + 1} doesn't.`);
+		words[at++].marks.push(mark);
+	}
+});
+---
+
+<drafts-line class="drafts block" data-words={JSON.stringify(words)}>
+	{/* Without JavaScript this is simply the last draft. */}
+	<div class="hold"><h1 data-draft={drafts.length}>{TAGLINE}</h1></div>
+	<div class="steps" role="group" aria-label="Drafts of this sentence" hidden>
+		{
+			drafts.map((_, i) => (
+				<button type="button" aria-pressed={i === drafts.length - 1 ? 'true' : 'false'}>
+					{i < drafts.length - 1 ? `Draft ${i + 1}` : <>Last<span class="max-[23.99rem]:sr-only"> draft</span></>}
+				</button>
+			))
+		}
+	</div>
+	<p class="sr-only" role="status"></p>
+</drafts-line>
+
+{/* Runs here rather than with the other scripts, so the last draft never shows before the first. */}
+<script is:inline>
+	{
+		const box = document.querySelector('drafts-line');
+		const hold = box.querySelector('.hold');
+		const line = hold.firstElementChild;
+		const steps = box.querySelector('.steps');
+		const buttons = [...steps.children];
+		const LAST = buttons.length;
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+		const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
+		// A heading for everyone; the moving words are only for the eye.
+		const title = line.textContent;
+		const art = document.createElement('span');
+		art.setAttribute('aria-hidden', 'true');
+		const words = JSON.parse(box.dataset.words).map(({ letters, marks }, i) => {
+			const el = document.createElement('span');
+			el.className = 'word';
+			art.append(el, ' ');
+			// The last draft breaks where you'd pause: Simple is / the last draft.
+			if (i === 1) art.append(document.createElement('br'));
+			return { el, letters, marks };
+		});
+		const name = document.createElement('span');
+		name.className = 'sr-only';
+		name.textContent = title;
+		line.replaceChildren(name, art);
+
+		let now = LAST;
+		let run = 0;
+		const press = (n) => buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i + 1 === n)));
+		const paint = (n) => {
+			line.dataset.draft = n;
+			for (const { el, letters, marks } of words) {
+				el.classList.remove('cut');
+				el.hidden = marks.length < n;
+				el.textContent = letters + (marks[n - 1] ?? '');
+			}
+			now = n;
+		};
+		// Room for the tallest draft, so nothing below ever moves.
+		const fit = () => {
+			const n = now;
+			const cut = words.filter(({ el }) => el.classList.contains('cut'));
+			hold.style.minHeight = '';
+			let height = 0;
+			for (let i = 1; i <= LAST; i++) {
+				paint(i);
+				height = Math.max(height, line.offsetHeight);
+			}
+			paint(n);
+			for (const { el } of cut) el.classList.add('cut');
+			hold.style.minHeight = `${height}px`;
+		};
+		const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+		const go = async (n, id) => {
+			press(n);
+			if (still.matches) return paint(n);
+			if (n > now) {
+				for (const { el, marks } of words) el.classList.toggle('cut', marks.length >= now && marks.length < n);
+				await wait(750);
+				if (id !== run) return;
+			}
+			const from = new Map(words.filter(({ el }) => !el.hidden).map(({ el }) => [el, el.getBoundingClientRect()]));
+			for (const { el } of words) for (const motion of el.getAnimations()) motion.cancel();
+			paint(n);
+			const moves = words
+				.filter(({ el }) => !el.hidden)
+				.map(({ el }) => ({ el, a: from.get(el), b: el.getBoundingClientRect() }));
+			for (const { el, a, b } of moves) {
+				if (a) {
+					const start = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.height / b.height})`;
+					el.animate({ transform: [start, 'none'] }, { duration: 650, easing: EASE });
+				} else el.animate({ opacity: [0, 1] }, { duration: 400, easing: 'ease-out' });
+			}
+		};
+		const play = async () => {
+			const id = ++run;
+			await wait(3200);
+			for (let n = 2; n <= LAST; n++) {
+				if (id !== run) return;
+				await go(n, id);
+				await wait(n === 2 ? 2200 : 1900);
+			}
+		};
+
+		steps.hidden = false;
+		buttons.forEach((button, i) =>
+			button.addEventListener('click', () => {
+				go(i + 1, ++run);
+				box.querySelector('[role=status]').textContent = words
+					.filter(({ marks }) => marks.length > i)
+					.map(({ letters, marks }) => letters + marks[i])
+					.join(' ');
+			}),
+		);
+		// Once a visit. Coming back from a post, you already know how it ends.
+		let seen = false;
+		try {
+			seen = sessionStorage.getItem('drafts') === 'seen';
+			sessionStorage.setItem('drafts', 'seen');
+		} catch {
+			// Storage is blocked: it plays again.
+		}
+		const first = !seen && !still.matches;
+		paint(first ? 1 : LAST);
+		press(first ? 1 : LAST);
+		fit();
+		document.fonts.ready.then(fit);
+		let width = innerWidth;
+		addEventListener('resize', () => {
+			// Phones fire this when the address bar hides, which changes nothing here.
+			if (width === innerWidth) return;
+			width = innerWidth;
+			fit();
+		});
+		// Opened in a background tab, it waits to be looked at.
+		if (first && document.hidden) document.addEventListener('visibilitychange', play, { once: true });
+		else if (first) play();
+	}
+</script>
+
+<style>
+	.hold {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+	}
+	h1 {
+		position: relative;
+		color: var(--primary);
+		font-family: var(--font-heading);
+		font-weight: 700;
+	}
+	/* Fewer words, larger type. The last draft is sized so its second line fits any screen. */
+	[data-draft='1'] {
+		font-size: clamp(1.1875rem, 1rem + 1.2vw, 1.6875rem);
+		line-height: 1.32;
+		letter-spacing: -0.015em;
+	}
+	[data-draft='2'] {
+		font-size: clamp(1.4375rem, 1.1rem + 2vw, 2.125rem);
+		line-height: 1.22;
+		letter-spacing: -0.02em;
+	}
+	[data-draft='3'] {
+		font-size: clamp(1.75rem, 1.2rem + 3vw, 2.875rem);
+		line-height: 1.12;
+		letter-spacing: -0.03em;
+	}
+	[data-draft='4'] {
+		font-size: min(5.25rem, (100vw - 2.5rem) / 7.1);
+		line-height: 1.02;
+		letter-spacing: -0.035em;
+	}
+	h1:not([data-draft='4']) :global(br) {
+		display: none;
+	}
+	h1 :global(.word) {
+		display: inline-block;
+		transform-origin: 0 0;
+	}
+	h1 :global(.word[hidden]) {
+		display: none;
+	}
+	h1 :global(.cut) {
+		color: var(--muted);
+		background: linear-gradient(var(--accent-ink) 0 0) 0 58% / 100% 2px no-repeat;
+		animation: cut 380ms var(--ease-draft);
+	}
+	@keyframes cut {
+		from {
+			color: var(--primary);
+			background-size: 0 2px;
+		}
+	}
+	.steps {
+		display: flex;
+		margin-top: 1.75rem;
+		border-top: 1px solid var(--line);
+		&[hidden] {
+			display: none;
+		}
+	}
+	button {
+		position: relative;
+		flex: 1;
+		min-height: 2.75rem;
+		padding-top: 0.25rem;
+		color: var(--muted);
+		font: 400 0.8125rem/1.4 var(--font-code);
+		text-align: left;
+		white-space: nowrap;
+		cursor: var(--cur-dart, pointer);
+		-webkit-tap-highlight-color: transparent;
+		&:last-child {
+			flex: none;
+		}
+		&::before {
+			content: '';
+			position: absolute;
+			top: -5px;
+			left: 0;
+			width: 1px;
+			height: 9px;
+			background: var(--link);
+		}
+		&[aria-pressed='true'] {
+			color: var(--primary);
+			font-weight: 700;
+			&::before {
+				top: -4px;
+				left: -3px;
+				box-sizing: border-box;
+				width: 7px;
+				height: 7px;
+				border: 1px solid var(--accent-ink);
+				background: var(--accent);
+				rotate: 45deg;
+			}
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--link);
+			}
+		}
+	}
+	@media print {
+		.steps {
+			display: none;
+		}
+		.hold {
+			min-height: 0 !important;
+		}
+	}
+</style>
