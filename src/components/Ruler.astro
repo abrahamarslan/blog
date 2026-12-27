@@ -1,0 +1,118 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+
+// The rest carries the styles of whoever uses it.
+const { class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['frame', className]} aria-hidden="true" {...rest}>
+	{/* The caliper: it slides along the ruler to whatever you point at. */}
+	<div class="caliper"><span class="reading"></span><span class="drop"></span></div>
+	<div class="ruler">
+		{[0, 10, 20, 30, 40, 50, 60].map((n) => <span style={`--n:${n}`}>{String(n).padStart(2, '0')}</span>)}
+	</div>
+</div>
+
+<style>
+	.frame {
+		position: relative;
+	}
+	.ruler {
+		position: relative;
+		height: 1.625rem;
+		/* Sixty units across. On a full-width page, ten of them are one bold square of the sheet. */
+		background:
+			linear-gradient(var(--line) 0 0) 0 0 / 100% 1px no-repeat,
+			linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / calc((100% - 1px) / 6) 8px repeat-x,
+			linear-gradient(90deg, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 0) 0 0 /
+				calc((100% - 1px) / 60) 4px repeat-x;
+		color: var(--muted);
+		font: 400 0.6875rem/1 var(--font-code);
+		user-select: none;
+		& span {
+			position: absolute;
+			bottom: 0;
+			left: calc(var(--n) / 60 * 100%);
+			translate: -50%;
+			&:first-child {
+				translate: 0;
+			}
+			&:last-child {
+				translate: -100%;
+			}
+		}
+	}
+	.caliper {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 1;
+		pointer-events: none;
+		opacity: 0;
+		transform: translateX(var(--x, 0));
+		transition:
+			transform 250ms var(--ease-draft),
+			opacity 150ms ease;
+		&::before {
+			content: '';
+			position: absolute;
+			top: -3px;
+			width: 1px;
+			height: 14px;
+			background: var(--accent-ink);
+		}
+		&::after {
+			content: '';
+			position: absolute;
+			top: -5px;
+			left: -3px;
+			width: 7px;
+			height: 7px;
+			border: 1px solid var(--on-accent);
+			background: var(--accent);
+			rotate: 45deg;
+		}
+	}
+	:global([data-measuring]) .caliper {
+		opacity: 1;
+	}
+	.reading {
+		position: absolute;
+		bottom: 0.625rem;
+		left: var(--shift, 0);
+		padding: 1px 5px;
+		color: var(--accent-ink);
+		background: var(--bg);
+		font: 500 0.6875rem/1.2 var(--font-code);
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		translate: -50%;
+	}
+	.drop {
+		position: absolute;
+		top: 11px;
+		width: 1px;
+		height: var(--drop, 0);
+		background: linear-gradient(
+			color-mix(in srgb, var(--accent-ink) 45%, transparent),
+			color-mix(in srgb, var(--link) 14%, transparent)
+		);
+		transition: height 220ms var(--ease-draft);
+	}
+
+	/* On a phone the email box is under the logo, so the sightline would cross it. */
+	@container (width < 34rem) {
+		.drop {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.caliper,
+		.drop {
+			transition: none;
+		}
+	}
+</style>

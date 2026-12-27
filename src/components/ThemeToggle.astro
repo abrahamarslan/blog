@@ -63,7 +63,8 @@ const icon =
 			} catch {
 				// Storage is blocked: the choice still applies to this page.
 			}
-			this.sync();
+			// A folded footer has a second one.
+			for (const other of document.querySelectorAll<ThemeToggle>('theme-toggle')) other.sync();
 		}
 
 		sync() {

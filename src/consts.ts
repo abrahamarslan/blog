@@ -22,6 +22,19 @@ export const PROFILES = [
 /** Adds a reader to the newsletter. The code behind it is in newsletter/. */
 export const NEWSLETTER_URL = 'https://newsletter.techblueprint.org/';
 
+/**
+ * The footer:
+ * 'open' shows all of it;
+ * 'row' folds it into one line, with Join, the theme switch and More;
+ * 'sheet' is that line too, but it stays put and the footer comes up out of it, so it ends up as the last line;
+ * 'drawn' is the same line, but the whole of it opens the footer, which draws itself: lines, then words;
+ * 'dot' folds it into a ruler with an amber marker to click;
+ * 'index' is one line of headings that each open their own links, and never the large footer.
+ */
+export const FOOTER_STYLES = ['open', 'row', 'sheet', 'drawn', 'dot', 'index'] as const;
+export type FooterStyle = (typeof FOOTER_STYLES)[number];
+export const FOOTER: FooterStyle = 'sheet';
+
 /** The squared paper in the margins. Set to false for plain pages. */
 export const SHEET_GRID: boolean = true;
 

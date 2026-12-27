@@ -2,7 +2,10 @@
 import LogoShort from '../../assets/logo-short.svg';
 import Logo from '../../assets/logo.svg';
 import Arrow from './Arrow.astro';
-import { AUTHOR, NEWSLETTER_URL, PROFILES, SITE_TITLE, SOURCE_URL, TAGLINE } from '../consts';
+import FooterStrip from './FooterStrip.astro';
+import Join from './Join.astro';
+import Ruler from './Ruler.astro';
+import { AUTHOR, FOOTER, PROFILES, SITE_TITLE, SOURCE_URL, TAGLINE } from '../consts';
 import ThemeToggle from './ThemeToggle.astro';
 
 const stations = [
@@ -10,6 +13,7 @@ const stations = [
 		name: 'Read',
 		links: [
 			{ href: '/blog/', label: 'Posts', tag: 'DWG' },
+			{ href: '/papers/', label: 'Papers', tag: 'PUB' },
 			{ href: '/tags/', label: 'Tags', tag: 'KEY' },
 			{ href: '/books/', label: 'Books', tag: 'REF' },
 			{ href: '/about/', label: 'About', tag: 'BIO' },
@@ -26,88 +30,86 @@ const stations = [
 	},
 	{ name: 'Elsewhere', links: PROFILES.map((profile) => ({ ...profile, tag: undefined, rel: 'me' })) },
 ].map((station, i) => ({ ...station, code: `ST 0${i + 1}` }));
+
+// Its row is also the footer's last line, and the row's top line is the ruler.
+const sheet = FOOTER === 'sheet';
 ---
 
 <footer class="print:hidden">
-	<div class="station-plan wrap">
-		{/* The caliper: it slides along the ruler to whatever you point at. */}
-		<div class="caliper" aria-hidden="true"><span class="reading"></span><span class="drop"></span></div>
-		<div class="ruler" aria-hidden="true">
-			{[0, 10, 20, 30, 40, 50, 60].map((n) => <span style={`--n:${n}`}>{String(n).padStart(2, '0')}</span>)}
-		</div>
+	<div class:list={['station-plan wrap', sheet && 'sheet']}>
+		{sheet && <Ruler class="edge" />}
+		{FOOTER !== 'open' && <FooterStrip look={FOOTER} stations={stations} />}
+		{
+			FOOTER !== 'index' && (
+				<div class:list={['fold', FOOTER !== 'open' && 'folds', (sheet || FOOTER === 'drawn') && 'drawn']} id="footer-more">
+					<div class="inner">
+						{!sheet && <Ruler class="edge" />}
 
-		<div class="top">
-			<a class="brand" href="/" aria-label={`${SITE_TITLE} home`} data-station="TB · Sheet">
-				<span class="mark"><LogoShort viewBox="0 0 96 116" width={96} height={116} aria-hidden="true" /></span>
-				<span>
-					<Logo class="word" viewBox="80 78 1049 194" width={173} height={32} aria-hidden="true" />
-					<span class="motto">{TAGLINE}</span>
-				</span>
-			</a>
-			<form class="join" action={NEWSLETTER_URL} method="post" data-station="Newsletter · Join">
-				{/* A trap for bots: people never see it or tab into it. */}
-				<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-				<div class="box">
-					<input
-						type="email"
-						name="email"
-						required
-						maxlength="254"
-						autocomplete="email"
-						placeholder="New blueprints by email..."
-						aria-label="Your email address, for new blueprints by email"
-					/>
-					<button type="submit">Join<Arrow inline /></button>
-				</div>
-				{/* The address #joined shows it too, for a form sent without JavaScript. */}
-				<p id="joined" class="thanks" tabindex="-1">You’re in. New blueprints will come by email.</p>
-				<p class="problem" role="alert"></p>
-			</form>
-		</div>
+						<div class="top">
+							<a class="brand" href="/" aria-label={`${SITE_TITLE} home`} data-station="TB · Sheet">
+								<span class="mark"><LogoShort viewBox="0 0 96 116" width={96} height={116} aria-hidden="true" /></span>
+								<span>
+									<Logo class="word" viewBox="80 78 1049 194" width={173} height={32} aria-hidden="true" />
+									<span class="motto">{TAGLINE}</span>
+								</span>
+							</a>
+							<Join data-station="Newsletter · Join" />
+						</div>
 
-		<nav class="stations" aria-label="Footer">
-			{
-				stations.map(({ name, code, links }) => (
-					<div class="station">
-						<p class="head">
-							{name}
-							<span aria-hidden="true">{code}</span>
-						</p>
-						<ul>
-							{links.map(({ href, label, tag, rel }: { href: string; label: string; tag?: string; rel?: string }) => (
-								<li>
-									<a href={href} rel={rel} data-station={`${code} · ${label}`}>
-										{label}
-										<span aria-hidden="true">{tag ?? <Arrow direction="out" inline />}</span>
-									</a>
-								</li>
-							))}
-						</ul>
+						<nav class="stations" aria-label="Footer">
+							{
+								stations.map(({ name, code, links }) => (
+									<div class="station">
+										<p class="head">
+											{name}
+											<span aria-hidden="true">{code}</span>
+										</p>
+										<ul>
+											{links.map(({ href, label, tag, rel }: { href: string; label: string; tag?: string; rel?: string }) => (
+												<li>
+													<a href={href} rel={rel} data-station={`${code} · ${label}`}>
+														{label}
+														<span aria-hidden="true">{tag ?? <Arrow direction="out" inline />}</span>
+													</a>
+												</li>
+											))}
+										</ul>
+									</div>
+								))
+							}
+						</nav>
+
+						{
+							!sheet && (
+								<div class="bottom">
+									<p>
+										<span class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+										<span aria-hidden="true">1:1 ·</span> &copy; {new Date().getFullYear()} {AUTHOR}
+									</p>
+									<div>
+										<ThemeToggle />
+										<a class="up" href="#top" data-station="EL 00 · Top"><Arrow direction="up" inline />Top</a>
+									</div>
+								</div>
+							)
+						}
 					</div>
-				))
-			}
-		</nav>
-
-		<div class="bottom">
-			<p>
-				<span class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-				<span aria-hidden="true">1:1 ·</span> &copy; {new Date().getFullYear()} {AUTHOR}
-			</p>
-			<div>
-				<ThemeToggle />
-				<a class="up" href="#top" data-station="EL 00 · Top"><Arrow direction="up" inline />Top</a>
-			</div>
-		</div>
+				</div>
+			)
+		}
 	</div>
 </footer>
 
 <script>
+	import '../scripts/footer';
+
 	const plan = document.querySelector<HTMLElement>('.station-plan')!;
-	const caliper = plan.querySelector<HTMLElement>('.caliper')!;
-	const reading = plan.querySelector('.reading')!;
+	const caliper = plan.querySelector<HTMLElement>('.caliper');
+	const reading = plan.querySelector('.reading');
 
 	const measure = (target: HTMLElement) => {
-		const from = plan.getBoundingClientRect();
+		if (!caliper || !reading) return;
+		const from = caliper.parentElement!.getBoundingClientRect();
 		const to = target.getBoundingClientRect();
 		const x = Math.round(Math.max(8, Math.min(from.width - 8, to.left + to.width / 2 - from.left)));
 		reading.textContent = target.dataset.station!;
@@ -116,7 +118,7 @@ const stations = [
 		caliper.style.setProperty('--shift', `${Math.max(half - x, 0) + Math.min(from.width - half - x, 0)}px`);
 		caliper.style.setProperty('--x', `${x}px`);
 		// The sightline stops short of the last line, or it would run through the lists.
-		const drop = target.closest('.bottom') ? 0 : Math.max(0, Math.round(to.top - from.top - 14));
+		const drop = target.closest('.bottom, .strip') ? 0 : Math.max(0, Math.round(to.top - from.top - 14));
 		caliper.style.setProperty('--drop', `${drop}px`);
 		plan.toggleAttribute('data-measuring', true);
 	};
@@ -134,33 +136,6 @@ const stations = [
 		else rest();
 	});
 	plan.addEventListener('focusout', (e) => !plan.contains(e.relatedTarget as Node) && rest());
-
-	const form = plan.querySelector<HTMLFormElement>('.join')!;
-	const problem = form.querySelector('.problem')!;
-	form.addEventListener('submit', async (e) => {
-		e.preventDefault();
-		if (form.ariaBusy === 'true') return;
-		form.ariaBusy = 'true';
-		problem.textContent = '';
-		let error = 'That didn’t go through. Check your connection and try again.';
-		try {
-			const response = await fetch(form.action, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(Object.fromEntries(new FormData(form))),
-				signal: AbortSignal.timeout(20000),
-			});
-			error = response.ok ? '' : ((await response.json()).error ?? error);
-		} catch {
-			// Offline, blocked or too slow: the message above says so.
-		}
-		form.ariaBusy = null;
-		problem.textContent = error;
-		if (error) return;
-		form.toggleAttribute('data-joined', true);
-		// The button is gone, so this is where a screen reader carries on, and it reads the thanks.
-		form.querySelector<HTMLElement>('.thanks')!.focus({ preventScroll: true });
-	});
 </script>
 
 <style>
@@ -175,93 +150,37 @@ const stations = [
 		}
 	}
 	.station-plan {
-		position: relative;
 		container-type: inline-size;
 	}
 
-	/* ---------- Ruler and caliper ---------- */
-	.ruler {
+	/* Folded, it's one line, and footer.ts opens it. Without JavaScript it's always open. */
+	.fold {
+		display: grid;
+		grid-template-rows: 1fr;
+		grid-template-columns: minmax(0, 1fr);
+		transition: grid-template-rows 420ms var(--ease-draft);
+	}
+	.inner {
 		position: relative;
-		height: 1.625rem;
-		/* Sixty units across. On a full-width page, ten of them are one bold square of the sheet. */
-		background:
-			linear-gradient(var(--line) 0 0) 0 0 / 100% 1px no-repeat,
-			linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / calc((100% - 1px) / 6) 8px repeat-x,
-			linear-gradient(90deg, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 0) 0 0 /
-				calc((100% - 1px) / 60) 4px repeat-x;
-		color: var(--muted);
-		font: 400 0.6875rem/1 var(--font-code);
-		user-select: none;
-		& span {
-			position: absolute;
-			bottom: 0;
-			left: calc(var(--n) / 60 * 100%);
-			translate: -50%;
-			&:first-child {
-				translate: 0;
-			}
-			&:last-child {
-				translate: -100%;
+		min-height: 0;
+	}
+	/* Room for the caliper's label, under the word Less. */
+	.folds .edge {
+		margin-top: 1.25rem;
+	}
+	@media (scripting: enabled) {
+		.folds:not([data-open]) {
+			grid-template-rows: 0fr;
+			& .inner {
+				overflow: hidden;
+				visibility: hidden;
+				/* Stays visible until it has finished folding. */
+				transition: visibility 420ms;
 			}
 		}
-	}
-	.caliper {
-		position: absolute;
-		top: 0;
-		left: 0;
-		z-index: 1;
-		pointer-events: none;
-		opacity: 0;
-		transform: translateX(var(--x, 0));
-		transition:
-			transform 250ms var(--ease-draft),
-			opacity 150ms ease;
-		&::before {
-			content: '';
-			position: absolute;
-			top: -3px;
-			width: 1px;
-			height: 14px;
-			background: var(--accent-ink);
+		.folds[data-moving] .inner {
+			overflow: hidden;
 		}
-		&::after {
-			content: '';
-			position: absolute;
-			top: -5px;
-			left: -3px;
-			width: 7px;
-			height: 7px;
-			border: 1px solid var(--on-accent);
-			background: var(--accent);
-			rotate: 45deg;
-		}
-	}
-	[data-measuring] .caliper {
-		opacity: 1;
-	}
-	.reading {
-		position: absolute;
-		bottom: 0.625rem;
-		left: var(--shift, 0);
-		padding: 1px 5px;
-		color: var(--accent-ink);
-		background: var(--bg);
-		font: 500 0.6875rem/1.2 var(--font-code);
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-		white-space: nowrap;
-		translate: -50%;
-	}
-	.drop {
-		position: absolute;
-		top: 11px;
-		width: 1px;
-		height: var(--drop, 0);
-		background: linear-gradient(
-			color-mix(in srgb, var(--accent-ink) 45%, transparent),
-			color-mix(in srgb, var(--link) 14%, transparent)
-		);
-		transition: height 220ms var(--ease-draft);
 	}
 
 	/* ---------- The mark and the box ---------- */
@@ -326,100 +245,6 @@ const stations = [
 		margin-top: 0.125rem;
 		color: var(--muted);
 		font: italic 400 1.0625rem/1.4 var(--font-body);
-	}
-	.join {
-		position: relative;
-		flex: 0 1 20.5rem;
-		min-width: 0;
-		/* Hangs in the space below, so nothing moves when it appears. */
-		& .problem {
-			position: absolute;
-			top: calc(100% + 0.25rem);
-			color: var(--muted);
-			font-size: 0.75rem;
-			line-height: 1.3;
-		}
-		&[aria-busy='true'] button {
-			opacity: 0.5;
-		}
-	}
-	.trap {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		opacity: 0;
-		pointer-events: none;
-	}
-	/* Takes the place of the box, at the same height. */
-	.thanks {
-		display: none;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--line);
-		border-left: 3px solid var(--accent);
-		color: var(--text);
-		background: var(--surface);
-		font-size: 0.875rem;
-		line-height: 1.3;
-		outline: none;
-	}
-	[data-joined] .box,
-	.box:has(~ .thanks:target) {
-		display: none;
-	}
-	[data-joined] .thanks,
-	.thanks:target {
-		display: flex;
-	}
-	.box {
-		display: flex;
-		border: 1px solid var(--border);
-		background: var(--surface);
-		font: 400 0.8125rem/1.3 var(--font-code);
-		transition: border-color 150ms ease;
-		&:is(:hover, :focus-within) {
-			border-color: var(--link);
-		}
-		&:has(input:focus-visible) {
-			outline: 2px solid var(--link);
-			outline-offset: 2px;
-		}
-		& input {
-			flex: 1;
-			min-width: 0;
-			padding: 0.75rem;
-			color: var(--text);
-			outline: none;
-			&::placeholder {
-				color: var(--muted);
-				opacity: 1;
-			}
-			text-overflow: ellipsis;
-			/* An iPhone zooms the page into any smaller text box. The mono font is too wide at this size. */
-			@media (pointer: coarse) {
-				font: 400 1rem/1.3 var(--font-ui);
-			}
-		}
-		& button {
-			display: flex;
-			align-items: center;
-			gap: 0.375rem;
-			padding: 0 0.875rem;
-			border-left: 1px solid var(--border);
-			color: var(--primary);
-			font-weight: 600;
-			letter-spacing: 0.05em;
-			text-transform: uppercase;
-			white-space: nowrap;
-			transition:
-				color 140ms ease,
-				background-color 140ms ease;
-			&:is(:hover, :focus-visible) {
-				color: var(--on-accent);
-				background: var(--accent);
-			}
-		}
 	}
 
 	/* ---------- The three stations ---------- */
@@ -553,19 +378,250 @@ const stations = [
 		}
 	}
 
+	/* ---------- Drawn: the lines first, then the words ---------- */
+	@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		.drawn {
+			--ink: 90ms;
+			/* Folding is over in half the time, and nothing waits its turn. */
+			transition-duration: 210ms;
+			&[data-open] {
+				transition-duration: 400ms;
+			}
+			&:not([data-open]) .inner {
+				transition-duration: 210ms;
+			}
+
+			/* These lines are borders, which can't be drawn, so others take their place. */
+			& .stations,
+			& .station,
+			& .head {
+				position: relative;
+				border-color: transparent;
+			}
+			& :is(.stations, .head)::after,
+			& .stations::before,
+			& .station + .station::before {
+				content: '';
+				position: absolute;
+				background: var(--border);
+			}
+			& :is(.stations, .head)::after,
+			& .stations::before {
+				inset-inline: 0;
+				height: 1px;
+			}
+			& .stations::before {
+				top: -1px;
+				background: var(--line);
+			}
+			& :is(.stations, .head)::after {
+				bottom: -1px;
+			}
+			& .station + .station::before {
+				inset-block: 0;
+				left: -1px;
+				width: 1px;
+			}
+
+			/* Before: nothing on the sheet. */
+			& .edge :global(.ruler) {
+				clip-path: inset(0 0 0 0);
+			}
+			&:not([data-open]) {
+				& .edge :global(.ruler) {
+					clip-path: inset(0 100% 0 0);
+				}
+				& .mark::before,
+				& :is(.stations, .head)::after,
+				& .stations::before {
+					scale: 0 1;
+				}
+				& .mark::after,
+				& .station + .station::before {
+					scale: 1 0;
+				}
+				& :is(.mark :global(svg), .brand > :last-child, .top :global(.join), .head, li, .bottom) {
+					opacity: 0;
+					translate: 0 6px;
+				}
+			}
+			& .stations::before,
+			& .head::after,
+			& .mark::before {
+				transform-origin: left;
+			}
+			& .stations::after {
+				transform-origin: right;
+			}
+			& .station + .station::before,
+			& .mark::after {
+				transform-origin: top;
+			}
+
+			/* First the lines. */
+			& .edge :global(.ruler) {
+				transition: clip-path 110ms ease-out;
+			}
+			& :is(.stations, .station + .station)::before,
+			& :is(.stations, .head)::after {
+				transition: scale 110ms ease-out;
+			}
+			& .mark:is(::before, ::after) {
+				transition:
+					scale 110ms ease-out,
+					inset 250ms var(--ease-draft);
+			}
+			&[data-open] {
+				& .edge :global(.ruler) {
+					transition: clip-path 340ms var(--ease-draft) 20ms;
+				}
+				& :is(.stations, .station + .station)::before,
+				& :is(.stations, .head)::after {
+					transition: scale 320ms var(--ease-draft) calc(50ms + var(--col, 0) * 35ms);
+				}
+				& .mark:is(::before, ::after) {
+					transition:
+						scale 300ms var(--ease-draft) 40ms,
+						inset 250ms var(--ease-draft);
+				}
+			}
+
+			/* Then the words, on a diagonal from the top left. */
+			& :is(.mark :global(svg), .brand > :last-child, .top :global(.join), .head, li, .bottom) {
+				transition:
+					opacity 90ms ease-out,
+					translate 110ms ease-out;
+			}
+			&[data-open] :is(.mark :global(svg), .brand > :last-child, .top :global(.join), .head, li, .bottom) {
+				transition:
+					opacity 220ms var(--ease-draft) calc(var(--ink) + (var(--col, 0) + var(--row, 0)) * 18ms),
+					translate 300ms var(--ease-draft) calc(var(--ink) + (var(--col, 0) + var(--row, 0)) * 18ms);
+			}
+			& .station:nth-child(2) {
+				--col: 1;
+			}
+			& .station:nth-child(3) {
+				--col: 2;
+			}
+			& li:nth-child(1) {
+				--row: 1;
+			}
+			& li:nth-child(2) {
+				--row: 2;
+			}
+			& li:nth-child(3) {
+				--row: 3;
+			}
+			& li:nth-child(4) {
+				--row: 4;
+			}
+			& li:nth-child(n + 5) {
+				--row: 5;
+			}
+			& .bottom {
+				--row: 6;
+			}
+		}
+		/* On a phone the third station's line runs across. */
+		@container (width < 34rem) {
+			.drawn .station + .station:last-child::before {
+				inset: -1px 0 auto;
+				width: auto;
+				height: 1px;
+				transform-origin: left;
+			}
+			.drawn:not([data-open]) .station + .station:last-child::before {
+				scale: 0 1;
+			}
+		}
+	}
+
+	/* ---------- Sheet: it comes up out of the row, between it and its top line ---------- */
+	.sheet {
+		/* The row is first in the code, so Tab leads from Less into the sheet. */
+		display: flex;
+		flex-direction: column;
+		/* footer.ts moves the page as it opens. The browser would do it a second time. */
+		overflow-anchor: none;
+		& .edge {
+			z-index: 1;
+			order: -1;
+			margin: 0;
+			/* The ruler's line is the row's top line, drawn or not. */
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0 0 auto;
+				height: 1px;
+				background: var(--line);
+			}
+		}
+		& > :global(.strip) {
+			order: 1;
+		}
+	}
+	@media screen and (scripting: enabled) {
+		.sheet .edge {
+			height: 1.625rem;
+			transition: height 400ms var(--ease-draft);
+			& :global(.ruler) {
+				clip-path: inset(0);
+				pointer-events: none;
+				transition: clip-path 380ms var(--ease-draft) 20ms;
+			}
+			& :global(.ruler span) {
+				transition: opacity 200ms ease-out calc(70ms + var(--n) * 4ms);
+			}
+		}
+		.sheet:has(.folds:not([data-open])) .edge {
+			height: 0;
+			transition-duration: 210ms;
+			& :global(.ruler) {
+				clip-path: inset(0 100% 0 0);
+				transition: clip-path 160ms ease-out;
+			}
+			& :global(.ruler span) {
+				opacity: 0;
+				transition: opacity 90ms ease-out;
+			}
+			& :global(:is(.reading, .drop)) {
+				display: none;
+			}
+		}
+		/* Pointing at the row shows what its line is, and the caliper goes along with the mouse. */
+		@media (hover: hover) {
+			.sheet:has(.folds:not([data-open])):has(> :global(.strip:hover)) .edge :global(.ruler) {
+				clip-path: inset(0);
+				transition: clip-path 420ms var(--ease-draft);
+			}
+		}
+		.sheet[data-pointing] .edge :global(.caliper) {
+			opacity: 1;
+		}
+	}
+	/* Closer together on a phone, so all of it fits on the screen. */
+	@container (width < 27rem) {
+		.sheet .top {
+			row-gap: 1.5rem;
+			padding-block: 1.5rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sheet .edge,
+		.sheet .edge :global(*) {
+			transition: none !important;
+		}
+	}
+
 	/* On a phone: two stations side by side, then the third across, two links to a row. */
 	@container (width < 34rem) {
-		.join {
+		.top :global(.join) {
 			flex: 1 1 100%;
 			margin-left: -0.875rem;
-			& .problem:not(:empty) {
+			& :global(.problem:not(:empty)) {
 				position: static;
 				margin-top: 0.5rem;
 			}
-		}
-		/* The box is under the logo here, so the sightline would cross it. */
-		.drop {
-			display: none;
 		}
 		.stations {
 			grid-template-columns: 1fr 1fr;
@@ -602,8 +658,8 @@ const stations = [
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.caliper,
-		.drop {
+		.fold,
+		.folds .inner {
 			transition: none;
 		}
 	}

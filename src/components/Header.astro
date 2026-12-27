@@ -5,6 +5,7 @@ import { SITE_TITLE } from '../consts';
 
 const links = [
 	{ href: '/blog/', label: 'posts' },
+	{ href: '/papers/', label: 'papers' },
 	{ href: '/tags/', label: 'tags' },
 	{ href: '/books/', label: 'books' },
 	{ href: '/about/', label: 'about' },
@@ -26,7 +27,7 @@ const path = Astro.url.pathname;
 			/>
 		</a>
 		<nav aria-label="Main">
-			<ul class="menu flex max-[299px]:text-[0.9375rem]">
+			<ul class="menu five flex">
 				{
 					links.map(({ href, label }) => (
 						<li class="sm:not-first:before:mx-2 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
@@ -54,6 +55,8 @@ const path = Astro.url.pathname;
 		() => {
 			// A phone can pull past either end of the page; that isn't reading.
 			const y = Math.min(Math.max(scrollY, 0), document.documentElement.scrollHeight - innerHeight);
+			// Nor is the page getting shorter as the footer folds.
+			if (document.querySelector('.folds[data-moving]:not([data-open])')) from = y;
 			if (Math.abs(y - from) < 8) return;
 			header.toggleAttribute('data-away', y > from && y > 120);
 			from = y;
@@ -94,6 +97,11 @@ const path = Astro.url.pathname;
 					background: var(--accent);
 				}
 			}
+		}
+		/* Five links share the width a small phone has. */
+		.five {
+			--side: clamp(0.2rem, 4.5vw - 0.75rem, 0.8rem);
+			font-size: clamp(0.8125rem, 5vw - 1px, 1.0625rem);
 		}
 		.brand {
 			display: flex;

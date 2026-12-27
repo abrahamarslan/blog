@@ -1,0 +1,797 @@
+---
+import Chevron from 'lucide-static/icons/chevron-down.svg';
+import LogoShort from '../../assets/logo-short.svg';
+import { AUTHOR, type FooterStyle, SITE_TITLE, TAGLINE } from '../consts';
+import Join from './Join.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+	look: Exclude<FooterStyle, 'open'>;
+	stations: { name: string; links: { href: string; label: string; rel?: string }[] }[];
+}
+
+const { look, stations } = Astro.props;
+---
+
+{/* What shows of a folded footer. footer.ts makes it work. */}
+{
+	look === 'row' && (
+		<div class="row">
+			<a class="id" href="/" aria-label={`${SITE_TITLE} home`}>
+				<LogoShort viewBox="0 0 96 116" width={18} height={22} aria-hidden="true" />
+				<span>{TAGLINE}</span>
+			</a>
+			<div class="do">
+				<button class="join-first" type="button" data-footer-join>
+					Join
+				</button>
+				<ThemeToggle />
+				<button type="button" data-footer-toggle aria-expanded="false" aria-controls="footer-more">
+					<span data-word>More</span>
+					<Chevron class="chevron" width={18} height={18} aria-hidden="true" />
+				</button>
+			</div>
+		</div>
+	)
+}
+{
+	look === 'sheet' && (
+		<div class="strip">
+			{/* Folded, the first of each pair shows. Open, it turns over to the second. */}
+			<div class="turns said">
+				<div>
+					<a class="home" href="/" aria-label={`${SITE_TITLE} home`}>
+						<LogoShort viewBox="0 0 96 116" width={18} height={22} aria-hidden="true" />
+					</a>
+					<span>{TAGLINE}</span>
+				</div>
+				<p>
+					<span class="scale" aria-hidden="true"><i /><i /><i /><i /></span>
+					<span>
+						<span class="ratio" aria-hidden="true">1:1 · </span>&copy; {new Date().getFullYear()} <span class="who">{AUTHOR}</span>
+					</span>
+				</p>
+			</div>
+			<div class="acts">
+				<div class="turns aside">
+					<button type="button" data-footer-join>
+						Join
+					</button>
+					<a href="#top" data-station="EL 00 · Top">
+						Top
+					</a>
+				</div>
+				<ThemeToggle />
+				<button class="all" type="button" data-footer-toggle aria-expanded="false" aria-controls="footer-more">
+					<span class="turns">
+						<span>More</span>
+						<span>Less</span>
+					</span>
+					<i />
+				</button>
+			</div>
+		</div>
+	)
+}
+{
+	look === 'drawn' && (
+		<div class="row whole">
+			<span class="id">
+				<LogoShort viewBox="0 0 96 116" width={18} height={22} aria-hidden="true" />
+				<span>{TAGLINE}</span>
+			</span>
+			<div class="do">
+				<button class="join-first" type="button" data-footer-join>
+					Join
+				</button>
+				<ThemeToggle />
+				<button class="all" type="button" data-footer-toggle aria-expanded="false" aria-controls="footer-more">
+					<span class="roll">
+						<span>More</span>
+						<span>Less</span>
+					</span>
+					<i />
+				</button>
+			</div>
+		</div>
+	)
+}
+{
+	look === 'dot' && (
+		<div class="dot">
+			<button type="button" data-footer-toggle aria-expanded="false" aria-controls="footer-more">
+				<i />
+				<span data-word>More</span>
+			</button>
+		</div>
+	)
+}
+{
+	look === 'index' && (
+		<div class="index">
+			<div class="line">
+				<div class="headings">
+					{[...stations.map(({ name }) => name.split(' ')[0]), 'Join'].map((name, i) => (
+						<button type="button" data-footer-panel aria-expanded="false" aria-controls={`footer-panel-${i}`}>
+							{name}
+						</button>
+					))}
+				</div>
+				<div class="own">
+					<span>
+						&copy; {new Date().getFullYear()} {AUTHOR}
+					</span>
+					<ThemeToggle />
+				</div>
+			</div>
+			<div class="drawer">
+				<div class="panels">
+					{stations.map(({ name, links }, i) => (
+						<nav id={`footer-panel-${i}`} aria-label={name}>
+							<ul>
+								{links.map(({ href, label, rel }) => (
+									<li>
+										<a href={href} rel={rel}>
+											{label}
+										</a>
+									</li>
+								))}
+							</ul>
+						</nav>
+					))}
+					<div id={`footer-panel-${stations.length}`}>
+						<Join />
+					</div>
+				</div>
+			</div>
+		</div>
+	)
+}
+
+<style>
+	button {
+		cursor: var(--cur-dart, pointer);
+		-webkit-tap-highlight-color: transparent;
+	}
+	/* Only the icon: the button still says what it does to a screen reader. */
+	:is(.row, .index, .strip) :global(theme-toggle) {
+		& :global([data-name]) {
+			display: none;
+		}
+		& :global(button) {
+			justify-content: center;
+			width: 2.75rem;
+			color: var(--muted);
+		}
+		& :global(button:hover) {
+			color: var(--link);
+		}
+		& :global(svg) {
+			width: 1.125rem;
+			height: 1.125rem;
+		}
+	}
+
+	/* ---------- One row ---------- */
+	.row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 3.25rem;
+		border-block: 1px solid var(--line);
+		transition: border-color 200ms ease;
+	}
+	.id {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		min-height: 2.75rem;
+		color: var(--muted);
+		font: italic 400 1.0625rem/1.3 var(--font-body);
+		white-space: nowrap;
+		transition: color 160ms ease;
+		&:hover {
+			color: var(--text);
+		}
+		/* Too fine to read at this size. */
+		& :global(:is(#drafting-guides, #internal-blueprint-lines, #crosshairs)) {
+			display: none;
+		}
+	}
+	.do {
+		display: flex;
+		align-items: center;
+		& > :global(* + *) {
+			position: relative;
+		}
+		/* The line between two of them. */
+		& > :global(* + *)::before {
+			content: '';
+			position: absolute;
+			top: calc(50% - 0.5rem);
+			left: 0;
+			width: 1px;
+			height: 1rem;
+			background: var(--line);
+		}
+		& > button {
+			display: flex;
+			align-items: center;
+			gap: 0.35rem;
+			min-height: 2.75rem;
+			padding: 0 0.85rem;
+			color: var(--primary);
+			font: 500 0.9375rem/1.3 var(--font-ui);
+			transition: color 140ms ease;
+			&:hover {
+				color: var(--link);
+			}
+		}
+		& > button:last-child {
+			padding-right: 0;
+		}
+	}
+	.chevron {
+		transition: rotate 300ms var(--ease-draft);
+	}
+	[aria-expanded='true'] .chevron {
+		rotate: 180deg;
+	}
+	/* Unfolded, the footer has its own name, form and theme switch. */
+	.row:has([aria-expanded='true']) {
+		border-bottom-color: transparent;
+		& :is(.id, .join-first),
+		& :global(theme-toggle) {
+			visibility: hidden;
+		}
+		& .do > :global(*)::before {
+			display: none;
+		}
+	}
+
+	/* ---------- One row, all of it a button ---------- */
+	.whole {
+		position: relative;
+		&:has(.all:hover) {
+			border-top-color: var(--primary);
+			& .id {
+				color: var(--text);
+			}
+		}
+		/* Join and the theme switch lie on top of it. */
+		& .all {
+			position: static;
+			&::before {
+				display: none;
+			}
+			&::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+			}
+			&:focus-visible {
+				outline: none;
+				&::after {
+					outline: 2px solid var(--link);
+					outline-offset: 2px;
+				}
+			}
+		}
+		& .join-first,
+		& :global(theme-toggle) {
+			position: relative;
+			z-index: 1;
+		}
+		& .do > :global(theme-toggle)::after {
+			content: '';
+			position: absolute;
+			top: calc(50% - 0.5rem);
+			right: 0;
+			width: 1px;
+			height: 1rem;
+			background: var(--line);
+		}
+		& i {
+			width: 8px;
+			height: 8px;
+			margin-inline: 0.35rem 0.2rem;
+			background: var(--link);
+			transition:
+				rotate 300ms var(--ease-draft),
+				background-color 200ms ease;
+		}
+		/* The marker from the ruler. */
+		& [aria-expanded='true'] i {
+			background: var(--accent);
+			outline: 1px solid var(--on-accent);
+			rotate: 45deg;
+		}
+	}
+	.roll {
+		display: grid;
+		overflow: hidden;
+		& > * {
+			grid-area: 1 / 1;
+			transition:
+				translate 270ms var(--ease-draft),
+				visibility 270ms;
+		}
+		/* Hidden as well as moved, so a screen reader hears only one of them. */
+		& > :last-child {
+			translate: 0 110%;
+			visibility: hidden;
+		}
+		[aria-expanded='true'] & > :first-child {
+			translate: 0 -110%;
+			visibility: hidden;
+		}
+		[aria-expanded='true'] & > :last-child {
+			translate: 0;
+			visibility: visible;
+		}
+	}
+
+	/* ---------- The row that is the footer's last line ---------- */
+	.strip {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		min-height: 3.25rem;
+		border-bottom: 1px solid var(--line);
+		& a {
+			cursor: var(--cur-dart, pointer);
+			-webkit-tap-highlight-color: transparent;
+		}
+		/* The whole row presses it. The mark, Join and the theme switch lie on top. */
+		& .all {
+			display: flex;
+			align-items: center;
+			gap: 0.35rem;
+			min-height: 2.75rem;
+			padding-left: 0.85rem;
+			&::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+			}
+			&:focus-visible {
+				outline: none;
+				&::after {
+					outline: 2px solid var(--link);
+					outline-offset: 2px;
+				}
+			}
+			/* It turns into the marker from the ruler. */
+			& i {
+				width: 8px;
+				height: 8px;
+				margin-inline: 0.35rem 0.2rem;
+				border: 1px solid var(--link);
+				background: var(--link);
+				transition:
+					rotate 300ms var(--ease-draft),
+					border-color 200ms ease,
+					background-color 200ms ease;
+			}
+			&[aria-expanded='true'] i {
+				border-color: var(--on-accent);
+				background: var(--accent);
+				scale: 1.2;
+				rotate: 45deg;
+			}
+		}
+	}
+	.turns {
+		display: grid;
+		align-items: center;
+		overflow: hidden;
+		& > * {
+			grid-area: 1 / 1;
+			transition:
+				translate 300ms var(--ease-draft),
+				opacity 200ms ease,
+				visibility 300ms;
+		}
+		& > :first-child {
+			translate: 0 -100%;
+			opacity: 0;
+			visibility: hidden;
+		}
+	}
+	@media (scripting: enabled) {
+		.strip:has(.all[aria-expanded='false']) .turns {
+			& > :first-child {
+				translate: 0;
+				opacity: 1;
+				visibility: visible;
+			}
+			& > :last-child {
+				translate: 0 100%;
+				opacity: 0;
+				visibility: hidden;
+			}
+		}
+	}
+	.said {
+		/* Room for the mark's focus ring and touch target, which would be cut off at the edge. */
+		--side: 0.8rem;
+		flex: 1;
+		min-width: 0;
+		margin-left: calc(-1 * var(--side));
+		padding-left: var(--side);
+		white-space: nowrap;
+		/* On top for the mark's sake. Everywhere else, a click goes through to the row. */
+		& > * {
+			z-index: 1;
+			display: flex;
+			align-items: center;
+			pointer-events: none;
+		}
+		& > div > span {
+			color: var(--muted);
+			font: italic 400 1.0625rem/1.3 var(--font-body);
+			transition: color 160ms ease;
+		}
+		.strip:has(.all:hover) & > div > span {
+			color: var(--text);
+		}
+		& > p {
+			gap: 0.6rem;
+			color: var(--muted);
+			font: 400 0.75rem/1.4 var(--font-code);
+			text-transform: uppercase;
+		}
+	}
+	.home {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		margin-left: calc(-1 * var(--side));
+		padding: 0 var(--side);
+		pointer-events: auto;
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+		& :global(svg) {
+			transition: translate 200ms var(--ease-draft);
+		}
+		&:hover :global(svg) {
+			translate: 0 -2px;
+		}
+	}
+	.scale {
+		display: grid;
+		grid-template-columns: repeat(4, 10px);
+		height: 5px;
+		border: 1px solid var(--link);
+		& i:nth-child(odd) {
+			background: var(--link);
+		}
+	}
+	.acts {
+		display: flex;
+		align-items: center;
+		color: var(--primary);
+		font: 500 0.9375rem/1.3 var(--font-ui);
+		& > .aside,
+		& > :global(theme-toggle) {
+			position: relative;
+			z-index: 1;
+		}
+		/* The lines either side of it. */
+		& > :global(theme-toggle) {
+			background:
+				linear-gradient(var(--line) 0 0) 0 50% / 1px 1rem no-repeat,
+				linear-gradient(var(--line) 0 0) 100% 50% / 1px 1rem no-repeat;
+		}
+	}
+	.aside {
+		& > * {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: 2.75rem;
+			padding: 0 0.85rem;
+			&:hover {
+				color: var(--link);
+			}
+			&:focus-visible {
+				outline-offset: -2px;
+			}
+		}
+	}
+
+	/* ---------- The dot ---------- */
+	.dot {
+		position: relative;
+		height: 3.75rem;
+		/* The footer's own ruler, without the numbers. */
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto;
+			height: 8px;
+			background:
+				linear-gradient(var(--line) 0 0) 0 0 / 100% 1px no-repeat,
+				linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / calc((100% - 1px) / 6) 8px repeat-x,
+				linear-gradient(90deg, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 0) 0 0 /
+					calc((100% - 1px) / 60) 4px repeat-x;
+		}
+		& button {
+			position: absolute;
+			top: -1.375rem;
+			left: 50%;
+			display: grid;
+			align-content: start;
+			justify-items: center;
+			gap: 0.65rem;
+			min-width: 6rem;
+			height: 4.5rem;
+			padding-top: calc(1.375rem - 5px);
+			color: var(--muted);
+			font: 400 0.75rem/1.4 var(--font-code);
+			translate: -50%;
+			&:hover {
+				color: var(--accent-ink);
+				& i {
+					scale: 1.25;
+				}
+			}
+		}
+		& i {
+			position: relative;
+			width: 11px;
+			height: 11px;
+			border: 1px solid var(--on-accent);
+			background: var(--accent);
+			rotate: 45deg;
+			transition: scale 200ms var(--ease-draft);
+			&::after {
+				content: '';
+				position: absolute;
+				inset: -1px;
+				border: 1px solid var(--accent-ink);
+				opacity: 0;
+			}
+		}
+		/* Three pulses when it comes into view. Any longer would pull the eye from the page. */
+		&[data-seen] [aria-expanded='false'] i::after {
+			animation: ping 1.5s var(--ease-draft) 3;
+		}
+		&:has([aria-expanded='true']) {
+			height: 2.75rem;
+			&::before {
+				display: none;
+			}
+		}
+	}
+	@keyframes ping {
+		from {
+			opacity: 0.9;
+			scale: 1;
+		}
+		to {
+			opacity: 0;
+			scale: 3.4;
+		}
+	}
+
+	/* ---------- The index ---------- */
+	.index {
+		border-block: 1px solid var(--line);
+	}
+	.line {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.headings {
+		--side: 0.85rem;
+		display: flex;
+		margin-left: calc(-1 * var(--side));
+		& button {
+			min-height: 3.25rem;
+			padding: 0 var(--side);
+			color: var(--muted);
+			font: 500 0.75rem/1 var(--font-code);
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			&:hover {
+				color: var(--primary);
+			}
+			&[aria-expanded='true'] {
+				color: var(--primary);
+				background: linear-gradient(var(--accent) 0 0) 50% 100% / calc(100% - 2 * var(--side)) 3px no-repeat;
+			}
+		}
+	}
+	.own {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		color: var(--muted);
+		font: 400 0.75rem/1 var(--font-code);
+	}
+	.drawer {
+		display: grid;
+		grid-template-rows: 1fr;
+		transition: grid-template-rows 320ms var(--ease-draft);
+	}
+	.panels {
+		min-height: 0;
+		& > * {
+			padding-block: 0.6rem;
+			border-top: 1px solid var(--border);
+		}
+		& ul {
+			display: flex;
+			flex-wrap: wrap;
+			column-gap: 1.75rem;
+		}
+		& a {
+			display: flex;
+			align-items: center;
+			min-height: 2.75rem;
+			color: var(--link);
+			text-decoration: underline transparent 1.5px;
+			text-underline-offset: 0.3em;
+			&:hover {
+				color: var(--primary);
+				text-decoration-color: var(--accent);
+			}
+		}
+		& :global(.join) {
+			max-width: 22rem;
+			margin-block: 0.35rem;
+		}
+		& :global(.problem:not(:empty)) {
+			position: static;
+			margin-top: 0.5rem;
+		}
+	}
+	@media (scripting: enabled) {
+		.panels > :not([data-shown]) {
+			display: none;
+		}
+		.drawer:not([data-open]) {
+			grid-template-rows: 0fr;
+			& .panels {
+				overflow: hidden;
+				visibility: hidden;
+				transition: visibility 320ms;
+			}
+		}
+		.drawer[data-moving] .panels {
+			overflow: hidden;
+		}
+	}
+	/* Without it there's nothing to press, and everything is open already. */
+	@media (scripting: none) {
+		.row,
+		.dot,
+		.strip .all,
+		.headings {
+			display: none;
+		}
+		.aside a {
+			justify-content: end;
+			padding-right: 0;
+		}
+	}
+
+	@container (width < 27rem) {
+		.do > .join-first,
+		.own span {
+			display: none;
+		}
+		.do > :global(theme-toggle)::before {
+			display: none;
+		}
+		.id {
+			gap: 0.65rem;
+			font-size: 1rem;
+		}
+		.headings {
+			--side: 0.6rem;
+		}
+		.panels ul {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	@container (width < 34rem) {
+		.scale,
+		.ratio {
+			display: none;
+		}
+	}
+	@container (width < 27rem) {
+		.said {
+			& > div > span {
+				font-size: 1rem;
+			}
+			& .home {
+				padding-right: 0.65rem;
+			}
+		}
+		.strip {
+			gap: 0.25rem;
+		}
+		.aside > * {
+			min-width: 2.75rem;
+			padding-inline: 0.5rem;
+		}
+		/* No room for Join beside the motto: it's inside. */
+		@media (scripting: enabled) {
+			.strip:has(.all[aria-expanded='false']) {
+				& .aside {
+					display: none;
+				}
+				& :global(theme-toggle) {
+					background-size:
+						0 0,
+						1px 1rem;
+				}
+			}
+		}
+	}
+	/* The smallest phones: a smaller motto, then only the mark. */
+	@container (width < 20rem) {
+		.id {
+			gap: 0.5rem;
+			font-size: 0.875rem;
+		}
+		.do > button {
+			padding-left: 0.5rem;
+		}
+		.said {
+			& > div > span {
+				font-size: 0.8125rem;
+			}
+			& .home {
+				padding-right: 0.5rem;
+			}
+		}
+		.strip {
+			& .aside {
+				display: none;
+			}
+			& :global(theme-toggle) {
+				background-size:
+					0 0,
+					1px 1rem;
+			}
+			& .all {
+				padding-left: 0.5rem;
+			}
+		}
+	}
+	@container (width < 17rem) {
+		.id span,
+		.said > div > span,
+		.who {
+			display: none;
+		}
+		.headings {
+			--side: 0.4rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.drawer,
+		.panels,
+		.chevron,
+		.whole i,
+		.strip .all i,
+		.turns > *,
+		.roll > * {
+			transition: none;
+		}
+		.dot i::after {
+			animation: none !important;
+		}
+	}
+</style>
