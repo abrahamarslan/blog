@@ -69,29 +69,15 @@ body {
 		}
 	}
 
-	/* The footer is already blueprint blue, so its squares are white, at every size. */
-	.on-sheet > footer {
-		--square-line: light-dark(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.03));
-		--bold-line: light-dark(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.07));
-		background:
-			linear-gradient(90deg, var(--bold-line) 1px, transparent 0) calc(50% + var(--bold-square) / 2) 0 /
-				var(--bold-square) var(--bold-square),
-			linear-gradient(var(--bold-line) 1px, transparent 0) 0 0 / var(--bold-square) var(--bold-square),
-			linear-gradient(90deg, var(--square-line) 1px, transparent 0) calc(50% + var(--square) / 2) 0 /
-				var(--square) var(--square),
-			linear-gradient(var(--square-line) 1px, transparent 0) 0 0 / var(--square) var(--square),
-			var(--footer);
-	}
 }
 
 /* ---------- The blue sheet ----------
-   Hidden: Shift + B, or two quick clicks on the footer's empty squares. blue-sheet.ts sets it. */
+   Hidden: Shift + B, or two quick clicks on the footer's empty paper. blue-sheet.ts sets it. */
 @media screen {
 	:root[data-sheet='blue'] {
 		color-scheme: dark;
 		--bg: #0f2c82;
 		--surface: #0b236c;
-		--footer: #0b236c;
 		--border: #3350a6;
 		--text: #edf2ff;
 		--muted: #b9c8f5;
@@ -110,15 +96,6 @@ body {
 				0 0;
 			background-size: calc(2 * var(--square)) calc(2 * var(--square));
 		}
-	}
-}
-body > footer {
-	/* Two quick taps are the trigger, not a zoom. */
-	touch-action: manipulation;
-	/* The only hint: over the empty squares, the cursor becomes a crosshair. */
-	cursor: var(--cur-reticle, auto);
-	& p {
-		cursor: var(--cur-dart, auto);
 	}
 }
 

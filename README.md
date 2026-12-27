@@ -43,7 +43,7 @@ The site name, tagline and links are in `src/consts.ts`. The book list is in `sr
 - Footnotes are plain Markdown: `[^name]` in the text, `[^name]: The footnote.` at the end. The design is in `src/styles/blueprint.css`.
 - The section navigator is made from a post's `##` headings, when there are at least three sections. For an essay with no visible headings, put `<h2 class="bp-stop">Name</h2>` on its own line where each section starts. It doesn't show in the text.
 - Choose the navigator's look with `SECTION_NAV` in `src/consts.ts`: `scale`, `elevation` or `off`. One post can differ with `sectionNav: elevation` at the top of its file.
-- The squared paper in the margins and footer is in `src/styles/sheet.css`. Turn it off with `SHEET_GRID` in `src/consts.ts`. One square is 1/24 of the text column, so keep the two in step.
+- The squared paper in the margins is in `src/styles/sheet.css`. Turn it off with `SHEET_GRID` in `src/consts.ts`. One square is 1/24 of the text column, so keep the two in step.
 - There's an easter egg in `src/scripts/blue-sheet.ts`.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 

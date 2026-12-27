@@ -1,4 +1,4 @@
-// The easter egg: Shift + B, or two quick clicks on the footer's empty squares, turns the site
+// The easter egg: Shift + B, or two quick clicks on the footer's empty paper, turns the site
 // into a real blueprint. It lasts until the tab closes. Base.astro applies it before first paint.
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -84,7 +84,7 @@ addEventListener('keydown', (e) => {
 });
 
 const footer = document.querySelector<HTMLElement>('body > footer');
-const isEmpty = (e: Event) => !(e.target as Element).closest('a, button, p');
+const isEmpty = (e: Event) => !(e.target as Element).closest('a, button, p, form');
 // A double click would also select the nearest word.
 footer?.addEventListener('mousedown', (e) => e.detail > 1 && isEmpty(e) && e.preventDefault());
 let last = { time: -Infinity, x: 0, y: 0 };

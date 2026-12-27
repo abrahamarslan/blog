@@ -14,8 +14,8 @@ const path = Astro.url.pathname;
 const isHome = path === '/';
 ---
 
-<header class="print:hidden sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
-	<div class="wrap flex items-center justify-between gap-6 py-4 max-[299px]:gap-3">
+<header class="site print:hidden sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
+	<div class="wrap flex items-center justify-between gap-6 sm:py-4 max-sm:gap-2">
 		<a class="brand" href="/" aria-label={`${SITE_TITLE} home`}>
 			{/* These viewBoxes trim the empty margin around each logo. */}
 			{
@@ -38,14 +38,14 @@ const isHome = path === '/';
 			/>
 		</a>
 		<nav aria-label="Main">
-			<ul class="flex max-[299px]:text-[0.9375rem]">
+			<ul class="menu flex max-[299px]:text-[0.9375rem]">
 				{
 					links.map(({ href, label }) => (
-						<li class="not-first:before:mx-2 max-[350px]:not-first:before:mx-1 not-first:before:text-muted not-first:before:content-['/'/'']">
+						<li class="sm:not-first:before:mx-2 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
 							<a
 								href={href}
 								aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}
-								class="py-2 text-muted underline-offset-[0.35em] transition-colors hover:text-link aria-[current]:text-primary aria-[current]:underline aria-[current]:decoration-accent aria-[current]:decoration-2"
+								class="py-2 text-muted underline-offset-[0.35em] transition-colors hover:text-link aria-[current]:text-primary sm:aria-[current]:underline sm:aria-[current]:decoration-accent sm:aria-[current]:decoration-2"
 							>
 								{label}
 							</a>
@@ -57,7 +57,63 @@ const isHome = path === '/';
 	</div>
 </header>
 
+<script>
+	// On phones the menu steps aside while you read down, and returns as soon as you scroll up.
+	const header = document.querySelector<HTMLElement>('header.site')!;
+	let from = scrollY;
+	addEventListener(
+		'scroll',
+		() => {
+			// A phone can pull past either end of the page; that isn't reading.
+			const y = Math.min(Math.max(scrollY, 0), document.documentElement.scrollHeight - innerHeight);
+			if (Math.abs(y - from) < 8) return;
+			header.toggleAttribute('data-away', y > from && y > 120);
+			from = y;
+		},
+		{ passive: true },
+	);
+</script>
+
 <style>
+	@media (width < 40rem) {
+		.site {
+			border-bottom: 1px solid var(--border);
+			transition: translate 220ms var(--ease-draft);
+			&[data-away]:not(:focus-within) {
+				translate: 0 -100%;
+			}
+		}
+		/* Each link is as tall as the bar, and they share the room there is. */
+		.menu {
+			--side: clamp(0.25rem, 5vw - 0.55rem, 0.8rem);
+			margin-right: calc(var(--side) * -1);
+			& a {
+				position: relative;
+				display: flex;
+				align-items: center;
+				height: 3.5rem;
+				padding: 0 var(--side);
+				-webkit-tap-highlight-color: transparent;
+				&:active {
+					color: var(--link);
+				}
+				/* The page you're on is marked on the bar's own edge, like a tab on a drawer. */
+				&[aria-current]::after {
+					content: '';
+					position: absolute;
+					inset: auto var(--side) -1px;
+					height: 3px;
+					background: var(--accent);
+				}
+			}
+		}
+		.brand {
+			display: flex;
+			align-items: center;
+			height: 3.5rem;
+			padding-right: 0.5rem;
+		}
+	}
 	/* The drafting lines are too fine to read at header size. */
 	.brand :global(:is(#drafting-guides, #internal-blueprint-lines, #crosshairs)) {
 		display: none;

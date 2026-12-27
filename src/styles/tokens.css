@@ -11,9 +11,6 @@
 	--border: light-dark(#dfe6fa, #223063);
 	--surface: light-dark(#ffffff, #141e42);
 	--bg: light-dark(#f6f8fd, #0a1129);
-	/* A full-width band of the dark theme's pale primary would glare, so it uses surface there. */
-	--footer: light-dark(#0f2c82, #141e42);
-	--on-footer: light-dark(#ffffff, #e8edfc);
 
 	--font-heading: var(--font-bricolage);
 	--font-body: var(--font-source-serif);

@@ -1,15 +1,548 @@
 ---
-import { AUTHOR, GITHUB_URL } from '../consts';
+import LogoShort from '../../assets/logo-short.svg';
+import Logo from '../../assets/logo.svg';
+import { AUTHOR, EMAILS, NEWSLETTER, PROFILES, SITE_TITLE, SOURCE_URL, TAGLINE } from '../consts';
 import ThemeToggle from './ThemeToggle.astro';
+
+// Without a newsletter service yet, "Join" writes an email asking to be added. In a mailto form, a
+// field's name says which part of the email it fills.
+const join = NEWSLETTER ?? { action: `mailto:${EMAILS[0]}`, field: 'body' };
+const stations = [
+	{
+		name: 'Read',
+		links: [
+			{ href: '/blog/', label: 'Posts', tag: 'DWG' },
+			{ href: '/tags/', label: 'Tags', tag: 'KEY' },
+			{ href: '/books/', label: 'Books', tag: 'REF' },
+			{ href: '/about/', label: 'About', tag: 'BIO' },
+		],
+	},
+	{
+		name: 'Feeds & source',
+		links: [
+			{ href: '/rss.xml', label: 'RSS', tag: 'XML' },
+			{ href: '/llms.txt', label: 'llms.txt', tag: 'TXT' },
+			{ href: '/sitemap-index.xml', label: 'Sitemap', tag: 'XML' },
+			{ href: SOURCE_URL, label: 'Source', tag: 'GIT' },
+		],
+	},
+	{ name: 'Elsewhere', links: PROFILES.map((profile) => ({ ...profile, tag: '↗', rel: 'me' })) },
+].map((station, i) => ({ ...station, code: `ST 0${i + 1}` }));
 ---
 
-<footer class="print:hidden bg-footer text-on-footer [&_:focus-visible]:outline-on-footer">
-	<div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-10">
-		<p>&copy; {new Date().getFullYear()} {AUTHOR}</p>
-		<div class="flex items-center gap-5">
-			<a class="underline-offset-4 hover:underline" href={GITHUB_URL}>GitHub</a>
-			<a class="underline-offset-4 hover:underline" href="/rss.xml">RSS</a>
-			<ThemeToggle />
+<footer class="print:hidden">
+	<div class="station-plan wrap">
+		{/* The caliper: it slides along the ruler to whatever you point at. */}
+		<div class="caliper" aria-hidden="true"><span class="reading"></span><span class="drop"></span></div>
+		<div class="ruler" aria-hidden="true">
+			{[0, 10, 20, 30, 40, 50, 60].map((n) => <span style={`--n:${n}`}>{String(n).padStart(2, '0')}</span>)}
+		</div>
+
+		<div class="top">
+			<a class="brand" href="/" aria-label={`${SITE_TITLE} home`} data-station="TB · Sheet">
+				<span class="mark"><LogoShort viewBox="0 0 96 116" width={96} height={116} aria-hidden="true" /></span>
+				<span>
+					<Logo class="word" viewBox="80 78 1049 194" width={173} height={32} aria-hidden="true" />
+					<span class="motto">{TAGLINE}</span>
+				</span>
+			</a>
+			<form class="join" action={join.action} method={NEWSLETTER ? 'post' : 'get'} data-station="Newsletter · Join">
+				{!NEWSLETTER && <input type="hidden" name="subject" value="Add me to the newsletter" />}
+				<div class="box">
+					<input
+						type="email"
+						name={join.field}
+						required
+						autocomplete="email"
+						placeholder="New posts by email"
+						aria-label="Your email address, to get new posts"
+					/>
+					<button type="submit">Join →</button>
+				</div>
+				{!NEWSLETTER && <p role="status" data-note={`Press send in your email app and you’re in. Nothing opened? Write to ${EMAILS[0]}.`} />}
+			</form>
+		</div>
+
+		<nav class="stations" aria-label="Footer">
+			{
+				stations.map(({ name, code, links }) => (
+					<div class="station">
+						<p class="head">
+							{name}
+							<span aria-hidden="true">{code}</span>
+						</p>
+						<ul>
+							{links.map(({ href, label, tag, rel }: { href: string; label: string; tag: string; rel?: string }) => (
+								<li>
+									<a href={href} rel={rel} data-station={`${code} · ${label}`}>
+										{label}
+										<span aria-hidden="true">{tag}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</nav>
+
+		<div class="bottom">
+			<p>
+				<span class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+				<span aria-hidden="true">1:1 ·</span> &copy; {new Date().getFullYear()} {AUTHOR}
+			</p>
+			<div>
+				<ThemeToggle />
+				<a class="up" href="#top" data-station="↑ EL 00">↑ Top</a>
+			</div>
 		</div>
 	</div>
 </footer>
+
+<script>
+	const plan = document.querySelector<HTMLElement>('.station-plan')!;
+	const caliper = plan.querySelector<HTMLElement>('.caliper')!;
+	const reading = plan.querySelector('.reading')!;
+
+	const measure = (target: HTMLElement) => {
+		const from = plan.getBoundingClientRect();
+		const to = target.getBoundingClientRect();
+		const x = Math.round(Math.max(8, Math.min(from.width - 8, to.left + to.width / 2 - from.left)));
+		reading.textContent = target.dataset.station!;
+		// The label stays inside the column at both ends.
+		const half = reading.clientWidth / 2;
+		caliper.style.setProperty('--shift', `${Math.max(half - x, 0) + Math.min(from.width - half - x, 0)}px`);
+		caliper.style.setProperty('--x', `${x}px`);
+		// The sightline stops short of the last line, or it would run through the lists.
+		const drop = target.closest('.bottom') ? 0 : Math.max(0, Math.round(to.top - from.top - 14));
+		caliper.style.setProperty('--drop', `${drop}px`);
+		plan.toggleAttribute('data-measuring', true);
+	};
+	const rest = () => plan.removeAttribute('data-measuring');
+	const stationOf = (e: Event) => (e.target as Element).closest<HTMLElement>('[data-station]');
+
+	plan.addEventListener('pointerover', (e) => {
+		const target = stationOf(e);
+		if (target && e.pointerType === 'mouse') measure(target);
+	});
+	plan.addEventListener('pointerleave', rest);
+	plan.addEventListener('focusin', (e) => {
+		const target = stationOf(e);
+		if (target?.matches(':focus-visible, :has(:focus-visible)')) measure(target);
+		else rest();
+	});
+	// Only while joining goes by email: the page can't see whether an email app opened.
+	const note = plan.querySelector<HTMLElement>('[data-note]');
+	if (note) plan.querySelector('form')!.addEventListener('submit', () => (note.textContent = note.dataset.note!));
+	plan.addEventListener('focusout', (e) => !plan.contains(e.relatedTarget as Node) && rest());
+</script>
+
+<style>
+	footer {
+		padding-bottom: calc(1.5 * var(--square) + env(safe-area-inset-bottom));
+		/* Two quick taps on the empty paper are the trigger for the blue sheet, not a zoom. */
+		touch-action: manipulation;
+		/* The only hint: over the empty paper, the cursor becomes a crosshair. */
+		cursor: var(--cur-reticle, auto);
+		& p {
+			cursor: var(--cur-dart, auto);
+		}
+	}
+	.station-plan {
+		position: relative;
+		container-type: inline-size;
+	}
+
+	/* ---------- Ruler and caliper ---------- */
+	.ruler {
+		position: relative;
+		height: 1.625rem;
+		/* Sixty units across. On a full-width page, ten of them are one bold square of the sheet. */
+		background:
+			linear-gradient(var(--line) 0 0) 0 0 / 100% 1px no-repeat,
+			linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / calc((100% - 1px) / 6) 8px repeat-x,
+			linear-gradient(90deg, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 0) 0 0 /
+				calc((100% - 1px) / 60) 4px repeat-x;
+		color: var(--muted);
+		font: 400 0.6875rem/1 var(--font-code);
+		user-select: none;
+		& span {
+			position: absolute;
+			bottom: 0;
+			left: calc(var(--n) / 60 * 100%);
+			translate: -50%;
+			&:first-child {
+				translate: 0;
+			}
+			&:last-child {
+				translate: -100%;
+			}
+		}
+	}
+	.caliper {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 1;
+		pointer-events: none;
+		opacity: 0;
+		transform: translateX(var(--x, 0));
+		transition:
+			transform 250ms var(--ease-draft),
+			opacity 150ms ease;
+		&::before {
+			content: '';
+			position: absolute;
+			top: -3px;
+			width: 1px;
+			height: 14px;
+			background: var(--accent-ink);
+		}
+		&::after {
+			content: '';
+			position: absolute;
+			top: -5px;
+			left: -3px;
+			width: 7px;
+			height: 7px;
+			border: 1px solid var(--on-accent);
+			background: var(--accent);
+			rotate: 45deg;
+		}
+	}
+	[data-measuring] .caliper {
+		opacity: 1;
+	}
+	.reading {
+		position: absolute;
+		bottom: 0.625rem;
+		left: var(--shift, 0);
+		padding: 1px 5px;
+		color: var(--accent-ink);
+		background: var(--bg);
+		font: 500 0.6875rem/1.2 var(--font-code);
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		translate: -50%;
+	}
+	.drop {
+		position: absolute;
+		top: 11px;
+		width: 1px;
+		height: var(--drop, 0);
+		background: linear-gradient(
+			color-mix(in srgb, var(--accent-ink) 45%, transparent),
+			color-mix(in srgb, var(--link) 14%, transparent)
+		);
+		transition: height 220ms var(--ease-draft);
+	}
+
+	/* ---------- The mark and the box ---------- */
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2.25rem 1.75rem;
+		padding: 2.25rem 0 2.25rem 0.875rem;
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 1.75rem;
+		& > span {
+			display: block;
+		}
+	}
+	.mark {
+		position: relative;
+		flex: none;
+		& :global(svg) {
+			display: block;
+			width: auto;
+			height: calc(2 * var(--square));
+		}
+		/* Construction lines, run a little past the corners as a draftsman leaves them. */
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			border: 0 solid var(--line);
+			transition: inset 250ms var(--ease-draft);
+		}
+		&::before {
+			inset: -1px -0.75rem;
+			border-block-width: 1px;
+		}
+		&::after {
+			inset: -0.75rem -1px;
+			border-inline-width: 1px;
+		}
+	}
+	.brand:is(:hover, :focus-visible) .mark {
+		&::before {
+			inset-inline: -1.125rem;
+		}
+		&::after {
+			inset-block: -1.125rem;
+		}
+	}
+	/* The drafting lines inside the logo are too fine to read at this size. */
+	.brand :global(:is(#drafting-guides, #internal-blueprint-lines, #crosshairs)) {
+		display: none;
+	}
+	.word {
+		display: block;
+	}
+	.motto {
+		display: block;
+		margin-top: 0.125rem;
+		color: var(--muted);
+		font: italic 400 1.0625rem/1.4 var(--font-body);
+	}
+	.join {
+		position: relative;
+		flex: 0 1 19rem;
+		min-width: 0;
+		/* Hangs in the space below, so nothing moves when it appears. */
+		& p {
+			position: absolute;
+			top: calc(100% + 0.25rem);
+			color: var(--muted);
+			font-size: 0.75rem;
+			line-height: 1.3;
+		}
+	}
+	.box {
+		display: flex;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		font: 400 0.8125rem/1.3 var(--font-code);
+		transition: border-color 150ms ease;
+		&:is(:hover, :focus-within) {
+			border-color: var(--link);
+		}
+		&:has(input:focus-visible) {
+			outline: 2px solid var(--link);
+			outline-offset: 2px;
+		}
+		& input {
+			flex: 1;
+			min-width: 0;
+			padding: 0.75rem;
+			color: var(--text);
+			outline: none;
+			&::placeholder {
+				color: var(--muted);
+				opacity: 1;
+			}
+			/* An iPhone zooms the page into any smaller text box. */
+			@media (pointer: coarse) {
+				font-size: 1rem;
+			}
+		}
+		& button {
+			padding: 0 0.875rem;
+			border-left: 1px solid var(--border);
+			color: var(--primary);
+			font-weight: 600;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			white-space: nowrap;
+			cursor: var(--cur-sight, pointer);
+			transition:
+				color 140ms ease,
+				background-color 140ms ease;
+			&:is(:hover, :focus-visible) {
+				color: var(--on-accent);
+				background: var(--accent);
+			}
+		}
+	}
+
+	/* ---------- The three stations ---------- */
+	.stations {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		border: solid var(--border);
+		border-width: 1px 0;
+		border-top-color: var(--line);
+	}
+	.station {
+		padding: 1rem 1rem 1.125rem;
+		&:first-child {
+			padding-left: 0;
+		}
+		&:last-child {
+			padding-right: 0;
+		}
+		& + & {
+			border-left: 1px solid var(--border);
+		}
+	}
+	.head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 0.375rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--border);
+		color: var(--primary);
+		font: 500 0.75rem/1.3 var(--font-code);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		& span {
+			color: var(--muted);
+			font-weight: 400;
+			transition: color 150ms ease;
+		}
+	}
+	.station:has(a:is(:hover, :focus-visible)) .head span {
+		color: var(--accent-ink);
+	}
+	li a {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		min-height: 2.125rem;
+		padding: 0 0.375rem 0 0.75rem;
+		color: var(--muted);
+		font-size: 0.9375rem;
+		line-height: 1.4;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease;
+		& span {
+			font: 400 0.6875rem/1 var(--font-code);
+			transition: color 140ms ease;
+		}
+		/* A graduation on the left edge, as on the section navigator. */
+		&::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			width: 5px;
+			height: 1px;
+			background: var(--line);
+			transition:
+				width 160ms var(--ease-draft),
+				background-color 140ms ease;
+		}
+		&:is(:hover, :focus-visible) {
+			color: var(--text);
+			background: var(--tint);
+			& span {
+				color: var(--link);
+			}
+			&::before {
+				width: 8px;
+				background: var(--accent-ink);
+			}
+		}
+	}
+
+	/* ---------- The last line ---------- */
+	.bottom {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 1.5rem;
+		padding-top: 0.5rem;
+		color: var(--muted);
+		font: 400 0.75rem/1.4 var(--font-code);
+		text-transform: uppercase;
+		& > * {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			min-height: 2.75rem;
+		}
+		& > div {
+			gap: 1.5rem;
+		}
+		& :global(button) {
+			text-transform: inherit;
+		}
+	}
+	.bar {
+		display: grid;
+		grid-template-columns: repeat(4, 10px);
+		height: 5px;
+		border: 1px solid var(--link);
+		& i:nth-child(odd) {
+			background: var(--link);
+		}
+	}
+	.up {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		color: var(--link);
+		text-underline-offset: 0.35em;
+		text-decoration: underline 1px color-mix(in srgb, var(--link) 45%, transparent);
+		&:hover {
+			text-decoration-color: currentColor;
+		}
+	}
+
+	/* On a phone: two stations side by side, then the third across, two links to a row. */
+	@container (width < 34rem) {
+		.join {
+			flex: 1 1 100%;
+			margin-left: -0.875rem;
+			& p:not(:empty) {
+				position: static;
+				margin-top: 0.5rem;
+			}
+		}
+		/* The box is under the logo here, so the sightline would cross it. */
+		.drop {
+			display: none;
+		}
+		.stations {
+			grid-template-columns: 1fr 1fr;
+		}
+		.station:nth-child(2) {
+			padding-right: 0;
+		}
+		.station + .station:last-child {
+			grid-column: 1 / -1;
+			padding-left: 0;
+			border-top: 1px solid var(--border);
+			border-left: 0;
+			& ul {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				column-gap: 2rem;
+			}
+		}
+		.brand {
+			gap: 1.5rem;
+		}
+		.bar {
+			display: none;
+		}
+	}
+	@container (width < 21.5rem) {
+		.station:not(:last-child) .head span {
+			display: none;
+		}
+	}
+	@media (pointer: coarse) {
+		li a {
+			min-height: 2.75rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.caliper,
+		.drop {
+			transition: none;
+		}
+	}
+</style>
