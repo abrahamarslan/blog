@@ -1148,7 +1148,6 @@ sup:has(> [data-footnote-ref]) {
 			background: var(--surface);
 			font: inherit;
 			text-align: left;
-			cursor: var(--cur-sight, pointer);
 			-webkit-tap-highlight-color: transparent;
 			/* Points up, and turns over when the list is open. */
 			&::after {
@@ -1461,10 +1460,6 @@ sup:has(> [data-footnote-ref]) {
 	color: var(--link);
 	background: none;
 	font: 400 0.8125rem/1.5 var(--font-code);
-	cursor: var(--cur-sight, pointer);
-	&.copies {
-		cursor: var(--cur-copy, copy);
-	}
 	transition: background-color 160ms ease;
 	&:active {
 		background: color-mix(in srgb, var(--link) 22%, transparent);
@@ -1475,8 +1470,10 @@ sup:has(> [data-footnote-ref]) {
 		}
 	}
 }
-:is(.bp-action.copies, .bp-no).done {
+.bp-no.done {
 	cursor: var(--cur-done, default);
+}
+:is(.bp-action.copies, .bp-no).done {
 	color: var(--on-accent);
 	background: var(--accent);
 }

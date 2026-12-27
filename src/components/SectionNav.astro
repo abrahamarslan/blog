@@ -1,4 +1,5 @@
 ---
+import Arrow from './Arrow.astro';
 import type { SectionNavStyle } from '../consts';
 import { type Section, readingTime } from '../lib/sections';
 
@@ -32,7 +33,7 @@ pop-up list on small ones. */}
 			<span class="total">{total}</span><span class="count"></span>
 		</p>
 		<p class="sheet-head for-elevation">
-			<span>Elevation · {total}</span><a class="top" href="#top">↑ Top</a>
+			<span>Elevation · {total}</span><a class="top" href="#top"><Arrow direction="up" inline /> Top</a>
 		</p>
 		<ol style={`--count:${sections.length};--longest:${longest}`}>
 			{
@@ -52,7 +53,7 @@ pop-up list on small ones. */}
 		<p class="foot">
 			<span class="left for-scale"></span>
 			<a class="top" href="#top">
-				<span class="for-scale">Back to top</span><span class="for-elevation">↑ Sheet top</span>
+				<span class="for-scale">Back to top</span><span class="for-elevation"><Arrow direction="up" inline /> Sheet top</span>
 			</a>
 		</p>
 	</div>

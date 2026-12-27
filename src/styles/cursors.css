@@ -25,11 +25,11 @@
 
 @media (hover: hover) and (pointer: fine) and (prefers-contrast: no-preference) {
 	:root {
-		/* The rest of the page */
+		/* The rest of the page, buttons and the top menu */
 		--img-dart: var(--on-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M3 2L18 11.5L10.4 12.6L6.8 19.6Z' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M3 2L18 11.5L10.4 12.6L6.8 19.6Z' fill='%230f2c82'/%3E%3C/svg%3E"))
 			var(--on-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M3 2L18 11.5L10.4 12.6L6.8 19.6Z' stroke='%230a1129' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M3 2L18 11.5L10.4 12.6L6.8 19.6Z' fill='%238fa9ff'/%3E%3C/svg%3E"));
 		--cur-dart: var(--img-dart) 3 2, auto;
-		/* Links and buttons */
+		/* Links */
 		--img-sight: var(--on-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M4.5 9V4.5H9M15 4.5H19.5V9M19.5 15V19.5H15M9 19.5H4.5V15' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpath d='M4.5 9V4.5H9M15 4.5H19.5V9M19.5 15V19.5H15M9 19.5H4.5V15' stroke='%230f2c82' stroke-width='1.5'/%3E%3Cpath d='M11 11H13V13H11Z' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M11 11H13V13H11Z' fill='%230f2c82'/%3E%3C/svg%3E"))
 			var(--on-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath d='M4.5 9V4.5H9M15 4.5H19.5V9M19.5 15V19.5H15M9 19.5H4.5V15' stroke='%230a1129' stroke-width='3.5'/%3E%3Cpath d='M4.5 9V4.5H9M15 4.5H19.5V9M19.5 15V19.5H15M9 19.5H4.5V15' stroke='%238fa9ff' stroke-width='1.5'/%3E%3Cpath d='M11 11H13V13H11Z' stroke='%230a1129' stroke-width='1.5'/%3E%3Cpath d='M11 11H13V13H11Z' fill='%238fa9ff'/%3E%3C/svg%3E"));
 		--cur-sight: var(--img-sight) 12 12, pointer;
@@ -55,8 +55,12 @@
 body {
 	cursor: var(--cur-dart, auto);
 }
-:where(a[href], button, summary, label:has(input)) {
+:where(a[href], summary, label:has(input)) {
 	cursor: var(--cur-sight, pointer);
+}
+/* Buttons, links that look like buttons, and the top menu keep the dart. */
+:where(button, a.bp-lock, header.site a) {
+	cursor: var(--cur-dart, pointer);
 }
 /* Text keeps an I-beam, except where the text is itself a control. */
 main

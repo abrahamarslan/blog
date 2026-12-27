@@ -47,6 +47,18 @@ The site name, tagline and links are in `src/consts.ts`. The book list is in `sr
 - There's an easter egg in `src/scripts/blue-sheet.ts`.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 
+## Newsletter
+
+The box in the footer sends an address to `newsletter/worker.ts`, a small Cloudflare Worker at `newsletter.techblueprint.org`. It adds the reader to a segment in [Resend](https://resend.com), which sends the emails and handles unsubscribes and bounces. The Resend key is a secret on the Worker, never in this repo.
+
+After changing the Worker, run `npm run newsletter`. To replace the key:
+
+```sh
+npx wrangler@4 secret put RESEND_API_KEY --config newsletter/wrangler.jsonc
+```
+
+To send an issue, make a Broadcast to that segment in Resend.
+
 ## Deploy
 
 `dist/` is plain static files, so any static host works. Set the public address when building, because canonical links, RSS and the sitemap depend on it:

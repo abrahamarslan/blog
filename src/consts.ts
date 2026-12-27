@@ -19,12 +19,8 @@ export const PROFILES = [
 	{ href: GOODREADS_URL, label: 'Goodreads' },
 ];
 
-/**
- * Where the footer's "Join" box sends an address: the form URL your newsletter service gives you,
- * and the name it expects for the email field. While this is undefined, joining sends
- * a request to the first address in EMAILS.
- */
-export const NEWSLETTER = undefined as { action: string; field: string } | undefined;
+/** Adds a reader to the newsletter. The code behind it is in newsletter/. */
+export const NEWSLETTER_URL = 'https://newsletter.techblueprint.org/';
 
 /** The squared paper in the margins. Set to false for plain pages. */
 export const SHEET_GRID: boolean = true;

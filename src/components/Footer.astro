@@ -1,12 +1,10 @@
 ---
 import LogoShort from '../../assets/logo-short.svg';
 import Logo from '../../assets/logo.svg';
-import { AUTHOR, EMAILS, NEWSLETTER, PROFILES, SITE_TITLE, SOURCE_URL, TAGLINE } from '../consts';
+import Arrow from './Arrow.astro';
+import { AUTHOR, NEWSLETTER_URL, PROFILES, SITE_TITLE, SOURCE_URL, TAGLINE } from '../consts';
 import ThemeToggle from './ThemeToggle.astro';
 
-// Without a newsletter service yet, "Join" writes an email asking to be added. In a mailto form, a
-// field's name says which part of the email it fills.
-const join = NEWSLETTER ?? { action: `mailto:${EMAILS[0]}`, field: 'body' };
 const stations = [
 	{
 		name: 'Read',
@@ -26,7 +24,7 @@ const stations = [
 			{ href: SOURCE_URL, label: 'Source', tag: 'GIT' },
 		],
 	},
-	{ name: 'Elsewhere', links: PROFILES.map((profile) => ({ ...profile, tag: '↗', rel: 'me' })) },
+	{ name: 'Elsewhere', links: PROFILES.map((profile) => ({ ...profile, tag: undefined, rel: 'me' })) },
 ].map((station, i) => ({ ...station, code: `ST 0${i + 1}` }));
 ---
 
@@ -46,20 +44,24 @@ const stations = [
 					<span class="motto">{TAGLINE}</span>
 				</span>
 			</a>
-			<form class="join" action={join.action} method={NEWSLETTER ? 'post' : 'get'} data-station="Newsletter · Join">
-				{!NEWSLETTER && <input type="hidden" name="subject" value="Add me to the newsletter" />}
+			<form class="join" action={NEWSLETTER_URL} method="post" data-station="Newsletter · Join">
+				{/* A trap for bots: people never see it or tab into it. */}
+				<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 				<div class="box">
 					<input
 						type="email"
-						name={join.field}
+						name="email"
 						required
+						maxlength="254"
 						autocomplete="email"
-						placeholder="New posts by email"
-						aria-label="Your email address, to get new posts"
+						placeholder="New blueprints by email..."
+						aria-label="Your email address, for new blueprints by email"
 					/>
-					<button type="submit">Join →</button>
+					<button type="submit">Join<Arrow inline /></button>
 				</div>
-				{!NEWSLETTER && <p role="status" data-note={`Press send in your email app and you’re in. Nothing opened? Write to ${EMAILS[0]}.`} />}
+				{/* The address #joined shows it too, for a form sent without JavaScript. */}
+				<p id="joined" class="thanks" tabindex="-1">You’re in. New blueprints will come by email.</p>
+				<p class="problem" role="alert"></p>
 			</form>
 		</div>
 
@@ -72,11 +74,11 @@ const stations = [
 							<span aria-hidden="true">{code}</span>
 						</p>
 						<ul>
-							{links.map(({ href, label, tag, rel }: { href: string; label: string; tag: string; rel?: string }) => (
+							{links.map(({ href, label, tag, rel }: { href: string; label: string; tag?: string; rel?: string }) => (
 								<li>
 									<a href={href} rel={rel} data-station={`${code} · ${label}`}>
 										{label}
-										<span aria-hidden="true">{tag}</span>
+										<span aria-hidden="true">{tag ?? <Arrow direction="out" inline />}</span>
 									</a>
 								</li>
 							))}
@@ -93,7 +95,7 @@ const stations = [
 			</p>
 			<div>
 				<ThemeToggle />
-				<a class="up" href="#top" data-station="↑ EL 00">↑ Top</a>
+				<a class="up" href="#top" data-station="EL 00 · Top"><Arrow direction="up" inline />Top</a>
 			</div>
 		</div>
 	</div>
@@ -131,10 +133,34 @@ const stations = [
 		if (target?.matches(':focus-visible, :has(:focus-visible)')) measure(target);
 		else rest();
 	});
-	// Only while joining goes by email: the page can't see whether an email app opened.
-	const note = plan.querySelector<HTMLElement>('[data-note]');
-	if (note) plan.querySelector('form')!.addEventListener('submit', () => (note.textContent = note.dataset.note!));
 	plan.addEventListener('focusout', (e) => !plan.contains(e.relatedTarget as Node) && rest());
+
+	const form = plan.querySelector<HTMLFormElement>('.join')!;
+	const problem = form.querySelector('.problem')!;
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		if (form.ariaBusy === 'true') return;
+		form.ariaBusy = 'true';
+		problem.textContent = '';
+		let error = 'That didn’t go through. Check your connection and try again.';
+		try {
+			const response = await fetch(form.action, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(Object.fromEntries(new FormData(form))),
+				signal: AbortSignal.timeout(20000),
+			});
+			error = response.ok ? '' : ((await response.json()).error ?? error);
+		} catch {
+			// Offline, blocked or too slow: the message above says so.
+		}
+		form.ariaBusy = null;
+		problem.textContent = error;
+		if (error) return;
+		form.toggleAttribute('data-joined', true);
+		// The button is gone, so this is where a screen reader carries on, and it reads the thanks.
+		form.querySelector<HTMLElement>('.thanks')!.focus({ preventScroll: true });
+	});
 </script>
 
 <style>
@@ -303,16 +329,48 @@ const stations = [
 	}
 	.join {
 		position: relative;
-		flex: 0 1 19rem;
+		flex: 0 1 20.5rem;
 		min-width: 0;
 		/* Hangs in the space below, so nothing moves when it appears. */
-		& p {
+		& .problem {
 			position: absolute;
 			top: calc(100% + 0.25rem);
 			color: var(--muted);
 			font-size: 0.75rem;
 			line-height: 1.3;
 		}
+		&[aria-busy='true'] button {
+			opacity: 0.5;
+		}
+	}
+	.trap {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+		pointer-events: none;
+	}
+	/* Takes the place of the box, at the same height. */
+	.thanks {
+		display: none;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--line);
+		border-left: 3px solid var(--accent);
+		color: var(--text);
+		background: var(--surface);
+		font-size: 0.875rem;
+		line-height: 1.3;
+		outline: none;
+	}
+	[data-joined] .box,
+	.box:has(~ .thanks:target) {
+		display: none;
+	}
+	[data-joined] .thanks,
+	.thanks:target {
+		display: flex;
 	}
 	.box {
 		display: flex;
@@ -337,12 +395,16 @@ const stations = [
 				color: var(--muted);
 				opacity: 1;
 			}
-			/* An iPhone zooms the page into any smaller text box. */
+			text-overflow: ellipsis;
+			/* An iPhone zooms the page into any smaller text box. The mono font is too wide at this size. */
 			@media (pointer: coarse) {
-				font-size: 1rem;
+				font: 400 1rem/1.3 var(--font-ui);
 			}
 		}
 		& button {
+			display: flex;
+			align-items: center;
+			gap: 0.375rem;
 			padding: 0 0.875rem;
 			border-left: 1px solid var(--border);
 			color: var(--primary);
@@ -350,7 +412,6 @@ const stations = [
 			letter-spacing: 0.05em;
 			text-transform: uppercase;
 			white-space: nowrap;
-			cursor: var(--cur-sight, pointer);
 			transition:
 				color 140ms ease,
 				background-color 140ms ease;
@@ -482,6 +543,7 @@ const stations = [
 	.up {
 		display: flex;
 		align-items: center;
+		gap: 0.25rem;
 		min-height: 2.75rem;
 		color: var(--link);
 		text-underline-offset: 0.35em;
@@ -496,7 +558,7 @@ const stations = [
 		.join {
 			flex: 1 1 100%;
 			margin-left: -0.875rem;
-			& p:not(:empty) {
+			& .problem:not(:empty) {
 				position: static;
 				margin-top: 0.5rem;
 			}
