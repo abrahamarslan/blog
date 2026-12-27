@@ -14,7 +14,7 @@ export interface Quote {
 
 /** In the text, but not part of the writing: notes, numbers, invisible headings, code, diagrams. */
 const SKIP =
-	'.bp-note, .bp-ref, [data-footnote-ref], [data-footnotes], .bp-no, .bp-stop, .bp-code, .bp-plate, .bp-cite, .bp-drawing, pre, svg, button, style, script, [aria-hidden="true"], .sr-only';
+	'.bp-note, .bp-ref, [data-footnote-ref], [data-footnotes], .bp-no, .bp-stop, .bp-code, .bp-plate, .bp-cite, .bp-drawing, pre, svg, button, style, script, [aria-hidden="true"], .katex, .sr-only';
 const BLOCK = 'p, li, h2, h3, h4, blockquote, td, th, dt, dd, figcaption, summary, div';
 const MAX_SHORT = 240;
 

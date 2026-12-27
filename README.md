@@ -76,10 +76,12 @@ Once you've read it, add `score`, `finished`, `take`, `notes` and a `pubDate`, a
 - Cursors are in `src/styles/cursors.css`. Always give a fallback: `cursor: var(--cur-sight, pointer)`. Touch screens and high-contrast settings use the system's own.
 - Footnotes are plain Markdown: `[^name]` in the text, `[^name]: The footnote.` at the end. The design is in `src/styles/blueprint.css`.
 - The section navigator is made from a post's `##` headings, when there are at least three sections. For an essay with no visible headings, put `<h2 class="bp-stop">Name</h2>` on its own line where each section starts. It doesn't show in the text.
+- Formulas are LaTeX: `$x^2$` in a sentence, or `$$` on the lines above and below to set one apart. Add `\label{eq:name}` to number it and `$\eqref{eq:name}$` to link to it. KaTeX draws them during the build, and a formula that doesn't work stops the build. Prices like $10 to $50 are left alone, but write `\$10` when there's a formula in the same paragraph. In a book's settings, `$x^2$` works too. The code is in `src/lib/math.ts`.
 - Choose the navigator's look with `SECTION_NAV` in `src/consts.ts`: `scale`, `elevation` or `off`. One post can differ with `sectionNav: elevation` at the top of its file.
 - Choose the footer with `FOOTER` in `src/consts.ts`: `open`, `row`, `sheet`, `drawn`, `dot` or `index`.
 - The squared paper in the margins is in `src/styles/sheet.css`. Turn it off with `SHEET_GRID` in `src/consts.ts`. One square is 1/24 of the text column, so keep the two in step.
-- There's an easter egg in `src/scripts/blue-sheet.ts`.
+- Sound is off until a reader presses the speaker in the footer. `SOUND` in `src/consts.ts` sets the volume or removes it, and `SOUNDS` chooses what each action plays, or `false` for silence. The sounds are made in `src/scripts/sounds.ts`, with no audio files.
+- There are two easter eggs: `src/scripts/blue-sheet.ts` and `src/scripts/plotter.ts`. `PLOTTER` in `src/consts.ts` turns the second one off or changes how long each drawing stays.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 
 ## Sharing and feeds

@@ -2,6 +2,7 @@
 // The page already lists every book, so without this script it's still a complete list.
 import type { ShelfRecord } from '../lib/books';
 import { make } from './copy';
+import { play } from './sound';
 
 const library = document.querySelector<HTMLElement>('.bp-library');
 if (library) start(library);
@@ -594,33 +595,41 @@ function start(library: HTMLElement) {
 	addEventListener('pointerup', drop);
 	addEventListener('pointercancel', drop);
 
+	/** Picks one by hand, so it knocks. The tallest spine is a 10. */
+	const touch = (i: number) => {
+		if (i !== picked) play('spineTouched', Math.min(1, spines[i].height / Math.max(...spines.map(({ height }) => height))) ** 8);
+		pick(i);
+	};
 	const spineAt = (e: Event) => (e.target as Element).closest<HTMLElement>('.spine');
 	run.addEventListener('pointerover', (e) => {
 		const spine = spineAt(e);
 		if (!spine || e.pointerType !== 'mouse' || grab?.moved) return;
 		hovering = true;
-		pick(Number(spine.dataset.i));
+		touch(Number(spine.dataset.i));
 	});
 	stage.addEventListener('pointerleave', () => (hovering = false));
 	run.addEventListener('focusin', (e) => {
 		const spine = spineAt(e);
-		if (spine?.matches(':focus-visible')) pick(Number(spine.dataset.i));
+		if (spine?.matches(':focus-visible')) touch(Number(spine.dataset.i));
 	});
 	// Spines are narrow for a finger: the first tap takes a book off the shelf, the second opens it.
 	run.addEventListener('click', (e) => {
 		const spine = spineAt(e);
 		if (!spine) return;
 		const i = Number(spine.dataset.i);
-		const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
-		if (touch && i !== picked) e.preventDefault();
+		const byFinger = e.pointerType === 'touch' || e.pointerType === 'pen';
+		if (byFinger && i !== picked) {
+			e.preventDefault();
+			play('bookTaken');
+		}
 		pick(i);
-		if (touch && e.defaultPrevented) inspect.scrollIntoView({ block: 'nearest', behavior: smooth() });
+		if (byFinger && e.defaultPrevented) inspect.scrollIntoView({ block: 'nearest', behavior: smooth() });
 	});
 	const focusBook = (i: number) => {
 		const spine = spines[i];
 		mount(spine.left, spine.left + spine.width);
 		spine.el!.focus({ preventScroll: true });
-		pick(i);
+		touch(i);
 		if (spine.left < stage.scrollLeft + 8) slideTo(spine.left - geo.rem);
 		else if (spine.left + spine.width > stage.scrollLeft + stage.clientWidth - 8) slideTo(spine.left + spine.width + geo.rem - stage.clientWidth);
 	};
@@ -664,7 +673,9 @@ function start(library: HTMLElement) {
 	};
 	const pull = (x: number) => {
 		gliding++;
+		const before = first();
 		stage.scrollLeft = clamp((x - hold!) / (geo.track - geo.window), 0, 1) * (geo.full - stage.clientWidth);
+		if (first() !== before) play('slid');
 	};
 	ruler.addEventListener('pointerdown', (e) => {
 		if (e.button !== 0) return;
@@ -712,6 +723,7 @@ function start(library: HTMLElement) {
 			if (its.length > 0) {
 				const heading = make('li', 'heading', bay.name);
 				heading.append(make('small', '', `${count(bay.books.length)}${start < from ? ', continued' : ''}`));
+				its.forEach(({ row }, i) => row.toggleAttribute('data-alone', i === its.length - 1 && i % 2 === 0));
 				parts.push(heading, ...its.map(({ row }) => row));
 			}
 			start += bay.books.length;
@@ -733,6 +745,7 @@ function start(library: HTMLElement) {
 		button.addEventListener('click', () => {
 			const way = button.dataset.way === 'on' ? 1 : -1;
 			state.page += way;
+			play('pageTurned');
 			drawCatalogue(way);
 			keep();
 			catalogue.scrollIntoView({ block: 'start', behavior: smooth() });

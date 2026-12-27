@@ -27,6 +27,8 @@ type Props = HTMLAttributes<'form'>;
 </form>
 
 <script>
+	import { play } from '../scripts/sound';
+
 	const form = document.querySelector<HTMLFormElement>('.join')!;
 	const problem = form.querySelector('.problem')!;
 	form.addEventListener('submit', async (e) => {
@@ -49,6 +51,7 @@ type Props = HTMLAttributes<'form'>;
 		form.ariaBusy = null;
 		problem.textContent = error;
 		if (error) return;
+		play('joined');
 		form.toggleAttribute('data-joined', true);
 		// The button is gone, so this is where a screen reader carries on, and it reads the thanks.
 		form.querySelector<HTMLElement>('.thanks')!.focus({ preventScroll: true });

@@ -1,9 +1,11 @@
 // @ts-check
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 import { codeSheet } from './src/lib/code-sheet';
+import { mathPlugin } from './src/lib/math';
 
 export default defineConfig({
 	// Used for canonical URLs, RSS and the sitemap. Set SITE_URL when building for production.
@@ -11,6 +13,7 @@ export default defineConfig({
 	integrations: [mdx(), sitemap()],
 	vite: { plugins: [tailwindcss()] },
 	markdown: {
+		processor: satteri({ features: { math: true }, mdastPlugins: [mathPlugin] }),
 		shikiConfig: {
 			themes: { light: 'github-light', dark: 'github-dark' },
 			// Emit both palettes as CSS variables; global.css picks one with light-dark().

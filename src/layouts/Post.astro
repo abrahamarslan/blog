@@ -2,11 +2,13 @@
 import { Image } from 'astro:assets';
 import FormattedDate from '../components/FormattedDate.astro';
 import Jump from '../components/Jump.astro';
+import MathStyles from '../components/MathStyles.astro';
 import SectionNav from '../components/SectionNav.astro';
 import Tag from '../components/Tag.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
+import { checkMath } from '../lib/math';
 import { type Post, drawingNumber, revisions } from '../lib/posts';
 import { getPapers, paperPath } from '../lib/papers';
 import { readSections } from '../lib/sections';
@@ -26,6 +28,7 @@ const paper = (await getPapers()).find(({ data }) => data.post === post.id && !d
 ---
 
 <Base title={title} description={description} image={heroImage ?? { src: `/og/${post.id}.png`, ...CARD }} type="article">
+	{checkMath(html, post.id) && <MathStyles slot="head" />}
 	<Jump href="/blog/" direction="left">All posts</Jump>
 	<article class="bp-post mt-10">
 		<header>

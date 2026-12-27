@@ -11,9 +11,13 @@ const status = make('p', 'sr-only');
 status.setAttribute('role', 'status');
 document.body.append(status);
 
+/** Tells sound.ts, which may answer it. */
+const copied = () => document.dispatchEvent(new Event('copied'));
+
 export const copy = async (text: string) => {
 	try {
 		await navigator.clipboard.writeText(text);
+		copied();
 		return true;
 	} catch {
 		// Some apps' built-in browsers have no clipboard access. The old way still works in most.
@@ -26,6 +30,7 @@ export const copy = async (text: string) => {
 		area.select();
 		const done = document.execCommand('copy');
 		area.remove();
+		if (done) copied();
 		if (kept) {
 			selection?.removeAllRanges();
 			selection?.addRange(kept);

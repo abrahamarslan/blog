@@ -925,47 +925,121 @@
 	}
 	& .bp-book {
 		display: grid;
-		grid-template: 'topic when' auto 'name name' auto 'take take' 1fr 'verdict verdict' auto / 1fr auto;
-		gap: 0.45rem 0.75rem;
-		padding: 1.5rem 1rem 0.9rem;
+		grid-template:
+			'ref seal' auto
+			'name name' auto
+			'take take' auto
+			'topic topic' 1fr
+			'verdict verdict' auto / minmax(0, 1fr) auto;
+		gap: 0.5rem 0;
+		padding: 1.4rem 1rem 0;
 		background: var(--surface);
 		/* Lines between cards, and none around an empty place beside an odd one. */
 		box-shadow: 0 0 0 1px var(--line);
 	}
+	/* The odd one out in its group has the row to itself, so no half is left blank. */
+	& [data-alone] {
+		grid-column: 1 / -1;
+	}
+	& :is(.for-list, .when) {
+		display: none;
+	}
+	/* Its topic's hatching, as on the shelf. */
 	& .bp-hatch {
 		position: absolute;
 		inset: 0 0 auto;
-		height: 0.6rem;
+		height: 0.5rem;
 	}
-	& .topic {
-		grid-area: topic;
+	& .ref {
+		display: flex;
+		flex-wrap: wrap;
+		grid-area: ref;
+		align-items: center;
+		gap: 0 0.9rem;
+		padding-bottom: 0.35rem;
+		font: 400 0.8125rem/1.4 var(--font-code);
+		& span:first-child {
+			color: var(--primary);
+			font-weight: 600;
+		}
 	}
-	& .when {
-		grid-area: when;
+	& .bp-seal {
+		grid-area: seal;
+		align-self: start;
 	}
 	& .name {
 		grid-area: name;
+		& :is(a, b) {
+			font-size: 1.125rem;
+			line-height: 1.25;
+			text-wrap: balance;
+		}
+		& .by {
+			margin-top: 0.15rem;
+		}
 	}
 	& .take {
 		grid-area: take;
 		color: var(--text);
 		font: 400 1rem/1.5 var(--font-body);
+		text-wrap: pretty;
+	}
+	& .topic {
+		grid-area: topic;
 	}
 	& .verdict {
 		grid-area: verdict;
 		display: flex;
-		justify-content: space-between;
-		padding-top: 0.6rem;
-		border-top: 1px solid var(--border);
+		align-items: center;
+		gap: 0.65rem;
+		min-height: 2.75rem;
+		margin-top: 0.35rem;
+		border-top: 1px dashed var(--line);
+		& .bp-progress {
+			width: 88px;
+		}
+		& b {
+			white-space: nowrap;
+		}
+	}
+	& .inside {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-left: auto;
+		white-space: nowrap;
+		& svg {
+			color: var(--link);
+			transition: translate 200ms var(--ease-draft);
+		}
 	}
 	@media (hover: hover) {
 		& .bp-book:has(a:hover) {
 			background: linear-gradient(var(--tint) 0 0) var(--surface);
+			& .inside {
+				color: var(--link);
+				& svg {
+					translate: 3px 0;
+				}
+			}
 		}
 	}
-	@media (width < 36rem) {
-		grid-template-columns: 1fr;
+	@media (width < 40rem) {
+		grid-template-columns: minmax(0, 1fr);
 	}
+	@media (width < 22.5rem) {
+		& .pips {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		& .inside svg {
+			transition: none;
+		}
+	}
+}
+.bp-books:not([data-look='cards']) .for-card {
+	display: none;
 }
 .bp-pager {
 	display: flex;
@@ -998,6 +1072,17 @@
 	}
 	& dd {
 		margin: 0;
+	}
+}
+
+/* A score out of ten, one mark each. */
+.pips {
+	display: flex;
+	gap: 2px;
+	& i {
+		width: 7px;
+		height: 9px;
+		background: linear-gradient(90deg, var(--primary) var(--w), var(--border) 0);
 	}
 }
 
@@ -1066,14 +1151,7 @@
 		}
 	}
 	& .pips {
-		display: flex;
-		gap: 2px;
 		margin: 0.2rem 0 0.25rem;
-		& i {
-			width: 7px;
-			height: 9px;
-			background: linear-gradient(90deg, var(--primary) var(--w), var(--border) 0);
-		}
 	}
 	& .where {
 		display: flex;
@@ -1525,7 +1603,7 @@
 	}
 }
 @media (forced-colors: active) {
-	:is(.bp-hatch, .bp-progress, .bp-worth i, .bp-review .pips i, .bp-shelf .window) {
+	:is(.bp-hatch, .bp-progress, .bp-worth i, .pips i, .bp-shelf .window) {
 		forced-color-adjust: none;
 	}
 	:is(.bp-finder, .bp-notes, .bp-catalogue .look) [aria-pressed='true'] {
@@ -1546,7 +1624,7 @@
 	:is(.bp-entry, .bp-calls > div, .bp-verdict, .bp-worth, .bp-review .numbers, .bp-book) {
 		break-inside: avoid;
 	}
-	:is(.bp-hatch, .bp-progress, .bp-worth i, .bp-review .pips i) {
+	:is(.bp-hatch, .bp-progress, .bp-worth i, .pips i) {
 		print-color-adjust: exact;
 	}
 }

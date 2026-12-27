@@ -48,3 +48,56 @@ export const SHEET_GRID: boolean = true;
 export const SECTION_NAV_STYLES = ['scale', 'elevation', 'off'] as const;
 export type SectionNavStyle = (typeof SECTION_NAV_STYLES)[number];
 export const SECTION_NAV: SectionNavStyle = 'scale';
+
+/**
+ * Sound. Nothing plays until a reader presses the speaker in the footer, and the browser remembers it.
+ * `button: false` takes the speaker away, and the whole site stays silent.
+ */
+export const SOUND = {
+	button: true,
+	/** True plays sounds for new readers too, from their first click. Most people don't expect that. */
+	startsOn: false,
+	/** 0 to 1. */
+	volume: 0.55,
+	/** A little echo, as in a quiet studio. False is drier. */
+	room: true,
+};
+/**
+ * What each action sounds like. Use any name from src/scripts/sounds.ts, or false for silence.
+ * A sound only ever answers something you did: never scrolling, loading a page or following a link.
+ */
+export const SOUNDS = {
+	copied: 'copyShare',
+	downloaded: 'download',
+	joined: 'subscribe',
+	/** Filters, tabs, the section navigator, a diagram's layers. */
+	chosen: 'vernierTick',
+	/** Every few steps of a slider, and along the shelf's ruler. */
+	slid: 'vernierTick',
+	noteOpened: 'marginOpen',
+	noteClosed: 'marginClose',
+	footerOpened: 'expand',
+	footerClosed: 'collapse',
+	turnedLight: 'themeLight',
+	turnedDark: 'themeDark',
+	/** Moving a mouse or the arrow keys along the shelf. A taller book sounds deeper. */
+	spineTouched: 'bookSpine',
+	/** Taking a book off the shelf with a finger. */
+	bookTaken: 'pageTurn',
+	/** The catalogue's pages, and List or Cards. */
+	pageTurned: 'pageTurn',
+	turnedBlue: 'cyanotype',
+	/** The first time someone finds an easter egg. */
+	eggFound: 'easterEggFound',
+	/** The plotter's own motor and pen follow the drawing. These are its other moments. */
+	redrawn: 'redlinePencil',
+	drawingDone: 'checkedStamp',
+} as const satisfies Record<string, SoundName | false>;
+export type SoundName = keyof typeof import('./scripts/sounds').recipes;
+
+/** The plotter, an easter egg in the footer: Shift + P, or hold the tb mark. */
+export const PLOTTER = {
+	on: true,
+	/** How long a finished drawing stays before the next one starts, in seconds. */
+	rest: 4,
+};

@@ -1,0 +1,69 @@
+---
+import On from 'lucide-static/icons/volume-2.svg';
+import Off from 'lucide-static/icons/volume-x.svg';
+import { SOUND } from '../consts';
+---
+
+{/* Hidden until the script runs, because the button does nothing without it. */}
+{
+	SOUND.button && (
+		<sound-toggle hidden>
+			<button type="button" data-sound aria-pressed="false" aria-label="Sound">
+				<Off width={20} height={20} aria-hidden="true" />
+				<On width={20} height={20} aria-hidden="true" />
+			</button>
+		</sound-toggle>
+	)
+}
+
+<script>
+	import { isSoundOn, setSound } from '../scripts/sound';
+
+	class SoundToggle extends HTMLElement {
+		connectedCallback() {
+			this.hidden = false;
+			this.sync();
+			this.querySelector('button')!.addEventListener('click', () => setSound(!isSoundOn()));
+			document.addEventListener('soundchange', () => this.sync());
+		}
+		sync() {
+			this.querySelector('button')!.setAttribute('aria-pressed', String(isSoundOn()));
+		}
+	}
+	customElements.define('sound-toggle', SoundToggle);
+</script>
+
+<style>
+	sound-toggle {
+		display: block;
+		&[hidden] {
+			display: none;
+		}
+	}
+	button {
+		display: grid;
+		place-items: center;
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		cursor: var(--cur-dart, pointer);
+		-webkit-tap-highlight-color: transparent;
+		& :global(svg) {
+			grid-area: 1 / 1;
+			transition: opacity 160ms ease;
+		}
+	}
+	[aria-pressed='false'] :global(svg:last-child),
+	[aria-pressed='true'] :global(svg:first-child) {
+		opacity: 0;
+	}
+	@media print {
+		sound-toggle {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		button :global(svg) {
+			transition: none;
+		}
+	}
+</style>

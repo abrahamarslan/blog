@@ -1,0 +1,232 @@
+/* The plotter in the footer. plotter.ts brings this file with it. */
+.plot {
+	display: grid;
+	grid-template-rows: 0fr;
+	grid-template-columns: minmax(0, 1fr);
+	visibility: hidden;
+	transition: grid-template-rows 210ms var(--ease-draft), visibility 210ms;
+	&[data-open] {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		transition-duration: 480ms;
+	}
+	&:focus {
+		outline: none;
+	}
+	& > div {
+		min-height: 0;
+		overflow: hidden;
+	}
+	& button {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		padding: 0 0.875rem;
+		color: var(--link);
+		font: 500 0.875rem/1.2 var(--font-ui);
+		white-space: nowrap;
+		cursor: var(--cur-dart, pointer);
+		-webkit-tap-highlight-color: transparent;
+		transition: color 140ms ease, background-color 140ms ease;
+		&:hover {
+			color: var(--text);
+			background: var(--tint);
+		}
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: -2px;
+		}
+		&[hidden] {
+			display: none;
+		}
+		& svg {
+			width: 1.125rem;
+			height: 1.125rem;
+			flex: none;
+		}
+	}
+}
+.plot-head,
+.plot-acts {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: var(--surface);
+	border: solid var(--line);
+}
+.plot-head {
+	border-width: 1px 1px 0;
+	& p {
+		overflow: hidden;
+		margin: 0;
+		padding-left: 0.875rem;
+		color: var(--text);
+		font: 600 0.9375rem/1.4 var(--font-ui);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		& span {
+			margin-left: 0.5rem;
+			color: var(--muted);
+			font: 400 0.75rem/1.4 var(--font-code);
+		}
+	}
+	& > div {
+		display: flex;
+		flex: none;
+	}
+	& button {
+		padding: 0;
+		color: var(--muted);
+	}
+	& [aria-pressed='true'] {
+		color: var(--accent-ink);
+	}
+}
+/* The site's own speaker. Its two icons lie on top of each other, in the middle of a square. */
+.plot-head sound-toggle button {
+	display: grid;
+	place-items: center;
+	gap: 0;
+	width: 2.75rem;
+	& svg {
+		grid-area: 1 / 1;
+	}
+}
+.plot-acts {
+	border-width: 0 1px 1px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	& > button + button {
+		border-left: 1px solid var(--border);
+	}
+	& [data-done] {
+		margin-left: auto;
+		border-left: 1px solid var(--border);
+	}
+	/* A sample of what the pen draws. */
+	& [data-pen]::before {
+		content: '';
+		width: 1rem;
+		height: var(--nib);
+		background: var(--pen);
+	}
+	& [data-pen][aria-pressed='true'] {
+		color: var(--text);
+		background: var(--tint);
+		box-shadow: inset 0 -2px var(--link);
+	}
+}
+.plot [data-pen='1'] {
+	--pen: var(--link);
+	--nib: 1px;
+}
+.plot [data-pen='2'] {
+	--pen: var(--primary);
+	--nib: 2px;
+}
+.plot [data-pen='3'] {
+	--pen: var(--accent);
+	--nib: 3px;
+}
+/* On a phone, the pens are only samples, so that Redraw it is in view. Screen readers still get the names. */
+@container (width < 27rem) {
+	.plot-acts {
+		& button {
+			padding-inline: 0.7rem;
+		}
+		& [data-pen] span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+}
+/* While it's open, the folded row doesn't show its ruler: the plotter's top bar is there. */
+.sheet:has(.plot[data-open]):has(.folds:not([data-open])) .edge :is(.ruler, .caliper) {
+	visibility: hidden;
+}
+.plot-bed {
+	display: block;
+	width: 100%;
+	height: 286px;
+	border: 1px solid var(--line);
+	background: var(--bg);
+	cursor: var(--cur-reticle, crosshair);
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	/* Only while someone draws with a finger, so the page never gets stuck on it. */
+	.plot[data-drawing] & {
+		touch-action: none;
+	}
+	& .grid {
+		stroke: color-mix(in srgb, var(--link) 16%, transparent);
+	}
+	& .ink path {
+		fill: none;
+		stroke: var(--pen);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	& [data-pen='1'] {
+		stroke-width: 0.75;
+		stroke-opacity: 0.6;
+	}
+	& [data-pen='2'] {
+		stroke-width: 1.75;
+	}
+	& [data-pen='3'] {
+		stroke-width: 2.25;
+	}
+	& .fine {
+		stroke-width: 0.9;
+	}
+	& .draft {
+		opacity: 0.22;
+	}
+	& .rack rect {
+		fill: var(--pen);
+		transition: opacity 120ms ease;
+	}
+	& .rack .out {
+		opacity: 0.15;
+	}
+	& .rack line {
+		stroke: var(--line);
+	}
+	& .gantry {
+		stroke: var(--line);
+		fill: none;
+		transition: opacity 500ms ease;
+		&.rest {
+			opacity: 0.45;
+		}
+		& rect {
+			fill: var(--surface);
+			stroke: var(--link);
+		}
+		& circle {
+			fill: var(--pen);
+			stroke: none;
+			transition: r 60ms ease;
+		}
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.plot,
+	.plot * {
+		transition: none !important;
+	}
+}
+@media (forced-colors: active) {
+	.plot-bed .ink path {
+		stroke: CanvasText;
+	}
+}

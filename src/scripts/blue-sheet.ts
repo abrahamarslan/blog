@@ -1,5 +1,8 @@
 // The easter egg: Shift + B, or two quick clicks on the footer's empty paper, turns the site
 // into a real blueprint. It lasts until the tab closes. Base.astro applies it before first paint.
+import { PLOTTER } from '../consts';
+import { found, play } from './sound';
+
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -28,7 +31,7 @@ const tell = (text: string) => {
 	timer = window.setTimeout(() => {
 		line.textContent = text;
 		line.classList.add('on');
-		timer = window.setTimeout(() => line.classList.remove('on'), 4000);
+		timer = window.setTimeout(() => line.classList.remove('on'), 5000);
 	}, 100);
 };
 
@@ -41,8 +44,12 @@ export const setBlue = async (blue: boolean, x = innerWidth / 2, y = innerHeight
 	} catch {
 		// Storage is blocked: it still works on this page.
 	}
+	play(blue ? 'turnedBlue' : 'turnedLight');
+	if (blue) found('blue-sheet');
 	const back = byKey ? 'Shift + B to go back.' : 'Two quick taps on the footer to go back.';
-	const hint = blue ? `You found the blueprint. ${back}` : '';
+	// One easter egg leads to the other.
+	const next = !PLOTTER.on ? '' : byKey ? ' Shift + P draws.' : ' Hold the tb mark to draw.';
+	const hint = blue ? `You found the blueprint. ${back}${next}` : '';
 	if (!document.startViewTransition || calm.matches) {
 		paint(blue);
 		tell(hint);
@@ -84,7 +91,7 @@ addEventListener('keydown', (e) => {
 });
 
 const footer = document.querySelector<HTMLElement>('body > footer');
-const isEmpty = (e: Event) => !(e.target as Element).closest('a, button, p, form');
+const isEmpty = (e: Event) => !(e.target as Element).closest('a, button, p, form, .plot');
 // A double click would also select the nearest word.
 footer?.addEventListener('mousedown', (e) => e.detail > 1 && isEmpty(e) && e.preventDefault());
 let last = { time: -Infinity, x: 0, y: 0 };
@@ -107,4 +114,4 @@ addEventListener('pageshow', (e) => {
 	}
 });
 
-console.info('%cEvery sheet has another side. Shift + B.', 'color:#fff;background:#0f2c82;padding:4px 8px');
+console.info(`%cEvery sheet has another side. Shift + B.${PLOTTER.on ? ' And somebody to draw on it. Shift + P.' : ''}`, 'color:#fff;background:#0f2c82;padding:4px 8px');

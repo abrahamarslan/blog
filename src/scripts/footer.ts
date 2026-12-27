@@ -1,4 +1,6 @@
 // Opens and folds the footer. FOOTER in consts.ts decides which of these parts are on the page.
+import { play } from './sound';
+
 const footer = document.querySelector<HTMLElement>('body > footer')!;
 
 let watching: AbortController | undefined;
@@ -74,9 +76,13 @@ if (toggle) {
 		if (word) word.textContent = open ? 'Less' : 'More';
 		unfold(fold, open);
 	};
-	toggle.addEventListener('click', () => set(!isOpen(toggle)));
+	const press = (open: boolean) => {
+		set(open);
+		play(open ? 'footerOpened' : 'footerClosed');
+	};
+	toggle.addEventListener('click', () => press(!isOpen(toggle)));
 	footer.querySelector('[data-footer-join]')?.addEventListener('click', () => {
-		set(true);
+		press(true);
 		writeEmail();
 		if (!fold.matches('.drawn')) return;
 		// Shows where Join has taken you.
@@ -86,7 +92,7 @@ if (toggle) {
 	});
 	footer.addEventListener('keydown', (e) => {
 		if (e.key !== 'Escape' || !isOpen(toggle)) return;
-		set(false);
+		press(false);
 		toggle.focus({ preventScroll: true });
 	});
 	// Where the newsletter sends you back to.
@@ -137,11 +143,15 @@ if (headings.length > 0) {
 		unfold(drawer, open);
 		if (open && panelOf(chosen).querySelector('.join')) writeEmail();
 	};
-	for (const heading of headings) heading.addEventListener('click', () => choose(heading));
+	const press = (heading: HTMLElement) => {
+		choose(heading);
+		play(isOpen(heading) ? 'footerOpened' : 'footerClosed');
+	};
+	for (const heading of headings) heading.addEventListener('click', () => press(heading));
 	footer.addEventListener('keydown', (e) => {
 		const chosen = headings.find(isOpen);
 		if (e.key !== 'Escape' || !chosen) return;
-		choose(chosen);
+		press(chosen);
 		chosen.focus({ preventScroll: true });
 	});
 	if (location.hash === '#joined') choose(headings.at(-1)!);

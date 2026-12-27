@@ -1,0 +1,10 @@
+---
+import url from 'katex/dist/katex.min.css?url';
+---
+
+{/* Only pages with formulas load this. The layouts check with checkMath(). */}
+<link rel="stylesheet" href={url} />
+<script>
+	// Copying a formula copies its LaTeX.
+	import 'katex/contrib/copy-tex';
+</script>

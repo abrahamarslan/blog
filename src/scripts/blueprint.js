@@ -57,6 +57,8 @@
 	const copy = async (text) => {
 		try {
 			await navigator.clipboard.writeText(text);
+			// Heard by sound.ts, if it's on the page.
+			document.dispatchEvent(new Event('copied'));
 			return true;
 		} catch {
 			return false;
@@ -91,6 +93,7 @@
 		const button = make('button', 'bp-action', parent, label);
 		button.type = 'button';
 		if (label === 'Copy') button.classList.add('copies');
+		else button.dataset.saves = '';
 		button.addEventListener('click', (e) => run(button, e));
 	};
 

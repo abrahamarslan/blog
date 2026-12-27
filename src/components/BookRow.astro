@@ -1,5 +1,6 @@
 ---
-import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, readSoFar } from '../lib/books';
+import Right from 'lucide-static/icons/arrow-right.svg';
+import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, plural, readSoFar } from '../lib/books';
 
 interface Props {
 	book: Book;
@@ -7,16 +8,25 @@ interface Props {
 }
 
 const { book, hatch } = Astro.props;
-const { title, status, score, finished, tag, topic, take, draft } = book.data;
-const when = finished ? finishedOn(finished, 'month') : status === 'reading' && book.data.progress ? `${Math.round(readSoFar(book) * 100)}% read` : '';
+const { ref, title, status, score, finished, progress, tag, topic, take, draft, notes } = book.data;
+const page = hasPage(book);
+const reading = status === 'reading' && progress;
+const when = finished ? finishedOn(finished, 'month') : reading ? `${Math.round(readSoFar(book) * 100)}% read` : '';
+const inside = notes.length > 0 ? plural(notes.length, 'note') : page ? 'Review' : status === 'queued' ? 'Not read yet' : 'No notes yet';
 ---
 
-{/* One set of parts for both looks: books.css sets them out as a line of a list or as a card. */}
+{/* One set of parts for both looks: books.css sets them out as a line of a list or as a card, and
+hides what only the other one shows. */}
 <li class="bp-book" data-status={status}>
 	<i class="bp-hatch" style={hatch} aria-hidden="true"></i>
+	<p class="ref for-card">
+		<span>{ref}</span>
+		{finished && <span>{when}</span>}
+	</p>
+	<span class="bp-seal for-card" data-verdict={status}>{STATUS[status]}</span>
 	<div class="name">
 		{
-			hasPage(book) ? (
+			page ? (
 				<a href={bookPath(book)} dir="auto">
 					{title}
 				</a>
@@ -26,11 +36,37 @@ const when = finished ? finishedOn(finished, 'month') : status === 'reading' && 
 		}
 		<p class="by" dir="auto">{authorsOf(book, 3)}{draft && <strong> · Draft</strong>}</p>
 	</div>
-	{take && <p class="take">{take}</p>}
+	{take && <p class="take" dir="auto">{take}</p>}
 	<p class="topic">{tag ?? topic}</p>
 	<p class="when">{when}</p>
 	<p class="verdict">
-		<span>{STATUS[status]}</span>
-		{score !== undefined && <b>{score}<span class="sr-only"> out of 10</span></b>}
+		<span class="for-list">{STATUS[status]}</span>
+		{
+			score !== undefined && (
+				<>
+					<span class="pips for-card" aria-hidden="true">
+						{Array.from({ length: 10 }, (_, i) => (
+							<i style={`--w:${Math.max(0, Math.min(1, score - i)) * 100}%`} />
+						))}
+					</span>
+					<b>
+						{score}
+						<span class="sr-only"> out of 10</span>
+						<span class="for-card" aria-hidden="true">
+							/10
+						</span>
+					</b>
+				</>
+			)
+		}
+		{
+			reading && (
+				<>
+					<i class="bp-progress for-card" style={`--p:${readSoFar(book) * 100}%`} aria-hidden="true" />
+					<b class="for-card">{when}</b>
+				</>
+			)
+		}
+		<span class="inside for-card">{inside}{page && <Right width={16} height={16} aria-hidden="true" />}</span>
 	</p>
 </li>

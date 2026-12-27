@@ -1,0 +1,62 @@
+/* Formulas. KaTeX's own styles are only on the pages that have one (MathStyles.astro). */
+.katex {
+	font-size: 1.12em;
+	/* A long one in a sentence can break after a sign, as KaTeX allows, but not in the middle of a term. */
+	line-height: 1.2;
+}
+/* Set apart: the formula in the middle and its number at the edge. */
+.bp-math {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.75rem;
+	margin-block: 0.35rem;
+	scroll-margin-top: 6rem;
+	/* One too wide for a phone slides sideways inside itself. */
+	& .wide {
+		overflow: auto hidden;
+		padding-block: 0.4rem;
+		overscroll-behavior-x: contain;
+		scrollbar-width: thin;
+		scrollbar-color: var(--line) transparent;
+	}
+	& .katex-display {
+		margin: 0;
+		/* Centered while it fits, and readable from its start when it doesn't. */
+		& > .katex {
+			width: max-content;
+			min-width: 100%;
+			padding-inline: 2px;
+			box-sizing: border-box;
+		}
+	}
+	& .no {
+		color: var(--muted);
+		font: 400 0.8125rem/1.4 var(--font-code);
+		text-decoration: none;
+		&:is(a):hover {
+			color: var(--link);
+		}
+	}
+	/* You came here from a link to it. */
+	&:target {
+		background: linear-gradient(var(--accent) 0 0) 0 50% / 3px 70% no-repeat;
+	}
+	@media print {
+		break-inside: avoid;
+		& .wide {
+			overflow: visible;
+		}
+	}
+}
+/* A mistake, while writing. The build stops at one, so readers never see it. */
+.bp-math-error {
+	padding: 0.1em 0.35em;
+	border: 1px dashed currentcolor;
+	color: light-dark(#b3261e, #ffb4ab);
+	font: 400 0.875em/1.5 var(--font-code);
+	overflow-wrap: anywhere;
+	& small {
+		display: block;
+	}
+}

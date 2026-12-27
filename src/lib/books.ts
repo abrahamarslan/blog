@@ -1,4 +1,5 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
+import { renderMath } from './math';
 
 export type Book = CollectionEntry<'books'>;
 export type Status = Book['data']['status'];
@@ -125,14 +126,21 @@ export function shelfRecord(book: Book, hatch: string) {
 }
 export type ShelfRecord = ReturnType<typeof shelfRecord>;
 
-/** The little Markdown that's allowed in a book's settings: ==highlight==, *emphasis*, `code` and links. */
+/** The little Markdown that's allowed in a book's settings: ==highlight==, *emphasis*, `code`, links and $formulas$. */
 export function inline(text: string) {
-	const safe = text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-	return safe
-		.replace(/`([^`]+)`/g, '<code>$1</code>')
+	const escape = (part: string) => part.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+	// Code and formulas are set aside first, so nothing inside them is taken for Markdown.
+	const kept: string[] = [];
+	const keep = (html: string) => `\0${kept.push(html) - 1}\0`;
+	const marked = text
+		.replace(/`([^`]+)`/g, (_, code) => keep(`<code>${escape(code)}</code>`))
+		.replace(/\\\$/g, () => keep('$'))
+		.replace(/\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g, (_, tex) => keep(renderMath(tex)));
+	return escape(marked)
 		.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|#)[^\s)]+)\)/g, '<a class="bp-link" href="$2">$1</a>')
 		.replace(/==(.+?)==/g, '<mark class="bp-mark">$1</mark>')
-		.replace(/(^|[\s(“])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+		.replace(/(^|[\s(“])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+		.replace(/\0(\d+)\0/g, (_, i) => kept[Number(i)]);
 }
 
 /** Each note with an address of its own: its page number if it has one. */

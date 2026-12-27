@@ -6,6 +6,7 @@ import FooterStrip from './FooterStrip.astro';
 import Join from './Join.astro';
 import Ruler from './Ruler.astro';
 import { AUTHOR, FOOTER, PROFILES, SITE_TITLE, SOURCE_URL, TAGLINE } from '../consts';
+import SoundToggle from './SoundToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const stations = [
@@ -87,6 +88,7 @@ const sheet = FOOTER === 'sheet';
 										<span aria-hidden="true">1:1 ·</span> &copy; {new Date().getFullYear()} {AUTHOR}
 									</p>
 									<div>
+										<SoundToggle />
 										<ThemeToggle />
 										<a class="up" href="#top" data-station="EL 00 · Top"><Arrow direction="up" inline />Top</a>
 									</div>
@@ -102,6 +104,7 @@ const sheet = FOOTER === 'sheet';
 
 <script>
 	import '../scripts/footer';
+	import '../scripts/plotter-door';
 
 	const plan = document.querySelector<HTMLElement>('.station-plan')!;
 	const caliper = plan.querySelector<HTMLElement>('.caliper');
@@ -151,6 +154,19 @@ const sheet = FOOTER === 'sheet';
 	}
 	.station-plan {
 		container-type: inline-size;
+	}
+	/* Holding the mark opens the plotter. A line fills under it meanwhile, but not on a quick tap. */
+	:global([data-holds]) {
+		-webkit-touch-callout: none;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	:global([data-holds] svg:first-of-type) {
+		background: linear-gradient(var(--accent) 0 0) 0 100% / 0 2px no-repeat;
+	}
+	:global([data-held] svg:first-of-type) {
+		background-size: 100% 2px;
+		transition: background-size calc(var(--hold) - 150ms) linear 150ms !important;
 	}
 
 	/* Folded, it's one line, and footer.ts opens it. Without JavaScript it's always open. */
