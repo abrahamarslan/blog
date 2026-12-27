@@ -47,6 +47,11 @@ The site name, tagline and links are in `src/consts.ts`. The book list is in `sr
 - There's an easter egg in `src/scripts/blue-sheet.ts`.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 
+## Sharing and feeds
+
+- Every post gets its own 1200×630 card for shared links, drawn when the site is built by `src/lib/card.ts`. A post with a `heroImage` uses that instead, and all other pages share one card.
+- `/rss.xml` is the feed. `/rss/` explains it to people, and `public/rss.css` tidies the feed itself for anyone who opens it in a browser. It isn't an XSL stylesheet because browsers are dropping XSLT.
+
 ## Newsletter
 
 The box in the footer sends an address to `newsletter/worker.ts`, a small Cloudflare Worker at `newsletter.techblueprint.org`. It adds the reader to a segment in [Resend](https://resend.com), which sends the emails and handles unsubscribes and bounces. The Resend key is a secret on the Worker, never in this repo.

@@ -5,11 +5,14 @@ import marks from '../../assets/portrait/marks.webp';
 import { AUTHOR } from '../consts';
 
 // Three masks cut from one drawing. The theme supplies the color, so there is only one set.
+const layers = [figure, light, marks].map(({ src }) => src);
 const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url(${marks.src})`;
 ---
 
+{/* Masks are fetched the way fonts are, so without `crossorigin` they would load twice. */}
+{layers.map((href) => <link rel="preload" as="image" href={href} crossorigin />)}
 {/* The first draft has everything in it. The marks are erased as you reach it. */}
-<draft-portrait class="portrait">
+<draft-portrait class="portrait" data-layers={layers.join(' ')}>
 	<figure style={masks}>
 		<div class="drawing" role="img" aria-label={`${AUTHOR}, drawn as a blueprint`}>
 			<i class="marks"></i><i class="figure"></i><i class="light"></i>
@@ -63,6 +66,7 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 
 			// It plays each time the drawing comes back into view, until someone takes the slider.
 			let ready = true;
+			let taken = false;
 			const watch = new IntersectionObserver(
 				([entry]) => {
 					if (!entry.isIntersecting) {
@@ -76,9 +80,20 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 				},
 				{ threshold: [0, 0.55] },
 			);
-			watch.observe(drawing);
+			// With only some of its layers, the figure is a solid blue shape. Show it once it's whole.
+			const load = (src: string) => {
+				const image = new Image();
+				image.crossOrigin = 'anonymous';
+				image.src = src;
+				return image.decode();
+			};
+			Promise.allSettled(this.dataset.layers!.split(' ').map(load)).then(() => {
+				this.toggleAttribute('data-ready', true);
+				if (!taken) watch.observe(drawing);
+			});
 
 			const take = () => {
+				taken = true;
 				watch.disconnect();
 				stop();
 			};
@@ -123,6 +138,14 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 			background: var(--accent-ink);
 			opacity: 0;
 			transition: opacity 400ms ease;
+		}
+	}
+	@media (scripting: enabled) {
+		.drawing {
+			transition: opacity 400ms ease-out;
+		}
+		.portrait:not([data-ready]) .drawing {
+			opacity: 0;
 		}
 	}
 	:global([data-sheet='blue']) .drawing {

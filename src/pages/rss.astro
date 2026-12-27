@@ -1,0 +1,89 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import Base from '../layouts/Base.astro';
+
+const intro = 'New posts, sent straight to a reader you choose.';
+const feed = new URL('/rss.xml', Astro.site).href;
+---
+
+<Base title="RSS" description={intro}>
+	<PageHeader title="RSS" intro={intro} />
+	<div class="space-y-5">
+		<p>
+			A feed is an address that a feed reader checks for you. When I publish something, it shows up
+			there, next to everything else you follow. There’s nothing to sign up for, and I never know
+			who’s reading.
+		</p>
+		<p>Copy this address and paste it into your reader.</p>
+	</div>
+	<div class="feed">
+		<code>{feed}</code>
+		<button type="button" hidden>Copy</button>
+	</div>
+	<p>
+		No reader yet? Search for “RSS reader” and pick whichever one you like the look of. They all
+		understand the same address. You can also <a class="bp-link" href="/rss.xml">see the feed itself</a>.
+	</p>
+</Base>
+
+<script>
+	const code = document.querySelector('.feed code')!;
+	const button = document.querySelector<HTMLButtonElement>('.feed button')!;
+	button.hidden = false;
+	let timer = 0;
+	button.addEventListener('click', async () => {
+		let done = 'Copied';
+		try {
+			await navigator.clipboard.writeText(code.textContent!);
+		} catch {
+			// The browser said no: select the address, so one shortcut copies it.
+			getSelection()?.selectAllChildren(code);
+			done = 'Selected';
+		}
+		button.textContent = done;
+		button.toggleAttribute('data-done', true);
+		clearTimeout(timer);
+		timer = window.setTimeout(() => {
+			button.textContent = 'Copy';
+			button.removeAttribute('data-done');
+		}, 2000);
+	});
+</script>
+
+<style>
+	.feed {
+		display: flex;
+		margin: 1.75rem 0;
+		border: 1.5px solid var(--primary);
+		background: var(--surface);
+		font: 400 0.9375rem/1.4 var(--font-code);
+	}
+	code {
+		flex: 1;
+		min-width: 0;
+		padding: 0.875rem 1rem;
+		overflow-wrap: anywhere;
+		user-select: all;
+	}
+	@media (width < 30rem) {
+		.feed {
+			font-size: 0.8125rem;
+		}
+		code {
+			padding-inline: 0.75rem 0;
+		}
+	}
+	button {
+		min-width: 5.25rem;
+		border-left: 1.5px solid var(--primary);
+		color: var(--primary);
+		font-weight: 600;
+		transition:
+			color 140ms ease,
+			background-color 140ms ease;
+		&:is(:hover, [data-done]) {
+			color: var(--on-accent);
+			background: var(--accent);
+		}
+	}
+</style>
