@@ -1,0 +1,91 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import PaperRow from '../../components/PaperRow.astro';
+import Slider from '../../components/Slider.astro';
+import { EMAILS } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { KIND_FILTERS, accessOf, getPapers } from '../../lib/papers';
+
+const intro = 'My research, with the short version of each paper, the PDF, and how to cite it.';
+const papers = await getPapers();
+const kinds = Object.entries(KIND_FILTERS)
+	.map(([kind, name]) => ({ kind, name, count: papers.filter(({ data }) => data.kind === kind).length }))
+	.filter(({ count }) => count > 0);
+const replaced = papers.filter(({ data }) => data.supersededBy).length;
+if (replaced > 0) kinds.push({ kind: 'replaced', name: 'Replaced', count: replaced });
+const count = (...ways: string[]) => papers.filter((paper) => ways.includes(accessOf(paper))).length;
+const ledger = [
+	['Papers', papers.length],
+	['Free to read', papers.filter((paper) => paper.data.pdf || accessOf(paper) === 'page').length],
+	['In review', count('review')],
+	['Replaced', count('superseded')],
+];
+// Search and totals only help once there's something to search.
+const many = papers.length > 3;
+---
+
+<Base title="Papers" description={intro}>
+	<PageHeader title="Papers" intro={intro} />
+	{papers.length === 0 && <p>The first paper is on its way.</p>}
+	{
+		many && (
+			<>
+				<Slider class="bp-ledger">
+					<dl>
+					{ledger.map(([name, total]) => (
+						<div>
+							<dt>{name}</dt>
+							<dd>{total}</dd>
+						</div>
+					))}
+					</dl>
+				</Slider>
+				<div class="bp-filters" hidden>
+					{kinds.length > 1 && (
+						<Slider class="kinds">
+							<div role="group" aria-label="Kind of paper">
+							<button type="button" aria-pressed="true" data-show="">
+								All <span>{papers.length}</span>
+							</button>
+							{kinds.map(({ kind, name, count }) => (
+								<button type="button" aria-pressed="false" data-show={kind}>
+									{name} <span>{count}</span>
+								</button>
+							))}
+							</div>
+						</Slider>
+					)}
+					<input type="search" placeholder="Search papers..." aria-label="Search papers" autocomplete="off" enterkeyhint="search" />
+				</div>
+				<p class="sr-only" role="status" />
+			</>
+		)
+	}
+	{papers.length > 0 && <ul class="bp-register">{papers.map((paper) => <PaperRow paper={paper} papers={papers} />)}</ul>}
+	{many && <p class="bp-none" hidden>No paper matches that. <button class="bp-link" type="button">Show them all</button></p>}
+	{
+		papers.length > 0 && (
+			<details class="bp-policy">
+				<summary>PDFs, copies and corrections</summary>
+				<div>
+					<p>
+						When a publisher doesn’t allow its version here, the first button goes to the publisher, and
+						the accepted manuscript is here if I’m allowed to post it. If there’s no PDF at all, write to{' '}
+						<a class="bp-link" href={`mailto:${EMAILS[0]}`}>{EMAILS[0]}</a> and I’ll send you a copy when I can.
+					</p>
+					<p>Corrections are listed in the box at the end of each paper. Replaced papers stay up, so old links still work.</p>
+					<p>
+						<a class="bp-link" href="/papers/all.bib" download="techblueprint.bib">
+							Every citation in one .bib file
+						</a>
+					</p>
+				</div>
+			</details>
+		)
+	}
+	<script>
+		import '../../scripts/share';
+		import '../../scripts/papers';
+		import '../../scripts/slider';
+	</script>
+</Base>

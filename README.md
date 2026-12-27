@@ -34,6 +34,25 @@ draft: true                 # optional; hides the post from builds
 
 The site name, tagline and links are in `src/consts.ts`. The book list is in `src/books.ts`.
 
+## Add a paper
+
+Create a Markdown file in `src/content/papers/`. The filename becomes the URL, and a PDF goes in `public/papers/`:
+
+```yaml
+---
+ref: RP-01
+title: The full title
+description: The main finding, in one sentence.
+kind: conference # thesis, conference, journal, preprint, report or note
+venue: Where it was published
+pubDate: 2027-01-09
+pdf: my-paper.pdf
+draft: true
+---
+```
+
+`src/content.config.ts` lists the rest: abstract, stages, claims, results, limits, publisher, DOI and so on. Any part you leave out is left off the page. Citations (BibTeX, RIS, IEEE, APA), the tags Google Scholar reads, and the share image are generated.
+
 ## Design
 
 - Colors and fonts are theme tokens in `src/styles/tokens.css`. Use them through Tailwind (`text-muted`, `bg-surface`, `font-body`): each color already handles light and dark.
@@ -43,6 +62,7 @@ The site name, tagline and links are in `src/consts.ts`. The book list is in `sr
 - Footnotes are plain Markdown: `[^name]` in the text, `[^name]: The footnote.` at the end. The design is in `src/styles/blueprint.css`.
 - The section navigator is made from a post's `##` headings, when there are at least three sections. For an essay with no visible headings, put `<h2 class="bp-stop">Name</h2>` on its own line where each section starts. It doesn't show in the text.
 - Choose the navigator's look with `SECTION_NAV` in `src/consts.ts`: `scale`, `elevation` or `off`. One post can differ with `sectionNav: elevation` at the top of its file.
+- Choose the footer with `FOOTER` in `src/consts.ts`: `open`, `row`, `sheet`, `drawn`, `dot` or `index`.
 - The squared paper in the margins is in `src/styles/sheet.css`. Turn it off with `SHEET_GRID` in `src/consts.ts`. One square is 1/24 of the text column, so keep the two in step.
 - There's an easter egg in `src/scripts/blue-sheet.ts`.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.

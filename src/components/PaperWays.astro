@@ -1,0 +1,58 @@
+---
+import Out from 'lucide-static/icons/arrow-up-right.svg';
+import Down from 'lucide-static/icons/arrow-down-to-line.svg';
+import Mail from 'lucide-static/icons/mail.svg';
+import Right from 'lucide-static/icons/arrow-right.svg';
+import { type Paper, accessOf, findPaper, paperPath, pdfOf, requestCopy } from '../lib/papers';
+
+interface Props {
+	paper: Paper;
+	papers: Paper[];
+	/** In the list: short names, and only what's needed there. */
+	compact?: boolean;
+}
+
+const { paper, papers, compact = false } = Astro.props;
+const { data } = paper;
+const access = accessOf(paper);
+const pdf = pdfOf(paper);
+const icon = { width: 17, height: 17, 'aria-hidden': 'true' } as const;
+const current = data.supersededBy && findPaper(papers, data.supersededBy, paper);
+const outside = { target: '_blank', rel: 'noopener' };
+const pdfName = { open: 'Download PDF', both: 'Accepted PDF', superseded: 'Old PDF' }[access as string];
+---
+
+{/* The ways to read a paper, best one first. */}
+{current && <a class="main" href={paperPath(current)}>{compact ? data.supersededBy : `Read ${data.supersededBy}`}<Right {...icon} /></a>}
+{
+	data.publisher && access !== 'superseded' && (
+		<a class="main" href={data.publisher.url} {...outside}>
+			{compact ? 'Publisher' : `Read at ${data.publisher.name}`}
+			<Out {...icon} />
+		</a>
+	)
+}
+{
+	pdf &&
+		(pdf.href ? (
+			<a class:list={{ main: access === 'open' }} href={pdf.href} download>
+				<span>
+					{compact ? 'PDF' : pdfName} <small>{compact ? pdf.facts.split(',')[0] : pdf.facts}</small>
+				</span>
+				<Down {...icon} />
+			</a>
+		) : (
+			<span class="none">
+				PDF <small>not added yet</small>
+			</span>
+		))
+}
+{!compact && access === 'open' && pdf?.href && <a href={pdf.href} {...outside}>Open in browser</a>}
+{
+	(access === 'publisher' || access === 'review') && (
+		<a href={requestCopy(paper)}>
+			Ask for a copy
+			<Mail {...icon} />
+		</a>
+	)
+}

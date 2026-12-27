@@ -1,0 +1,30 @@
+---
+import type { Paper } from '../lib/papers';
+
+interface Props {
+	stages: Paper['data']['stages'];
+	caption: string;
+}
+
+const { stages, caption } = Astro.props;
+---
+
+{/* Across on wide screens with one detail below, and a list that opens in place on phones. Without
+JavaScript every detail shows. */}
+<figure class="bp-plate bp-stages">
+	<ol style={`--n:${stages.length > 4 ? 3 : stages.length}`} data-rows={stages.length > 4 ? '' : undefined}>
+		{
+			stages.map(({ name, sub, detail }, i) => (
+				<li>
+					<button type="button" aria-expanded="true" aria-controls={`stage-${i + 1}`}>
+						<span class="no">{String(i + 1).padStart(2, '0')}</span>
+						<b>{name}</b>
+						{sub && <small>{sub}</small>}
+					</button>
+					<p id={`stage-${i + 1}`} data-name={name}>{detail}</p>
+				</li>
+			))
+		}
+	</ol>
+	<figcaption>{caption}</figcaption>
+</figure>

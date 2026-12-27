@@ -1,21 +1,26 @@
 ---
 import LogoShort from '../../assets/logo-short.svg';
 import { AUTHOR } from '../consts';
-import { type Post, drawingNumber, revisions } from '../lib/posts';
+import { revisions } from '../lib/posts';
 import FormattedDate from './FormattedDate.astro';
 import ShareRow from './ShareRow.astro';
 
 interface Props {
-	post: Post;
+	/** The post or paper: its date and revisions. */
+	entry: Parameters<typeof revisions>[0];
+	title: string;
+	by?: string;
+	number?: string;
+	/** What the number is called. */
+	label?: 'Drawing' | 'Paper';
 }
 
-const { post } = Astro.props;
-const history = revisions(post);
+const { entry, title, by = AUTHOR, number, label = 'Drawing' } = Astro.props;
+const history = revisions(entry);
 const [latest] = history;
-const number = drawingNumber(post);
 ---
 
-<section class="bp-title-block" aria-label="About this post">
+<section class="bp-title-block" aria-label={label === 'Paper' ? 'About this paper' : 'About this post'}>
 	{
 		history.length > 1 && (
 			<table>
@@ -44,11 +49,11 @@ const number = drawingNumber(post);
 		<div class="logo">
 			<LogoShort viewBox="0 0 96 116" width={34} height={41} aria-hidden="true" />
 		</div>
-		<div class="title"><dt>Title</dt><dd>{post.data.title}</dd></div>
-		<div class="drawn"><dt>Drawn by</dt><dd>{AUTHOR}</dd></div>
-		{number && <div class="number"><dt>Drawing</dt><dd class="num">{number}</dd></div>}
+		<div class="title"><dt>Title</dt><dd>{title}</dd></div>
+		<div class="drawn"><dt>Drawn by</dt><dd>{by}</dd></div>
+		{number && <div class="number"><dt>{label}</dt><dd class="num">{number}</dd></div>}
 		<div class="date"><dt>Date</dt><dd class="num"><FormattedDate date={latest.date} /></dd></div>
 		<div class="rev"><dt>Rev</dt><dd>{latest.letter}</dd></div>
 	</dl>
-	<ShareRow title={post.data.title} />
+	<ShareRow title={title} />
 </section>

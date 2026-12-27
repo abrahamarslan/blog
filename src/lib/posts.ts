@@ -20,11 +20,11 @@ export function groupByYear(posts: Post[]) {
 
 /** "TB-001", for posts that have a number. */
 export function drawingNumber({ data }: Post) {
-	return data.number && `TB-${String(data.number).padStart(3, '0')}`;
+	return data.number ? `TB-${String(data.number).padStart(3, '0')}` : undefined;
 }
 
-/** Every version of a post, newest first. The first version is A, and each revision adds a letter. */
-export function revisions({ data }: Post) {
+/** Every version of a post or paper, newest first. The first version is A, and each revision adds a letter. */
+export function revisions({ data }: { data: Pick<Post['data'], 'pubDate' | 'revisions'> }) {
 	return [{ date: data.pubDate, change: 'First version.' }, ...data.revisions]
 		.map((revision, i) => ({ ...revision, letter: String.fromCharCode(65 + i) }))
 		.reverse();

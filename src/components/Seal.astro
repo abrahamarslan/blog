@@ -1,0 +1,11 @@
+---
+import { type Paper, accessOf, sealOf } from '../lib/papers';
+
+interface Props {
+	paper: Paper;
+}
+
+const { paper } = Astro.props;
+---
+
+<span class="bp-seal" data-access={accessOf(paper)}>{sealOf(paper)}</span>

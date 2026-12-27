@@ -1,0 +1,145 @@
+---
+import { render } from 'astro:content';
+import Cite from '../../../components/Cite.astro';
+import Stages from '../../../components/Stages.astro';
+import Paper from '../../../layouts/Paper.astro';
+import { accessOf, getPapers } from '../../../lib/papers';
+
+export async function getStaticPaths() {
+	const papers = await getPapers();
+	return papers.map((paper) => ({ params: { slug: paper.id }, props: { paper, papers } }));
+}
+
+const { paper, papers } = Astro.props;
+const { data } = paper;
+const { Content } = await render(paper);
+const spec = [
+	['The problem', data.problem],
+	['The approach', data.approach],
+	['The result', data.result],
+].filter(([, text]) => text);
+const setup = Object.entries(data.setup);
+const { results } = data;
+---
+
+<Paper paper={paper} papers={papers}>
+	{
+		spec.length > 0 && (
+			<dl class="bp-spec">
+				{spec.map(([name, text]) => (
+					<div>
+						<dt>{name}</dt>
+						<dd>{text}</dd>
+					</div>
+				))}
+			</dl>
+		)
+	}
+	{/* A note read on the page has its own headings. */}
+	{accessOf(paper) !== 'page' && paper.body?.trim() && <h2 id="in-short">In short</h2>}
+	<div class="prose"><Content /></div>
+	{
+		data.abstract && (
+			<>
+				<h2 id="abstract">Abstract</h2>
+				<div class="prose">
+					<p>{data.abstract}</p>
+				</div>
+			</>
+		)
+	}
+	{
+		data.stages.length > 0 && (
+			<>
+				<h2 id="how-it-works">How it works</h2>
+				<Stages stages={data.stages} caption={`${data.stages.length} stages, from ${data.stages[0].name.toLowerCase()} to ${data.stages.at(-1)!.name.toLowerCase()}`} />
+			</>
+		)
+	}
+	{
+		data.claims.length > 0 && (
+			<>
+				<h2 id="claims">Claims and evidence</h2>
+				<table class="bp-claims">
+					<thead>
+						<tr>
+							<th scope="col">No.</th>
+							<th scope="col">Claim</th>
+							<th scope="col">Evidence in the paper</th>
+						</tr>
+					</thead>
+					<tbody>
+						{data.claims.map(({ claim, where, evidence }, i) => (
+							<tr>
+								<td>C{i + 1}</td>
+								<th scope="row">{claim}</th>
+								<td>
+									<span class="where">{where}</span> {evidence}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</>
+		)
+	}
+	{
+		(results || setup.length > 0 || data.limits.length > 0) && (
+			<h2 id="results">{results ? 'Results and limits' : setup.length > 0 ? 'Setup and limits' : 'Limits'}</h2>
+		)
+	}
+	{
+		results && (
+			<>
+				<div class="bp-results" role="region" aria-label="Results" tabindex="0">
+					<table>
+						<thead>
+							<tr>
+								{results.columns.map((name) => (
+									<th scope="col">{name}</th>
+								))}
+							</tr>
+						</thead>
+						<tbody>
+							{results.rows.map(({ cells: [name, ...cells], ours }) => (
+								<tr class:list={{ ours }}>
+									<th scope="row">{name}</th>
+									{cells.map((cell) => (
+										<td>{cell}</td>
+									))}
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+				{results.note && <p class="bp-results-note">{results.note}</p>}
+			</>
+		)
+	}
+	{
+		setup.length > 0 && (
+			<dl class="bp-setup">
+				{setup.map(([name, text]) => (
+					<div>
+						<dt>{name}</dt>
+						<dd>{text}</dd>
+					</div>
+				))}
+			</dl>
+		)
+	}
+	{
+		data.limits.length > 0 && (
+			<aside class="bp-limits" aria-label="Limits">
+				<h3>What it doesn’t show</h3>
+				<ul>
+					{data.limits.map((limit) => (
+						<li>{limit}</li>
+					))}
+				</ul>
+			</aside>
+		)
+	}
+	<h2 id="cite">Cite this paper</h2>
+	<Cite paper={paper} />
+</Paper>

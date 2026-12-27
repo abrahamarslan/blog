@@ -1,6 +1,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { AUTHOR, SITE_DESCRIPTION, TAGLINE } from '../../consts';
 import { drawCard } from '../../lib/card';
+import { describeKind, getPapers } from '../../lib/papers';
 import { drawingNumber, getPosts, revisions } from '../../lib/posts';
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -19,8 +20,21 @@ export const getStaticPaths = (async () => {
 			},
 		};
 	});
+	const papers = (await getPapers()).map((paper) => {
+		const { ref, title, shortTitle, description, authors } = paper.data;
+		const [first, ...others] = authors;
+		return {
+			params: { slug: `papers/${paper.id}` },
+			props: {
+				label: `${ref} · ${describeKind(paper).split(',')[0].toUpperCase()}`,
+				title: title.length > 90 ? (shortTitle ?? title) : title,
+				description,
+				note: `${first.name}${others.length > 0 ? ' et al.' : ''} · ${day.format(revisions(paper)[0].date)}`,
+			},
+		};
+	});
 	const site = { label: 'TECHBLUEPRINT', title: TAGLINE, description: SITE_DESCRIPTION, note: AUTHOR };
-	return [...posts, { params: { slug: 'site' }, props: site }];
+	return [...posts, ...papers, { params: { slug: 'site' }, props: site }];
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props }) =>

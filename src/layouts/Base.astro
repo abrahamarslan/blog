@@ -53,6 +53,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<meta property="og:image:height" content={String(image.height)} />
 		<meta property="og:image:alt" content={pageTitle} />
 		<meta name="twitter:card" content="summary_large_image" />
+		<slot name="head" />
 	</head>
 	<body
 		id="top"

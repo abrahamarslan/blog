@@ -1,64 +1,10 @@
 // Two ways to pass a post on: the last row of the title block, and a bar for any words you select.
+import { copy, make, report } from './copy';
 import { type Quote, readQuote } from './quote';
 
 const root = document.documentElement;
 const row = document.querySelector<HTMLElement>('.bp-issue');
-const prose = document.querySelector<HTMLElement>('.bp-post .prose');
-
-const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = '') => {
-	const el = document.createElement(tag);
-	el.className = className;
-	el.textContent = text;
-	return el;
-};
-
-// One quiet line for screen readers, which don't notice a button's word changing.
-const status = make('p', 'sr-only');
-status.setAttribute('role', 'status');
-document.body.append(status);
-
-const copy = async (text: string) => {
-	try {
-		await navigator.clipboard.writeText(text);
-		return true;
-	} catch {
-		// Some apps' built-in browsers have no clipboard access. The old way still works in most.
-		const selection = getSelection();
-		const kept = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : undefined;
-		const area = make('textarea', 'sr-only');
-		area.value = text;
-		area.readOnly = true;
-		document.body.append(area);
-		area.select();
-		const done = document.execCommand('copy');
-		area.remove();
-		if (kept) {
-			selection?.removeAllRanges();
-			selection?.addRange(kept);
-		}
-		return done;
-	}
-};
-
-const timers = new WeakMap<HTMLElement, number>();
-const report = (button: HTMLElement, done: boolean) => {
-	button.dataset.label ??= button.textContent!;
-	// The same width throughout, so the buttons beside it stay under the pointer.
-	button.style.minWidth = `${button.getBoundingClientRect().width}px`;
-	button.textContent = done ? 'Copied' : 'Blocked';
-	button.toggleAttribute('data-done', done);
-	status.textContent = done ? `${button.dataset.label}: done` : 'Your browser blocked copying';
-	clearTimeout(timers.get(button));
-	timers.set(
-		button,
-		window.setTimeout(() => {
-			button.textContent = button.dataset.label!;
-			button.style.minWidth = '';
-			button.removeAttribute('data-done');
-			status.textContent = '';
-		}, 1600),
-	);
-};
+const prose = document.querySelector<HTMLElement>('.bp-post :is(.bp-sections, .prose)');
 
 const canShare = 'share' in navigator;
 /** False when this browser has a share sheet but won't open it. Closing the sheet is fine. */
@@ -70,6 +16,20 @@ const openSheet = async (data: ShareData) => {
 		return (error as Error).name === 'AbortError';
 	}
 };
+
+const touchScreen = matchMedia('(pointer: coarse)').matches;
+
+/* ---------- A single button: the phone's share sheet, or copy the link ---------- */
+for (const button of document.querySelectorAll<HTMLElement>('[data-share-link]')) {
+	const { shareLink: url, title } = button.dataset as { shareLink: string; title: string };
+	const sheet = canShare && touchScreen;
+	button.hidden = false;
+	if (sheet) button.textContent = 'Share';
+	button.addEventListener('click', async () => {
+		if (sheet && (await openSheet({ title, url }))) return;
+		report(button, await copy(url));
+	});
+}
 
 /* ---------- The title block's row ---------- */
 if (row) {
@@ -83,7 +43,7 @@ if (row) {
 		share.hidden = !on;
 		row.toggleAttribute('data-sheet', on);
 	};
-	sheet(canShare && matchMedia('(pointer: coarse)').matches);
+	sheet(canShare && touchScreen);
 	share.addEventListener('click', async () => {
 		if (!(await openSheet({ title, url }))) sheet(false);
 	});

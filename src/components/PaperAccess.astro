@@ -1,0 +1,49 @@
+---
+import { type Paper, accessOf } from '../lib/papers';
+import PaperWays from './PaperWays.astro';
+import Seal from './Seal.astro';
+
+interface Props {
+	paper: Paper;
+	papers: Paper[];
+}
+
+const { paper, papers } = Astro.props;
+const { data } = paper;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const note = {
+	open: data.kind === 'preprint' ? 'An early version, before peer review.' : 'The full paper, free to read.',
+	both: `The final version is at ${data.publisher?.name}. The accepted manuscript is here, free to read.`,
+	publisher: 'The publisher holds the rights, so the PDF isn’t here. Ask, and I’ll send you a copy if I’m allowed to.',
+	review: `The PDF will be here once it’s accepted${data.release ? `, expected ${data.release}` : ''}.`,
+	page: 'There’s no PDF. All of it is on this page.',
+	superseded: 'Kept here so that old links and citations still work.',
+}[accessOf(paper)];
+---
+
+<section class="bp-access" aria-label="Read and share this paper">
+	<div class="head"><Seal paper={paper} /><p>{note}</p></div>
+	<div class="ways">
+		<PaperWays paper={paper} papers={papers} />
+		<a href="#cite">Cite</a>
+		<button type="button" data-share-link={url} data-title={data.title} hidden>Copy link</button>
+	</div>
+	{
+		(data.doi || data.license || data.links.length > 0) && (
+			<p class="foot">
+				{data.doi && (
+					<span class="doi">
+						<a class="bp-link" href={`https://doi.org/${data.doi}`}>doi:{data.doi}</a>
+						<button type="button" data-copies={data.doi} aria-label="Copy the DOI" hidden>Copy</button>
+					</span>
+				)}
+				{data.links.map(({ label, url }) => (
+					<a class="bp-link" href={url}>
+						{label}
+					</a>
+				))}
+				{data.license && <span>{data.license}</span>}
+			</p>
+		)
+	}
+</section>

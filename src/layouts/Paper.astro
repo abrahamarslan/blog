@@ -1,0 +1,195 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import Jump from '../components/Jump.astro';
+import PaperAccess from '../components/PaperAccess.astro';
+import PostCard from '../components/PostCard.astro';
+import SectionNav from '../components/SectionNav.astro';
+import TitleBlock from '../components/TitleBlock.astro';
+import { SECTION_NAV } from '../consts';
+import { CARD } from '../lib/card';
+import { type Paper, accessOf, describeKind, findPaper, paperPath, peopleOf, pdfOf } from '../lib/papers';
+import { getPosts, revisions } from '../lib/posts';
+import { readSections } from '../lib/sections';
+import Base from './Base.astro';
+
+interface Props {
+	paper: Paper;
+	papers: Paper[];
+}
+
+const { paper, papers } = Astro.props;
+const { data } = paper;
+const { authors, places, notes } = peopleOf(paper);
+const [latest] = revisions(paper);
+const { html, minutes, sections } = readSections(await Astro.slots.render('default'));
+const url = new URL(paperPath(paper), Astro.site).href;
+const current = data.supersededBy && findPaper(papers, data.supersededBy, paper);
+
+const related = [
+	...papers.filter((other) => other.data.supersededBy === data.ref).map((other) => ({ paper: other, note: 'The earlier version this one replaces.' })),
+	...data.related.map(({ ref, note }) => ({ paper: findPaper(papers, ref, paper), note })),
+];
+const post = data.post && (await getPosts()).find(({ id }) => id === data.post);
+if (data.post && !post) throw new Error(`${paper.id} points to the post "${data.post}", which doesn't exist or is still a draft.`);
+
+const at = papers.indexOf(paper);
+const neighbours = [
+	{ paper: papers[at - 1], way: 'Previous' },
+	{ paper: papers[at + 1], way: 'Next' },
+].filter((neighbour) => neighbour.paper);
+
+// What Google Scholar and Zotero read.
+const pdf = pdfOf(paper);
+const day = data.pubDate.toISOString().slice(0, 10);
+const venueTag = { thesis: 'dissertation_institution', conference: 'conference_title', journal: 'journal_title', report: 'technical_report_institution', preprint: '', note: '' }[data.kind];
+const meta = [
+	['title', data.title],
+	...authors.flatMap(({ name, affiliation, orcid }) => [
+		['author', name],
+		['author_institution', affiliation],
+		['author_orcid', orcid && `https://orcid.org/${orcid}`],
+	]),
+	['publication_date', day.replaceAll('-', '/')],
+	[venueTag, venueTag && accessOf(paper) !== 'review' && data.venue],
+	['keywords', data.topic],
+	['doi', data.doi],
+	['pdf_url', pdf?.href && new URL(pdf.href, Astro.site).href],
+	['abstract_html_url', url],
+].filter(([name, value]) => name && value) as string[][];
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': data.kind === 'thesis' ? 'Thesis' : 'ScholarlyArticle',
+	headline: data.title,
+	abstract: data.abstract ?? data.description,
+	datePublished: day,
+	dateModified: latest.date.toISOString().slice(0, 10),
+	author: authors.map(({ name, affiliation, orcid }) => ({
+		'@type': 'Person',
+		name,
+		affiliation,
+		sameAs: orcid && `https://orcid.org/${orcid}`,
+	})),
+	url,
+	sameAs: data.doi && `https://doi.org/${data.doi}`,
+};
+---
+
+<Base title={data.title} description={data.description} image={{ src: `/og/papers/${paper.id}.png`, ...CARD }} type="article">
+	<Fragment slot="head">
+		{meta.map(([name, content]) => <meta name={`citation_${name}`} content={content} />)}
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+		<link rel="alternate" type="application/x-bibtex" href={`${paperPath(paper)}cite.bib`} />
+	</Fragment>
+	<Jump href="/papers/" direction="left">All papers</Jump>
+	<article class="bp-post bp-sheet mt-10">
+		<header>
+			<p class="bp-mono bp-facts">
+				<span>{data.ref}</span>
+				<span>{describeKind(paper)}</span>
+				{data.topic && <span>{data.topic}</span>}
+				<FormattedDate date={data.pubDate} />
+				{data.draft && <strong>Draft</strong>}
+			</p>
+			<h1 class:list={['type-title mt-2', data.title.length > 80 && 'long']}>{data.title}</h1>
+			<p class="type-lede mt-3">{data.description}</p>
+			<p class="people">
+				{
+					authors.map(({ name, mark, orcid, me }) => (
+						<span class:list={{ me }}>
+							{orcid ? <a class="bp-link" href={`https://orcid.org/${orcid}`}>{name}</a> : name}
+							{mark && <sup>{mark}</sup>}
+						</span>
+					))
+				}
+			</p>
+			{
+				(places.length > 0 || notes.length > 0) && (
+					<p class="places">
+						{places.map((place, i) => (
+							<span>
+								{places.length > 1 && <sup>{i + 1}</sup>}
+								{place}
+							</span>
+						))}
+						{notes.map(([mark, note]) => (
+							<span>
+								<sup>{mark}</sup>
+								{note}
+							</span>
+						))}
+					</p>
+				)
+			}
+		</header>
+		{
+			current && (
+				<p class="bp-replaced">
+					<b>This paper has been replaced.</b> Read and cite{' '}
+					<a class="bp-link" href={paperPath(current)}>
+						{current.data.ref}: {current.data.shortTitle ?? current.data.title}
+					</a>
+				</p>
+			)
+		}
+		<PaperAccess paper={paper} papers={papers} />
+		{
+			related.length > 0 && (
+				<ul class="bp-related">
+					{related.map(({ paper: other, note }) => (
+						<li>
+							<a class="bp-link" href={paperPath(other)}>
+								{other.data.ref}
+							</a>
+							<span>{note}</span>
+						</li>
+					))}
+				</ul>
+			)
+		}
+		<div class="relative mt-10">
+			{SECTION_NAV !== 'off' && sections.length > 0 && <SectionNav sections={sections} minutes={minutes} look={SECTION_NAV} />}
+			<div class="bp-sections"><Fragment set:html={html} /></div>
+		</div>
+		{
+			post && (
+				<div class="mt-12">
+					<h2 class="type-section" id="post">
+						The post about it
+					</h2>
+					<div class="mt-4">
+						<PostCard post={post} />
+					</div>
+				</div>
+			)
+		}
+		<TitleBlock
+			entry={paper}
+			title={data.shortTitle ?? data.title}
+			by={authors.map(({ name }) => name).join(', ')}
+			number={data.ref}
+			label="Paper"
+		/>
+	</article>
+	{
+		neighbours.length > 0 && (
+			<nav class="bp-neighbours" aria-label="More papers">
+				{neighbours.map(({ paper: other, way }) => (
+					<a href={paperPath(other)} data-way={way}>
+						<small>
+							{way}: {other.data.ref}
+						</small>
+						<b>{other.data.shortTitle ?? other.data.title}</b>
+					</a>
+				))}
+			</nav>
+		)
+	}
+	<div class="mt-14 flex justify-end">
+		<Jump href="#top" direction="up">Back to top</Jump>
+	</div>
+	<script>
+		import '../scripts/blueprint.js';
+		import '../scripts/share';
+		import '../scripts/papers';
+	</script>
+</Base>

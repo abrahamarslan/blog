@@ -1,0 +1,40 @@
+---
+import { cite } from '../lib/cite';
+import { type Paper, describeKind, paperPath, peopleOf, yearOf } from '../lib/papers';
+import PaperWays from './PaperWays.astro';
+import Seal from './Seal.astro';
+
+interface Props {
+	paper: Paper;
+	papers: Paper[];
+}
+
+const { paper, papers } = Astro.props;
+const { data } = paper;
+const { authors } = peopleOf(paper);
+const names = authors.map(({ name }) => name).join(', ');
+const words = [data.ref, data.title, names, describeKind(paper), data.description, data.topic, yearOf(paper)];
+---
+
+<li class="bp-paper" data-kind={data.kind} data-words={words.join(' ').toLowerCase()} data-replaced={data.supersededBy}>
+	<p class="ref"><b>{data.ref}</b><span>{yearOf(paper)}</span></p>
+	<div class="body">
+		<p class="status"><Seal paper={paper} /><span>{describeKind(paper)}</span>{data.topic && <span class="topic">{data.topic}</span>}{data.draft && <strong>Draft</strong>}</p>
+		<h2><a href={paperPath(paper)}>{data.title}</a></h2>
+		<p class="who">{authors.map(({ name, me }, i) => <>{i > 0 && ', '}{me ? <b>{name}</b> : name}</>)}</p>
+		<p class="finding">{data.description}</p>
+		{
+			data.abstract && (
+				<details>
+					<summary>Abstract</summary>
+					<p>{data.abstract}</p>
+				</details>
+			)
+		}
+		<div class="ways">
+			<PaperWays paper={paper} papers={papers} compact />
+			<button type="button" data-copies={cite(paper, Astro.site!).bib} hidden>Copy BibTeX</button>
+			<button type="button" data-share-link={new URL(paperPath(paper), Astro.site)} data-title={data.title} hidden>Copy link</button>
+		</div>
+	</div>
+</li>

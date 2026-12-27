@@ -1,13 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import Arrow from '../components/Arrow.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import Jump from '../components/Jump.astro';
 import SectionNav from '../components/SectionNav.astro';
 import Tag from '../components/Tag.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
 import { type Post, drawingNumber, revisions } from '../lib/posts';
+import { getPapers, paperPath } from '../lib/papers';
 import { readSections } from '../lib/sections';
 import Base from './Base.astro';
 
@@ -21,12 +22,11 @@ const [latest] = revisions(post);
 const look = post.data.sectionNav ?? SECTION_NAV;
 const { html, minutes, sections } = readSections(await Astro.slots.render('default'));
 const facts = [drawingNumber(post), `Rev ${latest.letter}`].filter(Boolean);
-const jump =
-	'bp-lock type-meta group inline-flex print:hidden items-center gap-1.5 border border-border bg-surface py-1.5 pr-3.5 pl-2 transition-colors duration-300 hover:border-link hover:text-link';
+const paper = (await getPapers()).find(({ data }) => data.post === post.id && !data.supersededBy);
 ---
 
 <Base title={title} description={description} image={heroImage ?? { src: `/og/${post.id}.png`, ...CARD }} type="article">
-	<a class={jump} href="/blog/"><Arrow direction="left" />All posts</a>
+	<Jump href="/blog/" direction="left">All posts</Jump>
 	<article class="bp-post mt-10">
 		<header>
 			<p class="bp-mono bp-facts">
@@ -58,10 +58,22 @@ const jump =
 			}
 			<div class="prose"><Fragment set:html={html} /></div>
 		</div>
-		<TitleBlock post={post} />
+		{
+			paper && (
+				<ul class="bp-related after">
+					<li>
+						<a class="bp-link" href={paperPath(paper)}>
+							{paper.data.ref}
+						</a>
+						<span>The paper behind this post: {paper.data.shortTitle ?? paper.data.title}</span>
+					</li>
+				</ul>
+			)
+		}
+		<TitleBlock entry={post} title={title} number={drawingNumber(post)} />
 	</article>
 	<div class="mt-14 flex justify-end">
-		<a class={jump} href="#top"><Arrow direction="up" />Back to top</a>
+		<Jump href="#top" direction="up">Back to top</Jump>
 	</div>
 	<script>
 		import '../scripts/blueprint.js';
