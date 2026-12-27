@@ -98,6 +98,7 @@ The globe is drawn in the browser from [Natural Earth](https://www.naturalearthd
 - Colors and fonts are theme tokens in `src/styles/tokens.css`. Use them through Tailwind (`text-muted`, `bg-surface`, `font-body`): each color already handles light and dark.
 - Fonts: Source Serif 4 inside posts, Bricolage Grotesque everywhere else, JetBrains Mono for code. Text styles are the `type-*` utilities in `global.css`. The fonts are configured in `astro.config.mjs`, downloaded at build time and served from the site, so an uncached build needs internet access.
 - Highlights, quotes, margin notes, diagrams, decision tables and the title block are the `bp-*` classes in `src/styles/blueprint.css`. `src/scripts/blueprint.js` adds their interactive parts; without it they still read as finished. Code fences accept `title="file.ts"` and `{2,5-7}` to mark lines.
+- The theme switch works like a lamp: light spreads from it, and draws back in when it goes dark. `src/scripts/theme.ts` moves it.
 - Cursors are in `src/styles/cursors.css`. Always give a fallback: `cursor: var(--cur-sight, pointer)`. Touch screens and high-contrast settings use the system's own.
 - Footnotes are plain Markdown: `[^name]` in the text, `[^name]: The footnote.` at the end. The design is in `src/styles/blueprint.css`.
 - The section navigator is made from a post's `##` headings, when there are at least three sections. For an essay with no visible headings, put `<h2 class="bp-stop">Name</h2>` on its own line where each section starts. It doesn't show in the text.
@@ -107,7 +108,7 @@ The globe is drawn in the browser from [Natural Earth](https://www.naturalearthd
 - The squared paper in the margins is in `src/styles/sheet.css`. Turn it off with `SHEET_GRID` in `src/consts.ts`. One square is 1/24 of the text column, so keep the two in step.
 - Sound is off until a reader presses the speaker in the footer. `SOUND` in `src/consts.ts` sets the volume or removes it, and `SOUNDS` chooses what each action plays, or `false` for silence. The sounds are made in `src/scripts/sounds.ts`, with no audio files.
 - `HOTKEYS` in `src/consts.ts` holds every keyboard shortcut. Change a key or set it to `false`, and `npm run check` finds typing mistakes. [TanStack Hotkeys](https://tanstack.com/hotkeys/latest) listens for them, in `src/scripts/hotkeys-engine.ts`. Press `?` on the site for the list.
-- `Z` shows a page at half size and `Shift + Z` fits all of it on the screen, with a button for each section. `SCALE` turns that off, or only its button in the footer.
+- `Z` shows a page at half size and `Shift + Z` fits all of it on the screen, with a button for each section. Click a spot to land on it, or a section's name for its start. `SCALE` turns that off, or only its button in the footer.
 - There are two easter eggs: `src/scripts/blue-sheet.ts` and `src/scripts/plotter.ts`. `PLOTTER` in `src/consts.ts` turns the second one off or changes how long each drawing stays.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 

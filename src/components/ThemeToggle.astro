@@ -30,20 +30,14 @@ const icon =
 <script>
 	import { isBlue, setBlue } from '../scripts/blue-sheet';
 	import { bind } from '../scripts/hotkeys';
-	import { play } from '../scripts/sound';
-
-	// Base.astro applies a saved choice before first paint; this handles changes.
-	const system = matchMedia('(prefers-color-scheme: dark)');
-	const root = document.documentElement;
-	const systemTheme = () => (system.matches ? 'dark' : 'light');
-	const currentTheme = () => root.dataset.theme ?? systemTheme();
+	import { getTheme, setTheme } from '../scripts/theme';
 
 	class ThemeToggle extends HTMLElement {
 		connectedCallback() {
 			this.hidden = false;
 			this.sync();
 			this.querySelector('button')!.addEventListener('click', () => this.toggle());
-			system.addEventListener('change', () => this.sync());
+			document.addEventListener('themechange', () => this.sync());
 			document.addEventListener('sheetchange', () => this.sync());
 		}
 
@@ -54,24 +48,11 @@ const icon =
 				setBlue(false, left + width / 2, top + height / 2);
 				return;
 			}
-			const next = currentTheme() === 'dark' ? 'light' : 'dark';
-			// Choosing the system's own theme clears the override, so the site follows it again.
-			const override = next !== systemTheme();
-			if (override) root.dataset.theme = next;
-			else delete root.dataset.theme;
-			play(next === 'dark' ? 'turnedDark' : 'turnedLight');
-			try {
-				if (override) localStorage.setItem('theme', next);
-				else localStorage.removeItem('theme');
-			} catch {
-				// Storage is blocked: the choice still applies to this page.
-			}
-			// A folded footer has a second one.
-			for (const other of document.querySelectorAll<ThemeToggle>('theme-toggle')) other.sync();
+			setTheme(getTheme() === 'dark' ? 'light' : 'dark');
 		}
 
 		sync() {
-			const next = isBlue() ? currentTheme() : currentTheme() === 'dark' ? 'light' : 'dark';
+			const next = isBlue() ? getTheme() : getTheme() === 'dark' ? 'light' : 'dark';
 			this.toggleAttribute('data-dark', next === 'light');
 			const label = `Switch to ${next} theme`;
 			const button = this.querySelector('button')!;

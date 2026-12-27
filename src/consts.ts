@@ -91,8 +91,9 @@ export const SOUNDS = {
 	turnedBlue: 'cyanotype',
 	/** The first time someone finds an easter egg. */
 	eggFound: 'easterEggFound',
-	/** Stepping back from the page, and returning. */
+	/** Stepping back from the page, and coming closer. */
 	zoomed: 'scaleZoom',
+	unzoomed: 'scaleReturn',
 	pictureOpened: 'marginOpen',
 	pictureClosed: 'marginClose',
 	/** On to the next picture. */

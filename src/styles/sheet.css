@@ -100,14 +100,24 @@ body {
 }
 
 /* The blue spreads from where it was called, and goes back there. */
-[data-developing]::view-transition-group(root),
-[data-developing]::view-transition-old(root),
-[data-developing]::view-transition-new(root) {
+:is([data-developing], [data-lamp])::view-transition-group(root),
+:is([data-developing], [data-lamp])::view-transition-old(root),
+:is([data-developing], [data-lamp])::view-transition-new(root) {
 	animation: none;
 	mix-blend-mode: normal;
 }
+/* Everything changes color together, instead of links and buttons fading in later. */
+:is([data-developing], [data-lamp]) :is(*, ::before, ::after) {
+	transition: none !important;
+}
 [data-developing='out']::view-transition-old(root) {
 	z-index: 1;
+}
+/* The theme is a lamp: a round light with a soft edge, on the lit page. theme.ts moves it. */
+[data-lamp='on']::view-transition-new(root),
+[data-lamp='off']::view-transition-old(root) {
+	z-index: 1;
+	mask: radial-gradient(circle closest-side, #000 60%, transparent) no-repeat;
 }
 
 .sheet-note {

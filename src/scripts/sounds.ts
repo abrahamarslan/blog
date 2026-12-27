@@ -173,6 +173,11 @@ export const recipes = {
 		tap({ from: 480, to: 290, dur: 0.05, peak: 0.075, type: 'triangle', cut: 1400 });
 		puff({ from: 1400, to: 700, dur: 0.045, peak: 0.05, attack: 0.006, q: 2.2 });
 	},
+	/** The same ring, turned the other way. */
+	scaleReturn() {
+		tap({ from: 300, to: 500, dur: 0.05, peak: 0.07, type: 'triangle', cut: 1700 });
+		puff({ from: 750, to: 1500, dur: 0.045, peak: 0.05, attack: 0.006, q: 2.2 });
+	},
 	/** Two quick strokes of a pencil. */
 	redlinePencil() {
 		puff({ from: 2600, to: 1900, dur: 0.065, peak: 0.042, attack: 0.008, q: 2.6, crisp: true });
