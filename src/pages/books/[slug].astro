@@ -1,0 +1,235 @@
+---
+import { getCollection, render } from 'astro:content';
+import Slider from '../../components/Slider.astro';
+import Book from '../../layouts/Book.astro';
+import { bookPath, getBooks, hasPage, inline, notesOf, shortScore } from '../../lib/books';
+
+export async function getStaticPaths() {
+	const books = await getBooks();
+	return books.filter(hasPage).map((book) => ({ params: { slug: book.id }, props: { book, books } }));
+}
+
+const { book, books } = Astro.props;
+const { data } = book;
+const { Content } = await render(book);
+
+const verdict = [
+	{ name: 'Read it if', reasons: data.readIf },
+	{ name: 'Skip it if', reasons: data.skipIf },
+].filter(({ reasons }) => reasons.length > 0);
+const calls = [
+	data.takeaway && { kind: 'takeaway', name: data.takeaway.title, label: 'Takeaway', text: data.takeaway.text },
+	data.caveat && { kind: 'caveat', name: data.caveat.title, label: 'Caveat', text: data.caveat.text },
+	data.critique && { kind: 'critique', name: 'Where it stretches', label: '', text: data.critique },
+].filter((call) => call !== undefined && call !== '');
+const callsTitle = !data.critique ? 'Takeaways' : calls.length > 1 ? 'Takeaways and where it stretches' : 'Where it falls short';
+
+const notes = notesOf(book);
+const kinds = [
+	{ kind: 'quote', name: 'Quotes', total: notes.filter(({ quote }) => quote).length },
+	{ kind: 'note', name: 'My notes', total: notes.filter(({ note }) => note).length },
+	{ kind: 'applied', name: 'Applied', total: notes.filter(({ applied }) => applied).length },
+].filter(({ total }) => total > 0);
+const chapters: { name?: string; notes: typeof notes }[] = [];
+for (const note of notes) {
+	if (chapters.length > 0 && chapters.at(-1)!.name === note.chapter) chapters.at(-1)!.notes.push(note);
+	else chapters.push({ name: note.chapter, notes: [note] });
+}
+const chapterNames = [...new Set(notes.flatMap(({ chapter }) => chapter ?? []))];
+
+const posts = await getCollection('blog');
+const related = data.related.flatMap((to) => {
+	if ('url' in to) return { href: to.url, label: new URL(to.url).hostname.replace(/^www\./, ''), title: to.title, why: to.why };
+	if ('post' in to) {
+		const post = posts.find(({ id }) => id === to.post);
+		if (!post) throw new Error(`${book.id} points to the post "${to.post}", which doesn't exist.`);
+		if (post.data.draft && !import.meta.env.DEV) return [];
+		return { href: `/blog/${post.id}/`, label: 'Post', title: post.data.title, why: to.why };
+	}
+	const other = books.find(({ id }) => id === to.book);
+	// A book that's still a draft is left off until it's out.
+	return other && hasPage(other) ? { href: bookPath(other), label: `${other.data.ref} · ${shortScore(other)}`, title: other.data.title, why: to.why } : [];
+});
+const used = new Set([book.id, ...data.related.map((to) => ('book' in to ? to.book : ''))]);
+const near = books
+	.filter((other) => other.data.topic === data.topic && hasPage(other) && !used.has(other.id))
+	.sort((a, b) => (b.data.score ?? -1) - (a.data.score ?? -1))
+	.slice(0, 10)
+	.map((other) => ({ href: bookPath(other), label: `${other.data.ref} · ${shortScore(other)}`, title: other.data.title, why: undefined }));
+const groups = [
+	{ name: 'Connected reading', id: 'connected', links: related },
+	{ name: `More in ${data.topic}`, id: 'more', links: near },
+].filter(({ links }) => links.length > 0);
+---
+
+<Book book={book} books={books}>
+	{
+		book.body?.trim() && (
+			<>
+				<h2 id="what-changed" data-short="What changed">
+					What changed in my thinking
+				</h2>
+				<div class="prose">
+					<Content />
+				</div>
+			</>
+		)
+	}
+	{
+		verdict.length > 0 && (
+			<>
+				<h2 id="verdict">The verdict</h2>
+				<div class="bp-verdict">
+					{verdict.map(({ name, reasons }) => (
+						<div>
+							<h3>{name}</h3>
+							<ul>
+								{reasons.map((reason) => (
+									<li dir="auto" set:html={inline(reason)} />
+								))}
+							</ul>
+						</div>
+					))}
+				</div>
+			</>
+		)
+	}
+	{
+		calls.length > 0 && (
+			<>
+				<h2 id="takeaways" data-short={callsTitle.split(' and ')[0]}>
+					{callsTitle}
+				</h2>
+				<div class="bp-calls">
+					{calls.map(({ kind, name, label, text }) => (
+						<div data-kind={kind}>
+							<h3 dir="auto">
+								{name}
+								{label && <small>{label}</small>}
+							</h3>
+							<p dir="auto" set:html={inline(text)} />
+						</div>
+					))}
+				</div>
+			</>
+		)
+	}
+	{
+		data.chapters.length > 0 && (
+			<>
+				<h2 id="chapters">Which chapters matter</h2>
+				<ul class="bp-worth">
+					{data.chapters.map(({ name, worth, label }) => (
+						<li data-best={worth >= 80 ? '' : undefined}>
+							<span dir="auto">{name}</span>
+							<i style={`--w:${worth}%`} aria-hidden="true" />
+							<span>{label}</span>
+						</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+	{
+		notes.length > 0 && (
+			<>
+				<h2 id="notes">Chapter notes</h2>
+				<div class="bp-notes">
+					{notes.length > 2 && (
+						<div class="bp-filters" hidden>
+							{kinds.length > 1 && (
+								<Slider class="kinds">
+									<div role="group" aria-label="Kind of note">
+										<button type="button" aria-pressed="true" data-kind="">
+											All <span>{notes.length}</span>
+										</button>
+										{kinds.map(({ kind, name, total }) => (
+											<button type="button" aria-pressed="false" data-kind={kind}>
+												{name} <span>{total}</span>
+											</button>
+										))}
+									</div>
+								</Slider>
+							)}
+							{(chapterNames.length > 3 || notes.length > 5) && (
+								<div class="find">
+									{notes.length > 5 && <input type="search" placeholder="Search these notes" aria-label="Search these notes" autocomplete="off" enterkeyhint="search" />}
+									{chapterNames.length > 3 && (
+										<span class="pick">
+											<select aria-label="Chapter">
+												<option value="">Every chapter</option>
+												{chapterNames.map((name) => (
+													<option>{name}</option>
+												))}
+											</select>
+										</span>
+									)}
+								</div>
+							)}
+						</div>
+					)}
+					<p class="sr-only" role="status" />
+					{chapters.map(({ name, notes }) => (
+						<section class="chapter">
+							{name && <h3 dir="auto">{name}</h3>}
+							{notes.map(({ id, chapter, page, quote, note, applied }) => (
+								<div class="bp-entry" id={id} data-chapter={chapter} data-kinds={[quote && 'quote', note && 'note', applied && 'applied'].filter(Boolean).join(' ')}>
+									<div class="head">
+										<a href={`#${id}`}>{page === undefined ? 'No page' : `Page ${page}`}</a>
+										<button type="button" hidden>
+											Copy link
+										</button>
+									</div>
+									{quote && (
+										<blockquote class="bp-quote">
+											<p dir="auto" set:html={inline(quote)} />
+										</blockquote>
+									)}
+									{applied && (
+										<div class="applied">
+											<h4>Applied</h4>
+											<p dir="auto" set:html={inline(applied)} />
+										</div>
+									)}
+									{note && (
+										<div>
+											<h4>My note</h4>
+											<p dir="auto" set:html={inline(note)} />
+										</div>
+									)}
+								</div>
+							))}
+						</section>
+					))}
+					<button class="bp-button" type="button" data-more hidden />
+					<p class="bp-none" hidden>
+						No note matches that.{' '}
+						<button class="bp-link" type="button">
+							Show them all
+						</button>
+					</p>
+				</div>
+			</>
+		)
+	}
+	{
+		groups.map(({ name, id, links }) => (
+			<>
+				<h2 id={id}>{name}</h2>
+				<Slider class="bp-near">
+					<ul>
+						{links.map(({ href, label, title, why }) => (
+							<li>
+								<a href={href}>
+									<small>{label}</small>
+									<b dir="auto">{title}</b>
+									{why && <span>{why}</span>}
+								</a>
+							</li>
+						))}
+					</ul>
+				</Slider>
+			</>
+		))
+	}
+</Book>

@@ -103,4 +103,93 @@ const papers = defineCollection({
 	}),
 });
 
-export const collections = { blog, papers };
+// YAML turns 2026-11-14 into a date and 2026 into a number. A book can be dated to the day, month or year.
+const roughDate = z.preprocess(
+	(value) => (value instanceof Date ? value.toISOString().slice(0, 10) : typeof value === 'number' ? String(value) : value),
+	z.string().regex(/^\d{4}(-\d{2}){0,2}$/, 'A year, a month (2026-11) or a day (2026-11-14).'),
+);
+const isbn = z
+	.string()
+	.transform((value) => value.replace(/\D/g, ''))
+	.refine(
+		(digits) => digits.length === 13 && [...digits].reduce((sum, digit, i) => sum + Number(digit) * (i % 2 ? 3 : 1), 0) % 10 === 0,
+		'This isn’t a real 13-digit ISBN. Check it against the back cover.',
+	);
+const titled = z.object({ title: z.string(), text: z.string() });
+
+// One file for each book. Only ref, title and status are needed; a book gets its own page once there's
+// something to read about it. The Markdown under the settings is what the book changed in your thinking.
+const books = defineCollection({
+	loader: glob({ base: './src/content/books', pattern: '**/*.{md,mdx}' }),
+	schema: ({ image }) =>
+		z
+			.object({
+				// Such as BK-01. Never reuse one.
+				ref: z.string().regex(/^BK-\d{2,}$/),
+				title: z.string(),
+				subtitle: z.string().optional(),
+				authors: z.array(z.string()).default([]),
+				// Only when the family name is more than the last word.
+				family: z.string().optional(),
+				status: z.enum(['essential', 'recommended', 'selective', 'read', 'reading', 'queued', 'dnf']),
+				// Out of 10, halves allowed.
+				score: z.number().min(0).max(10).multipleOf(0.5).optional(),
+				finished: roughDate.optional(),
+				// How far you are, or where you stopped.
+				progress: z.object({ at: z.number().min(0), of: z.number().positive(), unit: z.string().default('Chapter') }).optional(),
+				stopped: z.string().optional(),
+				// Such as "Read twice".
+				depth: z.string().optional(),
+				// The shelf it belongs on, such as Engineering, and optionally something narrower.
+				topic: z.string().default('Other'),
+				tag: z.string().optional(),
+				pages: z.number().int().positive().optional(),
+				edition: z.string().optional(),
+				isbn: isbn.optional(),
+				publisher: z.url().optional(),
+				// A picture beside the file, any shape. Without one, a cover is drawn.
+				cover: image().optional(),
+				// The book in a sentence.
+				take: z.string().optional(),
+				// A line above the review, such as when you read it again.
+				update: z.string().optional(),
+
+				readIf: z.array(z.string()).default([]),
+				skipIf: z.array(z.string()).default([]),
+				takeaway: titled.optional(),
+				caveat: titled.optional(),
+				critique: z.string().optional(),
+				// How much each chapter is worth, out of 100.
+				chapters: z.array(z.object({ name: z.string(), worth: z.number().min(0).max(100), label: z.string() })).default([]),
+				notes: z
+					.array(
+						z
+							.object({
+								chapter: z.string().optional(),
+								page: z.union([z.number(), z.string()]).optional(),
+								quote: z.string().optional(),
+								note: z.string().optional(),
+								applied: z.string().optional(),
+							})
+							.refine(({ quote, note, applied }) => quote || note || applied, 'A note needs a quote, a note or how you applied it.'),
+					)
+					.default([]),
+				// Another book, a post, or any address.
+				related: z
+					.array(
+						z.union([
+							z.object({ book: z.string(), why: z.string().optional() }),
+							z.object({ post: z.string(), why: z.string().optional() }),
+							z.object({ title: z.string(), url: z.url(), why: z.string().optional() }),
+						]),
+					)
+					.default([]),
+				// When the review went up. Any book with a page needs it.
+				pubDate: z.coerce.date().optional(),
+				revisions,
+				draft: z.boolean().default(false),
+			})
+			.refine(({ status, score }) => score === undefined || !['reading', 'queued'].includes(status), 'A book you haven’t finished has no score yet.'),
+});
+
+export const collections = { blog, papers, books };

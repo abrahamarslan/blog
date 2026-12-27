@@ -1,0 +1,160 @@
+---
+import BookCover from '../components/BookCover.astro';
+import Jump from '../components/Jump.astro';
+import SectionNav from '../components/SectionNav.astro';
+import TitleBlock from '../components/TitleBlock.astro';
+import { AUTHOR, SECTION_NAV } from '../consts';
+import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, hatchesOf, inline, plural, readSoFar } from '../lib/books';
+import { CARD } from '../lib/card';
+import { revisions } from '../lib/posts';
+import { readSections } from '../lib/sections';
+import Base from './Base.astro';
+
+interface Props {
+	book: Book;
+	books: Book[];
+}
+
+const { book, books } = Astro.props;
+const { data } = book;
+const { ref, title, subtitle, authors, status, score, finished, progress, stopped, notes, isbn } = data;
+const entry = { data: { pubDate: data.pubDate!, revisions: data.revisions } };
+const history = revisions(entry);
+const url = new URL(bookPath(book), Astro.site).href;
+const hatch = hatchesOf(books)(data.topic);
+const description = data.take ?? `Notes on ${title} by ${authorsOf(book, 3)}.`;
+
+// Markdown puts footnotes straight after the text they belong to. Here they go after the last section.
+let source = await Astro.slots.render('default');
+const footnotes = source.match(/<section\b[^>]*data-footnotes[\s\S]*?<\/section>/)?.[0];
+if (footnotes) source = `${source.replace(footnotes, '')}<div class="prose">${footnotes}</div>`;
+const { html, minutes, sections } = readSections(source);
+
+const quotes = notes.filter(({ quote }) => quote).length;
+const facts = [
+	{ name: 'Score', value: score !== undefined ? `${score}/10` : status === 'reading' ? 'When I finish' : 'Not scored', pips: score },
+	status === 'reading'
+		? { name: 'So far', value: progress ? `${progress.unit} ${progress.at} of ${progress.of}` : 'In progress' }
+		: { name: status === 'dnf' ? 'Stopped' : 'Read', value: finished ? finishedOn(finished) : 'No date' },
+	data.depth && status !== 'reading' && { name: 'How', value: data.depth },
+	notes.length > 0 && { name: 'Inside', value: plural(notes.length, 'note') + (quotes > 0 ? `, ${plural(quotes, 'quote')}` : '') },
+].filter((fact) => fact !== false && fact !== '' && fact !== undefined) as { name: string; value: string; pips?: number }[];
+const update = data.update ?? (status === 'dnf' ? `I didn’t finish this one${stopped ? `. I stopped at ${stopped}` : ''}.` : undefined);
+
+const readable = books.filter(hasPage);
+const at = readable.indexOf(book);
+const neighbours = [
+	{ book: readable[at - 1], way: 'Previous' },
+	{ book: readable[at + 1], way: 'Next' },
+].filter((neighbour) => neighbour.book);
+
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'Review',
+	name: `Notes on ${title}`,
+	url,
+	description,
+	datePublished: data.pubDate!.toISOString().slice(0, 10),
+	dateModified: history[0].date.toISOString().slice(0, 10),
+	author: { '@type': 'Person', name: AUTHOR },
+	itemReviewed: { '@type': 'Book', name: title, isbn, numberOfPages: data.pages, author: authors.map((name) => ({ '@type': 'Person', name })) },
+	reviewRating: score === undefined ? undefined : { '@type': 'Rating', ratingValue: score, bestRating: 10, worstRating: 0 },
+};
+---
+
+<Base title={title} description={description} image={{ src: `/og/books/${book.id}.png`, ...CARD }} type="article">
+	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+	<Jump href="/books/" direction="left">All books</Jump>
+	<article class="bp-post bp-sheet bp-review mt-10">
+		<header class="top">
+			<BookCover book={book} hatch={hatch} />
+			<div>
+				<p class="bp-mono bp-facts">
+					<span>{ref}</span>
+					<a href={`/books/?topic=${encodeURIComponent(data.topic)}`}>{data.tag ?? data.topic}</a>
+					{data.draft && <strong>Draft</strong>}
+				</p>
+				<h1 class:list={['type-title mt-2', title.length > 45 && 'long']} dir="auto">{title}</h1>
+				{subtitle && <p class="subtitle" dir="auto">{subtitle}</p>}
+				<p class="by" dir="auto">{authorsOf(book)}</p>
+				{data.edition && <p class="edition">{data.edition}</p>}
+				<p class="mt-4"><span class="bp-seal" data-verdict={status}>{STATUS[status]}</span></p>
+			</div>
+		</header>
+		{update && <p class="update" set:html={inline(update)} />}
+		<dl class="numbers">
+			{
+				facts.map(({ name, value, pips }) => (
+					<div>
+						<dt>{name}</dt>
+						<dd>
+							{pips !== undefined && (
+								<span class="pips" aria-hidden="true">
+									{Array.from({ length: 10 }, (_, i) => (
+										<i style={`--w:${Math.max(0, Math.min(1, pips - i)) * 100}%`} />
+									))}
+								</span>
+							)}
+							{value}
+						</dd>
+					</div>
+				))
+			}
+		</dl>
+		{
+			status === 'reading' && progress && (
+				<i class="bp-progress whole" style={`--p:${readSoFar(book) * 100}%`} aria-hidden="true" />
+			)
+		}
+		{
+			(data.publisher || isbn) && (
+				<div class="where">
+					<p>Find it</p>
+					{data.publisher && <a href={data.publisher}>Publisher</a>}
+					{isbn && (
+						<>
+							<a href={`https://search.worldcat.org/search?q=bn%3A${isbn}`}>In a library</a>
+							<a href={`https://openlibrary.org/isbn/${isbn}`}>Open Library</a>
+							<button type="button" data-copies={isbn} title={`ISBN ${isbn}`} hidden>Copy ISBN</button>
+							<noscript>
+								<p>ISBN {isbn}</p>
+							</noscript>
+						</>
+					)}
+				</div>
+			)
+		}
+		<div class="relative mt-10">
+			{SECTION_NAV !== 'off' && sections.length > 0 && <SectionNav sections={sections} minutes={minutes} look={SECTION_NAV} />}
+			<div class="bp-sections"><Fragment set:html={html} /></div>
+		</div>
+		<p class="source">
+			{quotes > 0 && `Quotes belong to ${authorsOf(book, 3)}. `}The notes are my own reading, not the author’s position. Found
+			a wrong page or a misquote? <a class="bp-link" href="/about/">Tell me</a> and I’ll log the correction below.
+		</p>
+		<TitleBlock entry={entry} title={title} number={ref} label="Book" share={`Notes on ${title}`} />
+	</article>
+	{
+		neighbours.length > 0 && (
+			<nav class="bp-neighbours" aria-label="More books">
+				{neighbours.map(({ book: other, way }) => (
+					<a href={bookPath(other)} data-way={way}>
+						<small>
+							{way}: {other.data.ref}
+						</small>
+						<b dir="auto">{other.data.title}</b>
+					</a>
+				))}
+			</nav>
+		)
+	}
+	<div class="mt-14 flex justify-end">
+		<Jump href="#top" direction="up">Back to top</Jump>
+	</div>
+	<script>
+		import '../scripts/blueprint.js';
+		import '../scripts/share';
+		import '../scripts/slider';
+		import '../scripts/book';
+	</script>
+</Base>

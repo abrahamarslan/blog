@@ -1,6 +1,7 @@
 import { getRssString } from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { bookPath, getBooks, hasPage } from '../lib/books';
 import { getPapers, paperPath } from '../lib/papers';
 import { getPosts } from '../lib/posts';
 
@@ -26,6 +27,13 @@ export async function GET(context: APIContext) {
 				pubDate: paper.data.pubDate,
 				categories: ['paper'],
 				link: paperPath(paper),
+			})),
+			...(await getBooks()).filter(hasPage).map((book) => ({
+				title: `Notes on ${book.data.title}`,
+				description: book.data.take,
+				pubDate: book.data.pubDate!,
+				categories: ['book'],
+				link: bookPath(book),
 			})),
 		].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf()),
 	});

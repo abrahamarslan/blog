@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { AUTHOR, SITE_DESCRIPTION, TAGLINE } from '../../consts';
+import { STATUS, authorsOf, getBooks, hasPage } from '../../lib/books';
 import { drawCard } from '../../lib/card';
 import { describeKind, getPapers } from '../../lib/papers';
 import { drawingNumber, getPosts, revisions } from '../../lib/posts';
@@ -33,8 +34,20 @@ export const getStaticPaths = (async () => {
 			},
 		};
 	});
+	const books = (await getBooks()).filter(hasPage).map((book) => {
+		const { ref, title, take, status, score } = book.data;
+		return {
+			params: { slug: `books/${book.id}` },
+			props: {
+				label: [ref, authorsOf(book, 2).toUpperCase(), score === undefined ? STATUS[status].toUpperCase() : `${score}/10`].filter(Boolean).join(' · '),
+				title,
+				description: take ?? `Notes on the book by ${authorsOf(book, 3)}.`,
+				note: `Notes by ${AUTHOR}`,
+			},
+		};
+	});
 	const site = { label: 'TECHBLUEPRINT', title: TAGLINE, description: SITE_DESCRIPTION, note: AUTHOR };
-	return [...posts, ...papers, { params: { slug: 'site' }, props: site }];
+	return [...posts, ...papers, ...books, { params: { slug: 'site' }, props: site }];
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props }) =>

@@ -1,0 +1,36 @@
+---
+import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, readSoFar } from '../lib/books';
+
+interface Props {
+	book: Book;
+	hatch: string;
+}
+
+const { book, hatch } = Astro.props;
+const { title, status, score, finished, tag, topic, take, draft } = book.data;
+const when = finished ? finishedOn(finished, 'month') : status === 'reading' && book.data.progress ? `${Math.round(readSoFar(book) * 100)}% read` : '';
+---
+
+{/* One set of parts for both looks: books.css sets them out as a line of a list or as a card. */}
+<li class="bp-book" data-status={status}>
+	<i class="bp-hatch" style={hatch} aria-hidden="true"></i>
+	<div class="name">
+		{
+			hasPage(book) ? (
+				<a href={bookPath(book)} dir="auto">
+					{title}
+				</a>
+			) : (
+				<b dir="auto">{title}</b>
+			)
+		}
+		<p class="by" dir="auto">{authorsOf(book, 3)}{draft && <strong> · Draft</strong>}</p>
+	</div>
+	{take && <p class="take">{take}</p>}
+	<p class="topic">{tag ?? topic}</p>
+	<p class="when">{when}</p>
+	<p class="verdict">
+		<span>{STATUS[status]}</span>
+		{score !== undefined && <b>{score}<span class="sr-only"> out of 10</span></b>}
+	</p>
+</li>

@@ -1,10 +1,11 @@
 ---
-import { books } from '../books';
 import PageHeader from '../components/PageHeader.astro';
 import Portrait from '../components/Portrait.astro';
 import { AUTHOR, EMAILS, PROFILES } from '../consts';
 import Base from '../layouts/Base.astro';
+import { getBooks } from '../lib/books';
 
+const books = await getBooks();
 const intro = `I’m ${AUTHOR}, a strategist and tech architect.`;
 ---
 
@@ -40,11 +41,11 @@ const intro = `I’m ${AUTHOR}, a strategist and tech architect.`;
 		{
 			books.length > 0 && (
 				<p>
-					I also keep a short list of{' '}
+					I also keep a{' '}
 					<a class="bp-link" href="/books/">
-						books that changed how I decide
+						shelf of books
 					</a>
-					.
+					, with what each one changed and the ones I put down.
 				</p>
 			)
 		}

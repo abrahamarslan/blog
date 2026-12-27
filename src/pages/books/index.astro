@@ -1,0 +1,234 @@
+---
+import Left from 'lucide-static/icons/chevron-left.svg';
+import Right from 'lucide-static/icons/chevron-right.svg';
+import BookRow from '../../components/BookRow.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Slider from '../../components/Slider.astro';
+import { GOODREADS_URL } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { STATUS, authorsOf, bookPath, getBooks, hasPage, hatchesOf, plural, readSoFar, shelfRecord } from '../../lib/books';
+
+const intro = 'What I’ve read, what each one changed, and the ones I put down.';
+const books = await getBooks();
+const hatchOf = hatchesOf(books);
+const records = books.map((book) => shelfRecord(book, hatchOf(book.data.topic)));
+const reading = books.filter(({ data }) => data.status === 'reading');
+const count = (test: (book: (typeof books)[number]) => boolean) => books.filter(test).length;
+const verdicts = Object.entries(STATUS)
+	.map(([status, name]) => ({ status, name, total: count(({ data }) => data.status === status) }))
+	.filter(({ total }) => total > 0);
+const topics = [...new Set(books.map(({ data }) => data.topic))].sort().map((topic) => ({ topic, total: count(({ data }) => data.topic === topic) }));
+// Searching only helps once there's something to search.
+const many = books.length > 3;
+const icon = { width: 18, height: 18 } as const;
+const key = [
+	['Thicker', 'more pages'],
+	['Taller', 'a higher score'],
+	['Solid', 'essential'],
+	['Dashed', 'reading, filled to where I am'],
+	['Dotted', 'queued'],
+	['Hatched', 'didn’t finish'],
+];
+---
+
+<Base title="Books" description={intro}>
+	<PageHeader title="Books" intro={intro} />
+	{
+		books.length === 0 && (
+			<p>
+				The shelf is on its way. Until then, you can find me on{' '}
+				<a class="bp-link" href={GOODREADS_URL}>
+					Goodreads
+				</a>
+				.
+			</p>
+		)
+	}
+	{
+		reading.length > 0 && (
+			<section class="bp-desk" aria-labelledby="desk">
+				<h2 id="desk">On the desk</h2>
+				<Slider>
+					<ul>
+						{reading.map((book) => (
+							<li>
+								<div>
+									{hasPage(book) ? (
+										<a href={bookPath(book)} dir="auto">
+											{book.data.title}
+										</a>
+									) : (
+										<b dir="auto">{book.data.title}</b>
+									)}
+									<p>{authorsOf(book, 2)}</p>
+								</div>
+								{book.data.progress && (
+									<p class="far">
+										<i class="bp-progress" style={`--p:${readSoFar(book) * 100}%`} aria-hidden="true" />
+										{book.data.progress.unit} {book.data.progress.at} of {book.data.progress.of}
+									</p>
+								)}
+							</li>
+						))}
+					</ul>
+				</Slider>
+			</section>
+		)
+	}
+	{
+		books.length > 0 && (
+			<div class="bp-library">
+				<script is:inline type="application/json" data-records set:html={JSON.stringify(records).replaceAll('<', '\\u003c')} />
+				<div class="bp-filters bp-finder needs-script" hidden={!many}>
+					<Slider class="kinds">
+						<div role="group" aria-label="Verdict">
+							<button type="button" aria-pressed="true" data-status="">
+								All <span data-n>{books.length}</span>
+							</button>
+							{verdicts.map(({ status, name, total }) => (
+								<button type="button" aria-pressed="false" data-status={status}>
+									{name} <span data-n>{total}</span>
+								</button>
+							))}
+						</div>
+					</Slider>
+					<div class="find">
+						<input type="search" placeholder="Title, author, topic or ISBN" aria-label="Search books" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+						<label>
+							<span>Arrange by</span>
+							<span class="pick">
+								<select data-sort>
+									<option value="finished">Date read</option>
+									<option value="score">Score</option>
+									<option value="topic">Topic</option>
+									<option value="title">Title</option>
+									<option value="author">Author</option>
+								</select>
+							</span>
+						</label>
+					</div>
+					<Slider class="kinds topics">
+						<div role="group" aria-label="Topic">
+							<button type="button" aria-pressed="true" data-topic="">
+								Every topic
+							</button>
+							{topics.map(({ topic, total }) => (
+								<button type="button" aria-pressed="false" data-topic={topic}>
+									<i class="bp-hatch" style={hatchOf(topic)} aria-hidden="true" />
+									{topic} <span data-n>{total}</span>
+								</button>
+							))}
+						</div>
+					</Slider>
+					<div class="result">
+						<p role="status" data-result>
+							{plural(books.length, 'book')} on the shelf
+						</p>
+						<button class="bp-link" type="button" data-clear hidden>
+							Clear filters
+						</button>
+						<label>
+							<input type="checkbox" data-noted /> Only with notes
+						</label>
+					</div>
+				</div>
+
+				<section class="bp-shelf needs-script" aria-label="Bookshelf">
+					<div class="bar">
+						<p data-where />
+						<div>
+							<button type="button" data-way="back" aria-label="Slide the shelf back">
+								<Left {...icon} aria-hidden="true" />
+							</button>
+							<button type="button" data-way="on" aria-label="Slide the shelf forward">
+								<Right {...icon} aria-hidden="true" />
+							</button>
+						</div>
+					</div>
+					<div class="stage" tabindex="-1">
+						<div class="run" role="group" aria-label="Books. Use the arrow keys to move between them." />
+					</div>
+					<div class="scale" role="slider" tabindex="0" aria-label="Position on the shelf" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+						<div>
+							<svg aria-hidden="true">
+								<path class="plain" />
+								<path class="rest" />
+								<path class="best" />
+							</svg>
+							<div class="window" />
+							<div class="marks" aria-hidden="true" />
+							<div class="tag" hidden />
+						</div>
+					</div>
+					<div class="inspect" />
+				</section>
+				<Slider class="bp-shelf-key needs-script">
+					<ul aria-label="How to read the shelf">
+						{key.map(([look, meaning]) => (
+							<li>
+								<b>{look}</b> {meaning}
+							</li>
+						))}
+					</ul>
+				</Slider>
+
+				<section class="bp-catalogue" aria-labelledby="catalogue">
+					<div class="head">
+						<h2 class="type-section" id="catalogue">
+							Catalogue
+						</h2>
+						<div class="look needs-script" role="group" aria-label="Show as">
+							<button type="button" data-to-look="list" aria-pressed="true">
+								List
+							</button>
+							<button type="button" data-to-look="cards" aria-pressed="false">
+								Cards
+							</button>
+						</div>
+					</div>
+					<ol class="bp-books" data-look="list" role="list">
+						{books.map((book) => (
+							<BookRow book={book} hatch={hatchOf(book.data.topic)} />
+						))}
+					</ol>
+				</section>
+				<nav class="bp-pager" aria-label="Catalogue pages" hidden>
+					<p data-range />
+					<div>
+						<button type="button" data-way="back" aria-label="Previous page">
+							<Left {...icon} aria-hidden="true" />
+						</button>
+						<span data-pages />
+						<button type="button" data-way="on" aria-label="Next page">
+							<Right {...icon} aria-hidden="true" />
+						</button>
+					</div>
+				</nav>
+
+				<details class="bp-policy">
+					<summary>How I score</summary>
+					<div>
+						<dl>
+							<dt>9–10</dt>
+							<dd>Essential. It changed how I think or work.</dd>
+							<dt>8</dt>
+							<dd>Recommended. Worth owning.</dd>
+							<dt>6–7</dt>
+							<dd>Selective. Some chapters are strong, so read those.</dd>
+							<dt>5 or less</dt>
+							<dd>Not for me. If I stopped early, the reason is inside.</dd>
+						</dl>
+						<p>
+							A book I’m still reading has no score. A book I gave up on stays on the shelf. Links to books
+							earn me nothing.
+						</p>
+					</div>
+				</details>
+			</div>
+		)
+	}
+	<script>
+		import '../../scripts/books';
+		import '../../scripts/slider';
+	</script>
+</Base>

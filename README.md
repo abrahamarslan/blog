@@ -32,7 +32,7 @@ draft: true                 # optional; hides the post from builds
 ---
 ```
 
-The site name, tagline and links are in `src/consts.ts`. The book list is in `src/books.ts`.
+The site name, tagline and links are in `src/consts.ts`.
 
 ## Add a paper
 
@@ -52,6 +52,21 @@ draft: true
 ```
 
 `src/content.config.ts` lists the rest: abstract, stages, claims, results, limits, publisher, DOI and so on. Any part you leave out is left off the page. Citations (BibTeX, RIS, IEEE, APA), the tags Google Scholar reads, and the share image are generated.
+
+## Add a book
+
+Create a Markdown file in `src/content/books/`. Only `ref`, `title` and `status` are needed, so a queued book takes four lines:
+
+```yaml
+---
+ref: BK-08
+title: The title
+authors: [Its Author]
+status: queued # essential, recommended, selective, read, reading, queued or dnf
+---
+```
+
+Once you've read it, add `score`, `finished`, `take`, `notes` and a `pubDate`, and write what it changed under the settings. The book then gets its own page. `src/content.config.ts` lists the rest, and anything you leave out is left off the page. The cover is drawn from the title and page count, unless you give it a `cover` image. An ISBN with a mistake in it stops the build.
 
 ## Design
 

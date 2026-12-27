@@ -12,15 +12,17 @@ interface Props {
 	by?: string;
 	number?: string;
 	/** What the number is called. */
-	label?: 'Drawing' | 'Paper';
+	label?: 'Drawing' | 'Paper' | 'Book';
+	/** What it's called when shared, if that isn't its title. */
+	share?: string;
 }
 
-const { entry, title, by = AUTHOR, number, label = 'Drawing' } = Astro.props;
+const { entry, title, by = AUTHOR, number, label = 'Drawing', share = title } = Astro.props;
 const history = revisions(entry);
 const [latest] = history;
 ---
 
-<section class="bp-title-block" aria-label={label === 'Paper' ? 'About this paper' : 'About this post'}>
+<section class="bp-title-block" aria-label={`About this ${label === 'Drawing' ? 'post' : label.toLowerCase()}`}>
 	{
 		history.length > 1 && (
 			<table>
@@ -55,5 +57,5 @@ const [latest] = history;
 		<div class="date"><dt>Date</dt><dd class="num"><FormattedDate date={latest.date} /></dd></div>
 		<div class="rev"><dt>Rev</dt><dd>{latest.letter}</dd></div>
 	</dl>
-	<ShareRow title={title} />
+	<ShareRow title={share} />
 </section>

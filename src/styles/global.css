@@ -4,6 +4,7 @@
 @import './icons.css';
 @import './blueprint.css';
 @import './papers.css';
+@import './books.css';
 @import './sheet.css';
 @plugin '@tailwindcss/typography';
 
