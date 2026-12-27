@@ -1,5 +1,6 @@
 ---
 import BookCover from '../components/BookCover.astro';
+import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
 import SectionNav from '../components/SectionNav.astro';
@@ -10,6 +11,7 @@ import { CARD } from '../lib/card';
 import { checkMath } from '../lib/math';
 import { revisions } from '../lib/posts';
 import { readSections } from '../lib/sections';
+import { tagsOf } from '../lib/tags';
 import Base from './Base.astro';
 
 interface Props {
@@ -21,6 +23,7 @@ const { book, books } = Astro.props;
 const { data } = book;
 const { ref, title, subtitle, authors, status, score, finished, progress, stopped, notes, isbn } = data;
 const entry = { data: { pubDate: data.pubDate!, revisions: data.revisions } };
+const tags = await tagsOf(book);
 const history = revisions(entry);
 const url = new URL(bookPath(book), Astro.site).href;
 const hatch = hatchesOf(books)(data.topic);
@@ -85,6 +88,7 @@ const schema = {
 				<p class="mt-4"><span class="bp-seal" data-verdict={status}>{STATUS[status]}</span></p>
 			</div>
 		</header>
+		<Hashtags tags={tags} class="mt-6" />
 		{update && <p class="update" set:html={inline(update)} />}
 		<dl class="numbers">
 			{

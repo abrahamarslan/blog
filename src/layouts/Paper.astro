@@ -1,5 +1,6 @@
 ---
 import FormattedDate from '../components/FormattedDate.astro';
+import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
 import PaperAccess from '../components/PaperAccess.astro';
@@ -12,6 +13,7 @@ import { checkMath } from '../lib/math';
 import { type Paper, accessOf, describeKind, findPaper, paperPath, peopleOf, pdfOf } from '../lib/papers';
 import { getPosts, revisions } from '../lib/posts';
 import { readSections } from '../lib/sections';
+import { tagsOf } from '../lib/tags';
 import Base from './Base.astro';
 
 interface Props {
@@ -22,6 +24,7 @@ interface Props {
 const { paper, papers } = Astro.props;
 const { data } = paper;
 const { authors, places, notes } = peopleOf(paper);
+const tags = await tagsOf(paper);
 const [latest] = revisions(paper);
 const { html, minutes, sections } = readSections(await Astro.slots.render('default'));
 const url = new URL(paperPath(paper), Astro.site).href;
@@ -53,7 +56,7 @@ const meta = [
 	]),
 	['publication_date', day.replaceAll('-', '/')],
 	[venueTag, venueTag && accessOf(paper) !== 'review' && data.venue],
-	['keywords', data.topic],
+	['keywords', [data.topic, ...tags].filter(Boolean).join('; ')],
 	['doi', data.doi],
 	['pdf_url', pdf?.href && new URL(pdf.href, Astro.site).href],
 	['abstract_html_url', url],
@@ -123,6 +126,7 @@ const schema = {
 					</p>
 				)
 			}
+			<Hashtags tags={tags} class="mt-5" />
 		</header>
 		{
 			current && (

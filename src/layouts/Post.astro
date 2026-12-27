@@ -1,10 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import FormattedDate from '../components/FormattedDate.astro';
+import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
 import SectionNav from '../components/SectionNav.astro';
-import Tag from '../components/Tag.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
@@ -12,6 +12,7 @@ import { checkMath } from '../lib/math';
 import { type Post, drawingNumber, revisions } from '../lib/posts';
 import { getPapers, paperPath } from '../lib/papers';
 import { readSections } from '../lib/sections';
+import { tagsOf } from '../lib/tags';
 import Base from './Base.astro';
 
 interface Props {
@@ -19,8 +20,9 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, heroImage, tags, draft } = post.data;
+const { title, description, heroImage, draft } = post.data;
 const [latest] = revisions(post);
+const tags = await tagsOf(post);
 const look = post.data.sectionNav ?? SECTION_NAV;
 const { html, minutes, sections } = readSections(await Astro.slots.render('default'));
 const facts = [drawingNumber(post), `Rev ${latest.letter}`].filter(Boolean);
@@ -40,17 +42,7 @@ const paper = (await getPapers()).find(({ data }) => data.post === post.id && !d
 			</p>
 			<h1 class="type-title mt-2">{title}</h1>
 			<p class="type-lede mt-3">{description}</p>
-			{
-				tags.length > 0 && (
-					<ul class="mt-5 flex flex-wrap gap-2 print:hidden">
-						{tags.map((tag) => (
-							<li>
-								<Tag tag={tag} />
-							</li>
-						))}
-					</ul>
-				)
-			}
+			<Hashtags tags={tags} class="mt-5" />
 		</header>
 		{heroImage && <Image class="mt-10" width={1248} src={heroImage} alt="" />}
 		<div class="relative mt-10 border-t border-border pt-8">

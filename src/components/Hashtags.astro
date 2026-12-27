@@ -1,0 +1,32 @@
+---
+import { tagPath } from '../lib/hashtags';
+import Slider from './Slider.astro';
+
+interface Props {
+	tags: string[];
+	/** What the row is, for screen readers. */
+	label?: string;
+	class?: string;
+}
+
+const { tags, label = 'Hashtags' } = Astro.props;
+---
+
+{
+	tags.length > 0 && (
+		<Slider class:list={['bp-hashtags', Astro.props.class]}>
+			<ul aria-label={label}>
+				{tags.map((tag) => (
+					<li>
+						<a href={tagPath(tag)} rel="tag" dir="auto">
+							<span>#</span>{tag}
+						</a>
+					</li>
+				))}
+			</ul>
+		</Slider>
+	)
+}
+<script>
+	import '../scripts/slider';
+</script>

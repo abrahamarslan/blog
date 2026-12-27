@@ -1,25 +1,26 @@
 ---
 import PageHeader from '../../components/PageHeader.astro';
-import Tag from '../../components/Tag.astro';
 import Base from '../../layouts/Base.astro';
-import { getPosts } from '../../lib/posts';
+import { tagPath } from '../../lib/hashtags';
+import { countTags, describeCount, getTagged } from '../../lib/tags';
 
-const counts = new Map<string, number>();
-for (const { data } of await getPosts()) {
-	for (const tag of new Set(data.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-}
-const tags = [...counts].sort(([a], [b]) => a.localeCompare(b));
-const intro = 'Browse posts by topic.';
+const all = await getTagged();
+const tags = countTags(all).map(([tag]) => ({ tag, count: describeCount(all.filter((item) => item.tags.includes(tag))) }));
+const intro = 'Pick a subject. Each one gathers its posts, papers and books.';
 ---
 
 <Base title="Tags" description={intro}>
 	<PageHeader title="Tags" intro={intro} />
-	{tags.length === 0 && <p>No tags yet.</p>}
-	<ul class="flex flex-wrap gap-2">
+	{tags.length === 0 && <p>No hashtags yet.</p>}
+	<ul class="bp-tag-index">
 		{
-			tags.map(([tag, count]) => (
+			tags.map(({ tag, count }) => (
 				<li>
-					<Tag tag={tag} count={count} />
+					<a href={tagPath(tag)}>
+						<b dir="auto">#{tag}</b>
+						<i aria-hidden="true" />
+						<span>{count}</span>
+					</a>
 				</li>
 			))
 		}

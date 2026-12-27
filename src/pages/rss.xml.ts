@@ -3,7 +3,10 @@ import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { bookPath, getBooks, hasPage } from '../lib/books';
 import { getPapers, paperPath } from '../lib/papers';
+import { tagsOf } from '../lib/tags';
 import { getPosts } from '../lib/posts';
+
+const withTags = <T extends Parameters<typeof tagsOf>[0]>(entries: T[]) => Promise.all(entries.map(async (entry) => ({ entry, tags: await tagsOf(entry) })));
 
 export async function GET(context: APIContext) {
 	const posts = await getPosts();
@@ -14,25 +17,25 @@ export async function GET(context: APIContext) {
 		xmlns: { atom: 'http://www.w3.org/2005/Atom' },
 		customData: `<language>en</language><atom:link href="${new URL('/rss.xml', context.site)}" rel="self" type="application/rss+xml"/>`,
 		items: [
-			...posts.map(({ id, data }) => ({
+			...(await withTags(posts)).map(({ entry: { id, data }, tags }) => ({
 				title: data.title,
 				description: data.description,
 				pubDate: data.pubDate,
-				categories: data.tags,
+				categories: tags,
 				link: `/blog/${id}/`,
 			})),
-			...(await getPapers()).map((paper) => ({
+			...(await withTags(await getPapers())).map(({ entry: paper, tags }) => ({
 				title: paper.data.title,
 				description: paper.data.description,
 				pubDate: paper.data.pubDate,
-				categories: ['paper'],
+				categories: ['paper', ...tags],
 				link: paperPath(paper),
 			})),
-			...(await getBooks()).filter(hasPage).map((book) => ({
+			...(await withTags((await getBooks()).filter(hasPage))).map(({ entry: book, tags }) => ({
 				title: `Notes on ${book.data.title}`,
 				description: book.data.take,
 				pubDate: book.data.pubDate!,
-				categories: ['book'],
+				categories: ['book', ...tags],
 				link: bookPath(book),
 			})),
 		].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf()),

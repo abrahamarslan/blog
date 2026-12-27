@@ -2,6 +2,18 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { AUTHOR, SECTION_NAV_STYLES } from './consts';
+import { isSlug, slugOf } from './lib/hashtags';
+
+// Written any way you like: design, "Risk management" or "#ai". Typing #design in the text does the same.
+const tags = z
+	.array(
+		z
+			.string()
+			.transform(slugOf)
+			.refine(isSlug, 'A hashtag is letters, numbers and hyphens, with at least one letter.'),
+	)
+	.default([])
+	.transform((names) => [...new Set(names)]);
 
 const blog = defineCollection({
 	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
@@ -15,8 +27,7 @@ const blog = defineCollection({
 			// Corrections after publishing, oldest first. Each one moves the post on a letter.
 			revisions: z.array(z.object({ date: z.coerce.date(), change: z.string() })).default([]),
 			heroImage: z.optional(image()),
-			// Lowercase, hyphenated tags, so each one is a safe URL segment.
-			tags: z.array(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)).default([]),
+			tags,
 			// Overrides SECTION_NAV in consts.ts for this post.
 			sectionNav: z.enum(SECTION_NAV_STYLES).optional(),
 			// Drafts show in `npm run dev` and are left out of builds.
@@ -42,6 +53,7 @@ const papers = defineCollection({
 		kind: z.enum(['thesis', 'conference', 'journal', 'preprint', 'report', 'note']),
 		// The field, in a word or two, such as Legal NLP.
 		topic: z.string().optional(),
+		tags,
 		// The school, proceedings, journal or institution, written as it should be cited.
 		venue: z.string().optional(),
 		// For a thesis, such as M.Tech or PhD.
@@ -143,6 +155,8 @@ const books = defineCollection({
 				// The shelf it belongs on, such as Engineering, and optionally something narrower.
 				topic: z.string().default('Other'),
 				tag: z.string().optional(),
+				// Hashtags, which it shares with posts and papers.
+				tags,
 				pages: z.number().int().positive().optional(),
 				edition: z.string().optional(),
 				isbn: isbn.optional(),

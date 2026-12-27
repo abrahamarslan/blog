@@ -1,30 +1,16 @@
 ---
 import type { Post } from '../lib/posts';
-import Arrow from './Arrow.astro';
-import FormattedDate from './FormattedDate.astro';
+import { tagsOf } from '../lib/tags';
+import EntryCard from './EntryCard.astro';
 
 interface Props {
 	post: Post;
-	/** Heading level, one below the section the card sits in. */
 	as?: 'h2' | 'h3';
 	year?: boolean;
 }
 
-const { post, as: Heading = 'h3', year } = Astro.props;
+const { post, as, year } = Astro.props;
 const { title, description, pubDate, draft } = post.data;
 ---
 
-<a
-	href={`/blog/${post.id}/`}
-	class="drafted group flex items-center gap-5 border border-border bg-surface px-5 py-4 transition-colors duration-300 hover:border-transparent"
->
-	<div class="min-w-0 flex-1">
-		<Heading class="type-card">{title}</Heading>
-		<p class="mt-1 line-clamp-2 text-muted">{description}</p>
-		<p class="type-meta bp-facts mt-2">
-			<FormattedDate date={pubDate} year={year} />
-			{draft && <strong>Draft</strong>}
-		</p>
-	</div>
-	<span class="text-muted transition-colors duration-300 group-hover:text-link"><Arrow /></span>
-</a>
+<EntryCard href={`/blog/${post.id}/`} {title} {description} date={pubDate} tags={await tagsOf(post)} {draft} {as} {year} />

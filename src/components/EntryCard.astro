@@ -1,0 +1,48 @@
+---
+import { tagPath } from '../lib/hashtags';
+import Arrow from './Arrow.astro';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	href: string;
+	title: string;
+	description?: string;
+	date: Date;
+	tags: string[];
+	/** What it is, when that isn't clear from the page. */
+	label?: string;
+	draft?: boolean;
+	/** Heading level, one below the section the card sits in. */
+	as?: 'h2' | 'h3';
+	year?: boolean;
+}
+
+const { href, title, description, date, tags, label, draft, as: Heading = 'h3', year } = Astro.props;
+---
+
+{/* The title's link covers the whole card, and the hashtags sit above it. */}
+<div class="entry drafted group border border-border bg-surface transition-colors duration-300 hover:border-transparent">
+	<div class="min-w-0 flex-1">
+		<Heading class="type-card"><a href={href} dir="auto">{title}</a></Heading>
+		{description && <p class="mt-1 line-clamp-2 text-muted">{description}</p>}
+		<p class="type-meta bp-facts mt-2">
+			{label && <span>{label}</span>}
+			<FormattedDate date={date} year={year} />
+			{draft && <strong>Draft</strong>}
+		</p>
+		{
+			tags.length > 0 && (
+				<ul class="hashes" aria-label="Hashtags">
+					{tags.slice(0, 3).map((tag) => (
+						<li>
+							<a href={tagPath(tag)} rel="tag" dir="auto">
+								#{tag}
+							</a>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</div>
+	<span class="text-muted transition-colors duration-300 group-hover:text-link"><Arrow /></span>
+</div>

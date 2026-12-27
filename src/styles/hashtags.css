@@ -1,0 +1,146 @@
+/* Hashtags: in a sentence, in a row under a title, on a card, and in the index. */
+.bp-hash {
+	overflow-wrap: anywhere;
+}
+
+/* The row under a title. One line, which slides when it's too long. */
+.bp-hashtags {
+	& ul {
+		display: flex;
+		gap: 0.5rem;
+		width: max-content;
+		/* Room for the focus outline, which the track would cut off. */
+		padding: 3px;
+	}
+	&.bp-slider {
+		margin-inline: -3px;
+	}
+	& li a {
+		display: flex;
+		align-items: center;
+		min-height: 2.25rem;
+		padding: 0 0.75rem;
+		border: 1px solid var(--border);
+		color: var(--primary);
+		background: var(--surface);
+		font: 500 0.875rem/1 var(--font-code);
+		white-space: nowrap;
+		cursor: var(--cur-dart, pointer);
+		transition:
+			color 200ms,
+			border-color 200ms;
+		& span {
+			color: var(--muted);
+			transition: color 200ms;
+		}
+		&:hover {
+			border-color: var(--link);
+			color: var(--link);
+			& span {
+				color: var(--link);
+			}
+		}
+		@media (pointer: coarse) {
+			min-height: 2.75rem;
+		}
+	}
+	@media print {
+		display: none;
+	}
+}
+
+/* ---------- Cards ---------- */
+.entry {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	padding: 1rem 1.25rem;
+	/* Focus shows around the card, because that's what the title opens. */
+	&:has(.type-card a:focus-visible) {
+		outline: 2px solid var(--link);
+		outline-offset: 3px;
+	}
+	& .type-card a {
+		cursor: var(--cur-dart, pointer);
+		outline: none;
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+		}
+	}
+	& .hashes {
+		position: relative;
+		display: flex;
+		gap: 0 1.25rem;
+		width: fit-content;
+		max-width: 100%;
+		margin: 0.35rem 0 -0.4rem;
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		& a {
+			display: block;
+			padding-block: 0.45rem;
+			color: var(--link);
+			font: 400 0.8125rem/1.4 var(--font-code);
+			white-space: nowrap;
+			text-underline-offset: 0.3em;
+			cursor: var(--cur-dart, pointer);
+			&:hover {
+				text-decoration: underline;
+			}
+			&:focus-visible {
+				outline-offset: -2px;
+			}
+			@media (pointer: coarse) {
+				padding-block: 0.85rem;
+			}
+		}
+	}
+}
+
+/* ---------- The page for one ---------- */
+.bp-tagged h1 {
+	overflow-wrap: anywhere;
+}
+
+/* ---------- The index, set like a schedule on a drawing ---------- */
+.bp-tag-index {
+	border-top: 1px solid var(--line);
+	& li {
+		border-bottom: 1px solid var(--border);
+	}
+	& a {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		padding: 0.85rem 0.25rem;
+		cursor: var(--cur-dart, pointer);
+	}
+	& b {
+		min-width: 0;
+		color: var(--primary);
+		font: 500 1.0625rem/1.4 var(--font-code);
+		overflow-wrap: anywhere;
+	}
+	& i {
+		flex: 1;
+		min-width: 1rem;
+		border-bottom: 1px dotted var(--line);
+	}
+	& span {
+		flex: none;
+		max-width: 55%;
+		color: var(--muted);
+		font: 400 0.9375rem/1.4 var(--font-ui);
+	}
+	& a:hover {
+		& b {
+			color: var(--link);
+		}
+		& i {
+			border-bottom: 1px solid var(--link);
+		}
+	}
+}

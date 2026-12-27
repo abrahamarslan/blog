@@ -22,7 +22,7 @@ Add a `.md` or `.mdx` file to `src/content/blog/`. The filename becomes the URL:
 title: My post
 description: One sentence, shown in lists and link previews.
 pubDate: 2026-12-26
-tags: [architecture, web]   # optional; lowercase, hyphenated
+tags: [design, risk management] # optional; the same as typing #design in the text
 number: 2                   # optional; shows as TB-002. Never reuse one
 revisions:                  # optional; corrections, oldest first
   - date: 2027-01-05
@@ -31,6 +31,14 @@ heroImage: ./my-image.jpg   # optional; relative to the post
 draft: true                 # optional; hides the post from builds
 ---
 ```
+
+### Hashtags
+
+Type `#design` anywhere in a post, a paper or a book's review, and it links to `/tags/design/`, which lists everything with that hashtag. Listing it under `tags` in the settings does the same without showing it in the text.
+
+- Capitals don't matter, and `#risk_management`, `#risk-management` and `risk management` are the same one.
+- Headings, code, links and formulas are left alone, and so are `#1` and colors such as `#fff`.
+- `\#design` keeps that word plain in the whole file. In quoted settings, YAML needs `\\#design`.
 
 The site name, tagline and links are in `src/consts.ts`.
 

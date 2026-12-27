@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 import { codeSheet } from './src/lib/code-sheet';
+import { hashtagPlugin } from './src/lib/hashtags';
 import { mathPlugin } from './src/lib/math';
 
 export default defineConfig({
@@ -13,7 +14,7 @@ export default defineConfig({
 	integrations: [mdx(), sitemap()],
 	vite: { plugins: [tailwindcss()] },
 	markdown: {
-		processor: satteri({ features: { math: true }, mdastPlugins: [mathPlugin] }),
+		processor: satteri({ features: { math: true }, mdastPlugins: [mathPlugin, hashtagPlugin] }),
 		shikiConfig: {
 			themes: { light: 'github-light', dark: 'github-dark' },
 			// Emit both palettes as CSS variables; global.css picks one with light-dark().
