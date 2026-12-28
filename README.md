@@ -40,6 +40,27 @@ Type `#design` anywhere in a post, a paper or a book's review, and it links to `
 - Headings, code, links and formulas are left alone, and so are `#1` and colors such as `#fff`.
 - `\#design` keeps that word plain in the whole file. In quoted settings, YAML needs `\\#design`.
 
+### Recipe tables
+
+For a process where things join in along the way. What goes in is on the left, and each step stands beside everything it uses. Name what goes into each step, and the rows and columns are worked out:
+
+````md
+```recipe title="Brownies"
+! Heat the oven | 175 °C
+
+melt | low heat
++ Butter | 115 g
++ Chocolate | 115 g
+> Low, because chocolate burns before it looks burnt.
+
+beat
++ melt
++ Sugar | 200 g
+```
+````
+
+A step starts after an empty line. `+` is something that goes into it, or an earlier step by its name. `>` says why, `!` is for before you start, and ` | ` sets off a detail. A mistake shows on the page while you write and stops the build. `RECIPES` in `src/consts.ts` turns off ticking things off. The code is in `src/lib/recipes.ts`.
+
 The site name, tagline and links are in `src/consts.ts`.
 
 ## Add a paper
@@ -93,6 +114,17 @@ This puts a smaller copy in `assets/images/` and writes `src/content/images/cana
 
 The globe is drawn in the browser from [Natural Earth](https://www.naturalearthdata.com/)'s public domain maps, in `src/data/globe.json`. No map service is involved.
 
+## Links
+
+Rest a mouse on a link in a post, a paper or a review, and a small card says where it goes. There's nothing to do for links inside the site.
+
+For other sites, the title, a sentence and a picture are collected while the dev server runs, or just before a build, and kept in `src/data/links.json` and `assets/links/`. Commit them with the post. A reader's browser never asks the other site for anything, and the cards load after everything else on the page.
+
+- To change what a card says, edit it in `src/data/links.json`. It stays as you wrote it. `false` in place of an entry means no card.
+- Some sites refuse. The dev server says which, and you can write that card yourself.
+- `npm run links` tries the failed ones again and forgets links you no longer use.
+- `LINK_CARDS` in `src/consts.ts` turns the cards off, leaves out pictures, or changes how long the mouse has to rest.
+
 ## Design
 
 - Colors and fonts are theme tokens in `src/styles/tokens.css`. Use them through Tailwind (`text-muted`, `bg-surface`, `font-body`): each color already handles light and dark.
@@ -111,6 +143,12 @@ The globe is drawn in the browser from [Natural Earth](https://www.naturalearthd
 - `Z` shows a page at half size and `Shift + Z` fits all of it on the screen, with a button for each section. Click a spot to land on it, or a section's name for its start. `SCALE` turns that off, or only its button in the footer.
 - There are two easter eggs: `src/scripts/blue-sheet.ts` and `src/scripts/plotter.ts`. `PLOTTER` in `src/consts.ts` turns the second one off or changes how long each drawing stays.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
+
+## Speed
+
+- `global.css` is on every page, so it only holds what most pages use. The styles for papers, books and pictures are imported by the pages that need them.
+- Parts most readers never open, such as the picture viewer, the plotter and the list of shortcuts, bring their own styles when they load: `import css from '….css?inline'` and `wear(css)`.
+- While the mouse is on a link, the browser gets that page ready, so it opens at once. `NEXT_PAGE_READY` in `src/consts.ts` turns that off.
 
 ## Sharing and feeds
 

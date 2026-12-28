@@ -5,6 +5,7 @@ import Slider from '../../components/Slider.astro';
 import { EMAILS } from '../../consts';
 import Base from '../../layouts/Base.astro';
 import { KIND_FILTERS, accessOf, getPapers } from '../../lib/papers';
+import '../../styles/papers.css';
 
 const intro = 'My research, with the short version of each paper, the PDF, and how to cite it.';
 const papers = await getPapers();

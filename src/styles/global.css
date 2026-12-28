@@ -4,12 +4,8 @@
 @import './icons.css';
 @import './blueprint.css';
 @import './math.css';
-@import './papers.css';
-@import './books.css';
-@import './images.css';
 @import './hashtags.css';
 @import './sheet.css';
-@import './legend.css';
 @plugin '@tailwindcss/typography';
 
 /* Expose the theme as Tailwind utilities (text-muted, bg-surface, font-body) and drop the
@@ -57,22 +53,22 @@
 }
 
 /* The logo files follow the system setting; these make inline logos follow the toggle too. */
-:root #word-tech {
+:root .word-tech {
 	fill: var(--text);
 }
-:root #word-blueprint {
+:root .word-blueprint {
 	color: var(--primary);
 }
-:root #internal-blueprint-lines {
+:root .internal-blueprint-lines {
 	stroke: var(--bg);
 }
-:root :is(#drafting-guides, #crosshairs) {
+:root :is(.drafting-guides, .crosshairs) {
 	stroke: var(--link);
 }
-:root #short-t {
+:root .short-t {
 	fill: light-dark(var(--primary), var(--text));
 }
-:root #short-b {
+:root .short-b {
 	fill: var(--link);
 }
 
@@ -246,4 +242,9 @@ article {
 }
 .astro-code span {
 	color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+
+/* The way in from the footer is only there when there are keys to press. */
+:root:not([data-hotkeys]) li:has(> a[href='#shortcuts']) {
+	display: none;
 }

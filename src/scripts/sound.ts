@@ -111,11 +111,13 @@ if (SOUND.button) {
 		true,
 	);
 	// The Back button can bring back a page from before it was switched.
-	addEventListener('pageshow', (e) => {
-		if (!e.persisted || on === read()) return;
+	const catchUp = () => {
+		if (on === read()) return;
 		on = read();
 		document.dispatchEvent(new Event('soundchange'));
-	});
+	};
+	addEventListener('pageshow', (e) => e.persisted && catchUp());
+	document.addEventListener('prerenderingchange', catchUp);
 	// Other tabs follow.
 	addEventListener('storage', ({ key }) => {
 		if (key !== 'sound') return;

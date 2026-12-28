@@ -1,0 +1,257 @@
+/* Pictures in a post, a paper or a review, and their thumbnails. The figures are built on the plates in
+   blueprint.css. */
+
+/* ---------- In a post ---------- */
+.bp-picture {
+	width: var(--w, auto);
+	max-width: 100%;
+	margin-inline: auto;
+	& a.shot {
+		position: relative;
+		display: block;
+		cursor: zoom-in;
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: 3px;
+		}
+	}
+	& img {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin: 0;
+	}
+	& figcaption span {
+		min-width: 0;
+		padding-block: 0.45rem;
+		overflow-wrap: anywhere;
+	}
+}
+/* A small sign that there's more to see. Touch screens have no hover, so there it always shows. */
+:is(.shot, .bp-one figure a) > i {
+	position: absolute;
+	right: 0.6rem;
+	bottom: 0.6rem;
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	border: 1px solid var(--line);
+	color: var(--link);
+	background: var(--surface);
+	pointer-events: none;
+	transition: opacity 160ms ease;
+	& svg {
+		width: 1rem;
+		height: 1rem;
+	}
+}
+@media (hover: hover) {
+	:is(.shot, .bp-one figure a):not(:hover, :focus-visible) > i {
+		opacity: 0;
+	}
+}
+/* Several on one line are one figure, and all the same height, whatever their shapes.
+   --fit is how tall they'd be if they shared the width exactly. When that's at least --least, each one's
+   width follows its shape and they fill the frame. When it isn't, --row jumps from nothing to a set
+   height, and the row slides. The jump is a tiny difference multiplied until it hits a limit. */
+.bp-set {
+	--least: 11.5rem;
+	container-type: inline-size;
+	/* Two tall ones don't need the whole column. */
+	max-width: min(100%, var(--sum) * 27rem);
+	overflow: visible;
+	& > * {
+		--fit: calc(100cqw / var(--sum));
+		--off: calc((var(--least) - var(--fit)) * 999);
+	}
+	& .track {
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
+		&::-webkit-scrollbar {
+			display: none;
+		}
+		& > div {
+			/* As tall as the widest allows, so it can be seen whole. */
+			--row: clamp(0px, var(--off), clamp(var(--least), 88cqw / var(--widest), 17rem));
+			display: flex;
+			gap: 1px;
+			background: var(--line);
+		}
+	}
+	& figure {
+		display: flex;
+		flex: var(--r) 0 min(var(--r) * var(--row), 88cqw);
+		flex-direction: column;
+		min-width: 0;
+		margin: 0;
+		counter-increment: bp-part;
+		background: var(--surface);
+		scroll-snap-align: start;
+	}
+	& .shot {
+		position: relative;
+		display: block;
+		flex: none;
+		&:focus-visible {
+			outline-offset: -4px;
+		}
+	}
+	& img {
+		aspect-ratio: var(--r);
+		min-height: var(--row);
+		/* A panorama on a phone loses its ends here, and has them back when it's opened. */
+		object-fit: cover;
+	}
+	& [data-whole] img {
+		object-fit: contain;
+	}
+	& figcaption {
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start !important;
+		gap: 0.1rem !important;
+		padding: 0.55rem 0.8rem 0.65rem;
+		line-height: 1.45;
+		&::before {
+			content: 'Fig ' counter(bp-fig, decimal-leading-zero) counter(bp-part, lower-alpha);
+			padding: 0;
+			border: 0;
+			line-height: 1.5;
+		}
+		& span {
+			padding: 0;
+		}
+	}
+	/* Where you are in the row, and a way along it. Only there when it slides. */
+	& .slide {
+		display: flex;
+		align-items: center;
+		height: clamp(0px, var(--off), 2.75rem);
+		overflow: hidden;
+		box-shadow: inset 0 1px var(--line);
+		& > div {
+			flex: 1;
+			height: 3px;
+			margin-inline: 0.85rem;
+			background: var(--border);
+		}
+		& i {
+			display: block;
+			width: calc(var(--seen, 0.5) * 100%);
+			height: 100%;
+			margin-left: calc(var(--at, 0) * (1 - var(--seen, 0.5)) * 100%);
+			background: var(--link);
+		}
+		& button {
+			display: grid;
+			flex: none;
+			place-items: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0;
+			border-left: 1px solid var(--line);
+			color: var(--link);
+			background: none;
+			cursor: var(--cur-dart, pointer);
+			-webkit-tap-highlight-color: transparent;
+			& svg {
+				width: 18px;
+				height: 18px;
+			}
+			@media (hover: hover) {
+				&:hover {
+					background: var(--tint);
+				}
+			}
+		}
+	}
+	&:not([data-back]) .back,
+	&:not([data-on]) .on {
+		color: var(--line);
+		cursor: default;
+	}
+	/* Nothing moves the buttons without scripts. The row still scrolls, so its own scrollbar comes back. */
+	@media (scripting: none) {
+		& .slide {
+			display: none;
+		}
+		& .track {
+			scrollbar-width: thin;
+		}
+	}
+}
+@media print {
+	.bp-set .track > div {
+		--row: 0px;
+		flex-wrap: wrap;
+		background: none;
+		& figure {
+			break-inside: avoid;
+			flex-basis: calc(var(--r) * 10rem);
+		}
+	}
+	:is(.bp-set .slide, .shot > i, .bp-one figure a > i) {
+		display: none !important;
+	}
+}
+
+/* ---------- Thumbnails ---------- */
+.bp-thumbs {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100% / 2 - 0.5rem), 1fr));
+	gap: 1.4rem 1rem;
+	font-family: var(--font-ui);
+	& li {
+		min-width: 0;
+	}
+	& a {
+		display: block;
+		color: var(--primary);
+		cursor: zoom-in;
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: 3px;
+		}
+	}
+	& a > span {
+		display: block;
+		aspect-ratio: 4 / 3;
+		border: 1px solid var(--border);
+		overflow: hidden;
+		transition: border-color 160ms ease;
+	}
+	& img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	/* Nothing may be cut off a drawing. */
+	& [data-kind='diagram'] img {
+		object-fit: contain;
+	}
+	& b {
+		display: block;
+		margin-top: 0.45rem;
+		font: 600 1rem/1.3 var(--font-ui);
+		overflow-wrap: anywhere;
+	}
+	& small {
+		display: block;
+		margin-top: 0.1rem;
+		color: var(--muted);
+		font-size: 0.875rem;
+		line-height: 1.4;
+	}
+	@media (hover: hover) {
+		& a:hover {
+			color: var(--link);
+			& > span {
+				border-color: var(--link);
+			}
+		}
+	}
+}

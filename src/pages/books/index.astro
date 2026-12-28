@@ -7,6 +7,8 @@ import Slider from '../../components/Slider.astro';
 import { GOODREADS_URL } from '../../consts';
 import Base from '../../layouts/Base.astro';
 import { STATUS, authorsOf, bookPath, getBooks, hasPage, hatchesOf, plural, readSoFar, shelfRecord } from '../../lib/books';
+import '../../styles/papers.css';
+import '../../styles/books.css';
 
 const intro = 'What I’ve read, what each one changed, and the ones I put down.';
 const books = await getBooks();

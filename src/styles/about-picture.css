@@ -1,0 +1,635 @@
+/* What's known about a picture, on its page and in the viewer. viewer.ts brings it along on other pages. */
+
+/* ---------- What's known about it ---------- */
+.bp-about {
+	color: var(--text);
+	font-family: var(--font-ui);
+	& .title {
+		color: var(--primary);
+		font: 700 1.5rem/1.15 var(--font-heading);
+		letter-spacing: -0.015em;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	& .facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1.1rem;
+		margin-top: 0.6rem;
+		color: var(--muted);
+		font-size: 0.9375rem;
+		line-height: 1.5rem;
+		& li {
+			display: inline-flex;
+			align-items: center;
+		}
+	}
+	/* The same size and place everywhere, so the words after them line up down the page. Lucide leaves
+	   room around a drawing, which would set it in from the edge. */
+	& :where(.facts, h3) svg {
+		flex: none;
+		margin: 0 0.5rem 0 -1.5px;
+		color: var(--link);
+	}
+	/* Bricolage's bold capitals sit a little higher in their line. */
+	& h3 svg {
+		margin-bottom: 1px;
+	}
+	& .caption {
+		margin-top: 0.8rem;
+		font: 400 1.0625rem/1.55 var(--font-body);
+		overflow-wrap: break-word;
+	}
+	& .credit {
+		margin-top: 0.5rem;
+		color: var(--muted);
+		font-size: 0.9375rem;
+	}
+	& .hashes {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1rem;
+		margin-top: 0.5rem;
+		& a {
+			display: inline-flex;
+			align-items: center;
+			min-height: 2rem;
+			color: var(--link);
+			font: 500 0.875rem/1.3 var(--font-code);
+			overflow-wrap: anywhere;
+			&:hover {
+				color: var(--primary);
+				text-decoration: underline;
+				text-underline-offset: 3px;
+			}
+		}
+		@media (pointer: coarse) {
+			& a {
+				min-height: 2.75rem;
+			}
+		}
+	}
+	& section {
+		margin-top: 1.75rem;
+	}
+	& h3 {
+		display: flex;
+		align-items: center;
+		margin-bottom: 0.5rem;
+		color: var(--strong);
+		font: 700 1rem/1.5rem var(--font-ui);
+	}
+	& h4 {
+		margin: 1rem 0 0.4rem;
+		color: var(--muted);
+		font: 500 0.9375rem/1.4 var(--font-ui);
+	}
+	& button {
+		cursor: var(--cur-dart, pointer);
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	& .marks {
+		border-top: 1px solid var(--border);
+		& li {
+			display: flex;
+			align-items: center;
+			border-bottom: 1px solid var(--border);
+		}
+		& button {
+			display: grid;
+			flex: 1;
+			grid-template-columns: 2rem minmax(0, 1fr);
+			align-items: center;
+			gap: 0.7rem;
+			min-height: 3rem;
+			padding: 0.5rem 0.4rem;
+			text-align: start;
+			&[aria-pressed='true'] {
+				background: var(--wash);
+			}
+		}
+		& i {
+			display: grid;
+			place-items: center;
+			width: 1.9rem;
+			height: 1.9rem;
+			border: 1.5px solid var(--primary);
+			color: var(--primary);
+			font: 700 0.8125rem/1 var(--font-ui);
+			&[data-who] {
+				border-radius: 50%;
+			}
+		}
+		& b {
+			display: block;
+			font: 600 1rem/1.3 var(--font-ui);
+		}
+		& small {
+			display: block;
+			color: var(--muted);
+			font-size: 0.9375rem;
+			line-height: 1.4;
+		}
+		& li > a {
+			display: grid;
+			place-items: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			color: var(--link);
+		}
+		@media (hover: hover) {
+			& :is(button, li > a):hover {
+				background: var(--tint);
+			}
+		}
+	}
+
+	& .spot {
+		margin-bottom: 0.6rem;
+		font-size: 0.9375rem;
+		line-height: 1.5;
+		& b {
+			display: block;
+			font-size: 1.0625rem;
+			font-weight: 600;
+		}
+		& span {
+			color: var(--muted);
+			font-variant-numeric: tabular-nums;
+		}
+	}
+	& .trips + .spot,
+	& .globe-place + .spot {
+		margin-top: 0.7rem;
+	}
+	/* Held open for the globe, which arrives when you scroll to it. */
+	& .globe-place {
+		height: 19rem;
+		border: 1px solid var(--line);
+		background: var(--surface);
+		&[hidden] {
+			display: none;
+		}
+	}
+	& .trips {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+		margin-top: 0.6rem;
+		& a {
+			display: flex;
+			align-items: center;
+			gap: 0.55rem;
+			min-width: 0;
+			padding: 0.5rem 0.7rem 0.55rem;
+			border: 1px solid var(--line);
+			color: var(--text);
+			background: var(--surface);
+			line-height: 1.35;
+			&:hover {
+				border-color: var(--link);
+			}
+		}
+		& svg {
+			flex: none;
+			color: var(--accent-ink);
+		}
+		& span {
+			flex: 1;
+			min-width: 0;
+		}
+		& [data-way='later'] {
+			text-align: end;
+		}
+		& b {
+			display: block;
+			overflow: hidden;
+			font-size: 0.9375rem;
+			font-weight: 600;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		& small {
+			display: block;
+			color: var(--muted);
+			font-size: 0.8125rem;
+		}
+	}
+	/* Small pictures that slide sideways. */
+	& .strip {
+		display: flex;
+		gap: 0.5rem;
+		padding: 3px;
+		margin-inline: -3px;
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: thin;
+		scrollbar-color: var(--border) transparent;
+		& li {
+			flex: none;
+		}
+		& img {
+			width: auto;
+			max-width: 9rem;
+			height: 4.75rem;
+			outline: 1px solid var(--line);
+			object-fit: contain;
+		}
+		& a {
+			display: block;
+			&:is(:hover, :focus-visible) {
+				outline: 2px solid var(--link);
+				outline-offset: 1px;
+			}
+		}
+	}
+
+	& .light {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.7rem 1.1rem;
+		& > svg {
+			flex: 0 1 9.5rem;
+			min-width: 8rem;
+		}
+		& p {
+			flex: 1 1 8.5rem;
+			font-size: 0.9375rem;
+			line-height: 1.5;
+			& b {
+				display: block;
+				font-size: 1.0625rem;
+				font-weight: 600;
+			}
+		}
+		& label {
+			display: flex;
+			flex: 1 1 100%;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0 1rem;
+			min-height: 2.75rem;
+		}
+		& input {
+			flex: 1 1 11rem;
+			min-width: 0;
+			height: 2rem;
+			accent-color: var(--primary);
+		}
+		& button {
+			min-height: 2.75rem;
+			color: var(--link);
+			font-size: 0.9375rem;
+			&:hover {
+				color: var(--primary);
+			}
+			&[hidden] {
+				display: none;
+			}
+		}
+		& .horizon {
+			fill: var(--surface);
+			stroke: var(--primary);
+			stroke-width: 1.4;
+		}
+		& .rings {
+			fill: none;
+			stroke: var(--border);
+		}
+		& .view {
+			fill: color-mix(in srgb, var(--link) 22%, transparent);
+		}
+		& .camera {
+			fill: var(--primary);
+		}
+		& .day {
+			fill: none;
+			stroke: var(--accent-ink);
+			stroke-width: 2;
+		}
+		& .sun {
+			fill: var(--accent);
+			stroke: var(--on-accent);
+			stroke-width: 1.2;
+			&[data-down] {
+				fill: var(--surface);
+				stroke: var(--muted);
+			}
+		}
+		& text {
+			fill: var(--muted);
+			font: 500 11px var(--font-code);
+			text-anchor: middle;
+		}
+	}
+
+	& .camera:is(ul) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		& li {
+			padding: 0.25rem 0.6rem;
+			border: 1px solid var(--line);
+			background: var(--surface);
+			font-size: 0.9375rem;
+			line-height: 1.35;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+	& .swatches {
+		display: flex;
+		height: 3.5rem;
+		& button {
+			position: relative;
+			flex: 1 1 0;
+			min-width: 0;
+			overflow: hidden;
+			background: var(--c);
+			cursor: var(--cur-copy, copy);
+			transition: flex-grow 220ms var(--ease-draft);
+			&:is(:hover, :focus-visible, [aria-pressed='true']) {
+				flex-grow: 2.6;
+				& span {
+					opacity: 1;
+				}
+			}
+			&:focus-visible {
+				outline-offset: -4px;
+			}
+		}
+		& span {
+			position: absolute;
+			bottom: 0.3rem;
+			left: 0.3rem;
+			padding: 0.05rem 0.3rem;
+			color: #0b1536;
+			background: #fff;
+			font: 500 0.8125rem/1.4 var(--font-code);
+			opacity: 0;
+		}
+	}
+	& .details {
+		font: 400 1.0625rem/1.6 var(--font-body);
+		& > * + * {
+			margin-top: 0.8rem;
+		}
+		& a {
+			color: var(--link);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+		& ul {
+			padding-left: 1.2rem;
+			list-style: square;
+		}
+	}
+	& .used {
+		display: grid;
+		gap: 0.5rem;
+		& a {
+			display: block;
+			padding: 0.6rem 0.85rem 0.7rem;
+			border: 1px solid var(--line);
+			color: var(--primary);
+			background: var(--surface);
+			line-height: 1.35;
+			&:hover {
+				border-color: var(--link);
+			}
+		}
+		& small {
+			display: block;
+			color: var(--muted);
+			font: 400 0.8125rem/1.5 var(--font-code);
+		}
+		& b {
+			font-weight: 600;
+		}
+	}
+}
+
+/* ---------- The globe ---------- */
+.globe {
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	background: var(--bg);
+	font-family: var(--font-ui);
+	user-select: none;
+	-webkit-user-select: none;
+	& canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		cursor: var(--cur-grab, grab);
+		touch-action: pan-y;
+		&:active {
+			cursor: var(--cur-grabbing, grabbing);
+		}
+		&:focus {
+			outline: none;
+		}
+		&:focus-visible {
+			outline: 3px solid var(--accent-ink);
+			outline-offset: -3px;
+		}
+	}
+	& .here {
+		position: absolute;
+		top: 0;
+		left: 0;
+		pointer-events: none;
+		transition: opacity 160ms;
+		& :is(i, b) {
+			position: absolute;
+		}
+		& b {
+			top: -6px;
+			left: -6px;
+			width: 12px;
+			height: 12px;
+			border: 1.5px solid var(--on-accent);
+			background: var(--accent);
+			box-shadow: 0 0 0 1.5px #fff;
+			rotate: 45deg;
+		}
+		& i {
+			top: -22px;
+			left: -22px;
+			width: 44px;
+			height: 44px;
+			border: 2px solid var(--accent-ink);
+			border-radius: 50%;
+			opacity: 0;
+			animation: globe-ping 2.8s ease-out infinite;
+		}
+	}
+	& .tip {
+		position: absolute;
+		z-index: 2;
+		width: max-content;
+		padding: 0.35rem;
+		border: 1px solid var(--primary);
+		background: var(--surface);
+		font-size: 0.875rem;
+		line-height: 1.35;
+		pointer-events: none;
+		&[hidden] {
+			display: none;
+		}
+		& img {
+			width: 8.5rem;
+			height: 5.4rem;
+			margin-bottom: 0.3rem;
+			object-fit: cover;
+		}
+		& :is(b, span) {
+			display: block;
+			max-width: 8.5rem;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		& span {
+			color: var(--muted);
+		}
+	}
+	& .tools {
+		position: absolute;
+		right: 0.5rem;
+		bottom: 0.5rem;
+		display: grid;
+		border: 1px solid var(--line);
+		background: var(--surface);
+		& button {
+			display: grid;
+			place-items: center;
+			width: 2.4rem;
+			height: 2.4rem;
+			color: var(--link);
+			cursor: var(--cur-dart, pointer);
+			& + button {
+				border-top: 1px solid var(--border);
+			}
+			&:hover {
+				background: var(--tint);
+			}
+		}
+	}
+	& .source {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: none;
+		padding: 0.3rem 0.6rem;
+		color: var(--muted);
+		background: color-mix(in srgb, var(--bg) 80%, transparent);
+		font-size: 0.8125rem;
+		line-height: 1.4;
+	}
+	& .card {
+		display: none;
+	}
+	&[data-full] {
+		position: absolute;
+		inset: 0;
+		z-index: 6;
+		height: auto;
+		& canvas {
+			touch-action: none;
+		}
+		& .source {
+			display: block;
+		}
+		& .tools {
+			top: 0.8rem;
+			right: 0.8rem;
+			bottom: auto;
+			& button {
+				width: 2.75rem;
+				height: 2.75rem;
+			}
+			/* Closing comes first when the map covers everything. */
+			& [data-act='full'] {
+				order: -1;
+				border-top: 0;
+			}
+			& [data-act='in'] {
+				border-top: 1px solid var(--border);
+			}
+		}
+		& .card {
+			position: absolute;
+			bottom: 1rem;
+			left: 50%;
+			z-index: 1;
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			max-width: calc(100% - 1.6rem);
+			padding: 0.4rem 1rem 0.4rem 0.4rem;
+			border: 1px solid var(--primary);
+			color: var(--text);
+			background: var(--surface);
+			text-align: start;
+			translate: -50% 0;
+			cursor: var(--cur-dart, pointer);
+			& img {
+				flex: none;
+				width: 4.4rem;
+				height: 3.2rem;
+				object-fit: cover;
+			}
+			& span {
+				min-width: 0;
+			}
+			& b {
+				display: block;
+				max-width: 15rem;
+				overflow: hidden;
+				font-weight: 600;
+				line-height: 1.3;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			& small {
+				color: var(--link);
+				font-size: 0.875rem;
+			}
+		}
+	}
+}
+@keyframes globe-ping {
+	from {
+		scale: 0.2;
+		opacity: 0.9;
+	}
+	70%,
+	to {
+		scale: 1;
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.globe * {
+		animation: none !important;
+	}
+}
+@media (forced-colors: active) {
+	.swatches button {
+		forced-color-adjust: none;
+	}
+}
+@media print {
+	:is(.globe-place, .light label, .bp-about .strip, .bp-about h4:has(+ .strip), .bp-about section:has(> h3 + .strip)) {
+		display: none !important;
+	}
+}
+@media (scripting: none) {
+	.globe-place {
+		display: none !important;
+	}
+}

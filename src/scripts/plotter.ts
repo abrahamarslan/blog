@@ -3,9 +3,12 @@
 import Close from 'lucide-static/icons/x.svg?raw';
 import Pencil from 'lucide-static/icons/pencil.svg?raw';
 import { PLOTTER } from '../consts';
-import '../styles/plotter.css';
+import css from '../styles/plotter.css?inline';
 import { layer } from './hotkeys';
 import { found, machine, play } from './sound';
+import { wear } from './wear';
+
+wear(css);
 
 type Point = [number, number];
 type Pen = 0 | 1 | 2 | 3;

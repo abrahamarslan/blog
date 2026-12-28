@@ -2,8 +2,11 @@
 // stays where it was on the screen. Click a spot to land on it, or a section's name for its start.
 // Escape takes you back.
 import { getHotkeyManager } from '@tanstack/hotkeys';
-import '../styles/scale.css';
+import css from '../styles/scale.css?inline';
 import { play } from './sound';
+import { wear } from './wear';
+
+wear(css);
 
 export type Ratio = '1:1' | '1:2' | 'fit';
 interface Part {

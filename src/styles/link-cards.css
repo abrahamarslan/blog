@@ -1,0 +1,157 @@
+/* A card about where a link goes, laid out like a small title block. link-cards.ts brings this along. */
+.link-card {
+	position: fixed;
+	inset: auto;
+	width: min(20.5rem, 100vw - 1.5rem);
+	margin: 0;
+	padding: 0;
+	overflow: visible;
+	border: 1px solid var(--line);
+	color: var(--text);
+	background: var(--surface);
+	box-shadow: 0 8px 24px -10px rgb(11 21 54 / 0.35);
+	font: 400 0.9375rem/1.45 var(--font-ui);
+	text-decoration: none;
+	cursor: var(--cur-dart, pointer);
+	opacity: 0;
+	translate: 0 var(--from);
+	--from: -4px;
+	transition:
+		opacity 130ms ease-out,
+		translate 170ms var(--ease-draft),
+		display 130ms allow-discrete,
+		overlay 130ms allow-discrete;
+	&[data-side='over'] {
+		--from: 4px;
+	}
+	&:popover-open {
+		display: grid;
+		opacity: 1;
+		translate: none;
+		@starting-style {
+			opacity: 0;
+			translate: 0 var(--from);
+		}
+	}
+	/* A leader from the link, as from a note to its part. */
+	&::after {
+		content: '';
+		position: absolute;
+		bottom: 100%;
+		left: var(--at);
+		width: 1px;
+		height: 7px;
+		background: var(--link);
+	}
+	&[data-side='over']::after {
+		top: 100%;
+		bottom: auto;
+		height: 12px;
+	}
+	/* So the mouse can cross the gap. */
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -13px 0;
+		z-index: -1;
+	}
+	& img {
+		display: block;
+		background: var(--bg);
+	}
+	& img.wide {
+		width: 100%;
+		height: auto;
+		max-height: 10.75rem;
+		border-bottom: 1px solid var(--border);
+		object-fit: cover;
+	}
+	&.beside {
+		grid-template-columns: auto minmax(0, 1fr);
+		& img {
+			align-self: start;
+			width: auto;
+			max-width: 5.25rem;
+			height: auto;
+			max-height: 7.5rem;
+			margin: 0.75rem 0 0.75rem 0.85rem;
+			border: 1px solid var(--border);
+		}
+		& .facts {
+			grid-column: 1 / -1;
+		}
+	}
+	& .words {
+		min-width: 0;
+		padding: 0.7rem 0.85rem 0.75rem;
+	}
+	& b {
+		display: -webkit-box;
+		overflow: hidden;
+		color: var(--primary);
+		font-weight: 600;
+		font-size: 1.0313rem;
+		line-height: 1.3;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+	}
+	& .text {
+		display: -webkit-box;
+		margin-top: 0.3rem;
+		overflow: hidden;
+		color: var(--muted);
+		overflow-wrap: anywhere;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+	}
+	& .line {
+		display: block;
+		margin-top: 0.35rem;
+		overflow: hidden;
+		color: var(--text);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	& .facts {
+		display: flex;
+		min-width: 0;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font: 400 0.75rem/1.3 var(--font-code);
+		& > span {
+			flex: none;
+			max-width: 70%;
+			padding: 0.4rem 0.7rem;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			&:first-child {
+				padding-left: 0.85rem;
+			}
+			&:only-child {
+				flex: 0 1 auto;
+				max-width: none;
+			}
+			& + span {
+				flex: 0 1 auto;
+				border-left: 1px solid var(--line);
+			}
+		}
+		/* The same arrow as after the link. */
+		&[data-out]::after {
+			content: '';
+			align-self: center;
+			width: 0.875rem;
+			height: 0.875rem;
+			margin: 0 0.7rem 0 auto;
+			flex: none;
+			background: var(--link);
+			mask: var(--icon-out) center / contain no-repeat;
+		}
+	}
+	@media print {
+		display: none !important;
+	}
+}

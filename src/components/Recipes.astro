@@ -1,0 +1,9 @@
+---
+import url from '../styles/recipes.css?url';
+---
+
+{/* Only pages with a recipe table load this. The layouts check with checkRecipes(). */}
+<link rel="stylesheet" href={url} />
+<script>
+	import '../scripts/recipes';
+</script>

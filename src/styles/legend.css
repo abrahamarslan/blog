@@ -100,7 +100,3 @@
 		font-weight: 400;
 	}
 }
-/* The way in from the footer is only there when there are keys to press. */
-:root:not([data-hotkeys]) li:has(> a[href='#shortcuts']) {
-	display: none;
-}

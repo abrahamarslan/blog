@@ -2,6 +2,10 @@
 import { HOTKEYS } from '../consts';
 import { type HotkeyId, actions } from './hotkeys';
 import { areOn, partsOf, setOn } from './hotkeys-engine';
+import css from '../styles/legend.css?inline';
+import { wear } from './wear';
+
+wear(css);
 
 const WHAT: Record<HotkeyId, string> = {
 	halfScale: 'See the page at half size',

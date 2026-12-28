@@ -144,3 +144,65 @@
 		}
 	}
 }
+
+/* One line that slides sideways when it doesn't fit, faded on the side that has more. */
+.bp-slider {
+	--fade: 2.75rem;
+	--clear: 0px;
+	position: relative;
+	min-width: 0;
+	& .track {
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		mask: linear-gradient(
+			90deg,
+			transparent var(--from-clear, 0px),
+			#000 var(--from, 0px),
+			#000 calc(100% - var(--to, 0px)),
+			transparent calc(100% - var(--to-clear, 0px))
+		);
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+	&[data-back] .track {
+		--from: var(--fade);
+		--from-clear: var(--clear);
+	}
+	&[data-on] .track {
+		--to: var(--fade);
+		--to-clear: var(--clear);
+	}
+	& > button {
+		position: absolute;
+		inset-block: 0;
+		display: none;
+		place-items: center;
+		width: 2rem;
+		padding: 0;
+		border: 0;
+		color: var(--link);
+		background: none;
+		cursor: var(--cur-dart, pointer);
+		&:hover {
+			color: var(--primary);
+		}
+	}
+	& .back {
+		left: 0;
+	}
+	& .on {
+		right: 0;
+	}
+	/* A finger swipes, so only a mouse gets them. */
+	@media (hover: hover) and (pointer: fine) {
+		/* Nothing shows through behind the arrow. */
+		--fade: 4rem;
+		--clear: 1.75rem;
+		&[data-back] .back,
+		&[data-on] .on {
+			display: grid;
+		}
+	}
+}

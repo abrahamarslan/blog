@@ -103,14 +103,13 @@
 		}
 	}
 	&[href^='http']:not([href*='//techblueprint.org'], [href*='//www.techblueprint.org'])::after {
-		content: '' / ' (another site)';
-		display: inline-block;
-		width: 0.8em;
-		height: 0.8em;
+		/* Joined to the words on both sides, so a full stop after it can't start the next line. */
+		content: '\2060' / ' (another site)';
 		margin-left: 0.1em;
-		background: currentcolor;
-		mask: var(--icon-out) center / contain no-repeat;
-		vertical-align: 0.1em;
+		padding-right: 0.8em;
+		/* Only the icon's own square is painted: Safari shows what a mask leaves out around it on a line of text. */
+		background: linear-gradient(currentcolor 0 0) 0 38% / 0.8em 0.8em no-repeat;
+		mask: var(--icon-out) 0 38% / 0.8em 0.8em no-repeat;
 	}
 }
 
@@ -718,6 +717,62 @@ sup:has(> [data-footnote-ref]) {
 	}
 	& p + p {
 		margin-top: 0.4rem;
+	}
+}
+
+.bp-related {
+	display: grid;
+	gap: 0.4rem;
+	margin: 1rem 0 0;
+	padding: 0;
+	color: var(--muted);
+	font-size: 1rem;
+	list-style: none;
+	/* Under a post, pointing to its paper. */
+	&.after {
+		margin-top: 3rem;
+		font-family: var(--font-ui);
+	}
+	& li {
+		display: flex;
+		gap: 0.9rem;
+	}
+	& a {
+		flex: none;
+		align-self: baseline;
+		font: 400 0.875rem/1.7 var(--font-code);
+	}
+}
+/* A drawing small enough for a phone to show whole. */
+.bp-small-plate {
+	margin-block: 2rem;
+	& .bp-drawing {
+		min-width: 0;
+		padding: 0.75rem 0;
+	}
+	& svg[viewBox] {
+		max-width: 27rem;
+		margin-inline: auto;
+	}
+	/* The drawing shrinks on a phone, so its labels grow to stay readable. */
+	@media (width < 30rem) {
+		& svg .bp-small {
+			font-size: 13px;
+		}
+	}
+	@media (width < 23rem) {
+		& svg .bp-small {
+			font-size: 17px;
+		}
+	}
+	& .hours rect {
+		fill: var(--tint);
+		stroke: var(--line);
+		stroke-width: 0.75;
+	}
+	& .hours .spent {
+		fill: var(--accent);
+		stroke: var(--accent-ink);
 	}
 }
 

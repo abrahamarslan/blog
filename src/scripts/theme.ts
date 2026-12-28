@@ -120,6 +120,8 @@ const catchUp = () => {
 };
 addEventListener('storage', (e) => (e.key === 'theme' || e.key === null) && catchUp());
 addEventListener('pageshow', (e) => e.persisted && catchUp());
+// Drawn in advance, and the theme was changed before anyone came.
+document.addEventListener('prerenderingchange', catchUp);
 system.addEventListener('change', () => {
 	if (moving) return;
 	theme = painted();

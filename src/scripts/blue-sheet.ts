@@ -81,13 +81,14 @@ footer?.addEventListener('click', (e) => {
 	if (twice) setBlue(!isBlue(), x, y);
 });
 
-// The Back button can bring back a page from before the change.
-addEventListener('pageshow', (e) => {
-	if (!e.persisted) return;
+// The Back button can bring back a page from before the change, and a page can be drawn in advance.
+const catchUp = () => {
 	try {
 		const blue = sessionStorage.getItem('sheet') === 'blue';
 		if (blue !== isBlue()) paint(blue);
 	} catch {
 		// Storage is blocked: leave the page as it was.
 	}
-});
+};
+addEventListener('pageshow', (e) => e.persisted && catchUp());
+document.addEventListener('prerenderingchange', catchUp);

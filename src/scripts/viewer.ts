@@ -7,6 +7,11 @@ import { copy, report } from './copy';
 import { bind, layer } from './hotkeys';
 import { tell } from './note';
 import { play as sound } from './sound';
+import aboutCss from '../styles/about-picture.css?inline';
+import css from '../styles/viewer.css?inline';
+import { wear } from './wear';
+
+wear(aboutCss + css);
 
 /** `loose` is a picture that's only in a post, and its caption there. */
 export type Shown = Picture & { loose?: string };

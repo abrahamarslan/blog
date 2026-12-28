@@ -6,6 +6,10 @@ import Base from '../../layouts/Base.astro';
 import { icon } from '../../lib/icons';
 import { cardOf, getPictures } from '../../lib/images';
 import { type Picture, describe, picturePath } from '../../lib/picture';
+import '../../styles/papers.css';
+import '../../styles/pictures.css';
+import '../../styles/gallery.css';
+import '../../styles/about-picture.css';
 
 export async function getStaticPaths() {
 	const pictures = await getPictures();

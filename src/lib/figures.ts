@@ -78,7 +78,7 @@ const drawOne = (figure: Figure) => {
 };
 
 /**
- * Several, side by side in one frame and always the same height. images.css does the sizing from three
+ * Several, side by side in one frame and always the same height. pictures.css does the sizing from three
  * numbers: each picture's shape, all the shapes added up, and the widest. If they fit at a good height
  * they fill the frame, and otherwise they slide.
  */

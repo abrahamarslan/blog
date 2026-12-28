@@ -3,6 +3,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
+import Recipes from '../components/Recipes.astro';
 import PaperAccess from '../components/PaperAccess.astro';
 import PostCard from '../components/PostCard.astro';
 import SectionNav from '../components/SectionNav.astro';
@@ -11,11 +12,14 @@ import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
 import { placeFigures } from '../lib/figures';
 import { checkMath } from '../lib/math';
+import { checkRecipes } from '../lib/recipes';
 import { type Paper, accessOf, describeKind, findPaper, paperPath, peopleOf, pdfOf } from '../lib/papers';
 import { getPosts, revisions } from '../lib/posts';
 import { readSections } from '../lib/sections';
 import { tagsOf } from '../lib/tags';
 import Base from './Base.astro';
+import '../styles/papers.css';
+import '../styles/pictures.css';
 
 interface Props {
 	paper: Paper;
@@ -82,6 +86,7 @@ const schema = {
 
 <Base title={data.title} description={data.description} image={{ src: `/og/papers/${paper.id}.png`, ...CARD }} type="article">
 	{checkMath(html, paper.id) && <MathStyles slot="head" />}
+	{checkRecipes(html, paper.id) && <Recipes slot="head" />}
 	<Fragment slot="head">
 		{meta.map(([name, content]) => <meta name={`citation_${name}`} content={content} />)}
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />

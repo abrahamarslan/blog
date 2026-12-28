@@ -1,0 +1,156 @@
+/* The gallery: the wall, which is built on the bookshelf in books.css, and a picture's own page. */
+
+/* Wider than the column, for pictures. */
+.bleed {
+	--full: min(70rem, 100vw - 2.5rem);
+	width: var(--full);
+	margin-left: calc((100% - var(--full)) / 2);
+}
+.bp-image-index {
+	margin-top: 3rem;
+	scroll-margin-top: 1.5rem;
+	&[hidden] {
+		display: none;
+	}
+}
+.bp-gallery[data-plain] .needs-script {
+	display: none;
+}
+
+/* ---------- The wall ---------- */
+.bp-wall {
+	margin-top: 1.5rem;
+	& .bar button:is(.wide) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		width: auto;
+		padding: 0 0.8rem;
+		font: 500 0.9375rem/1 var(--font-ui);
+	}
+	/* Level with the capitals. */
+	& .bar .wide svg {
+		margin-bottom: 1px;
+	}
+	/* When everything fits there's nothing to slide, but there may still be a map. */
+	&[data-fits] .bar div {
+		display: flex;
+	}
+	&:is([data-fits], [data-empty]) .bar [data-way] {
+		display: none;
+	}
+	& .run {
+		display: block;
+	}
+	& .bay {
+		position: absolute;
+		inset-block: 0;
+		pointer-events: none;
+	}
+	& .pic {
+		position: absolute;
+		display: block;
+		overflow: hidden;
+		outline: 1px solid var(--line);
+		cursor: zoom-in;
+		-webkit-user-drag: none;
+		-webkit-tap-highlight-color: transparent;
+		& img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			opacity: 0;
+			transition: opacity 260ms ease;
+		}
+		&[data-in] img {
+			opacity: 1;
+		}
+		& span {
+			position: absolute;
+			inset: auto 0 0;
+			padding: 1.6rem 0.7rem 0.5rem;
+			overflow: hidden;
+			color: #fff;
+			background: linear-gradient(transparent, rgb(6 11 28 / 0.82) 65%);
+			font: 600 0.9375rem/1.3 var(--font-ui);
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			opacity: 0;
+			transition: opacity 160ms ease;
+		}
+		&:focus-visible {
+			outline: 3px solid var(--accent-ink);
+			outline-offset: 2px;
+		}
+	}
+	@media (hover: hover) {
+		& .pic:is(:hover, :focus-visible) span {
+			opacity: 1;
+		}
+	}
+	/* The amber mark of the picture that's described below. */
+	& .pic[data-picked]::after {
+		content: '';
+		position: absolute;
+		top: 0.5rem;
+		left: 0.5rem;
+		width: 9px;
+		height: 9px;
+		border: 1px solid var(--on-accent);
+		background: var(--accent);
+		rotate: 45deg;
+	}
+	& .stage[data-dragging] .pic {
+		pointer-events: none;
+	}
+	& .facts span + span::before {
+		content: '/';
+		margin-inline: 0.55em;
+		color: var(--line);
+	}
+	& .inspect .title {
+		margin-bottom: 0;
+	}
+	& .take a {
+		position: relative;
+	}
+}
+
+/* ---------- A picture's own page ---------- */
+.bp-one {
+	max-width: none;
+	font-family: var(--font-ui);
+	font-size: 1.0625rem;
+	& figure {
+		/* Tall ones stop before they fill the screen. */
+		--full: min(70rem, 100vw - 2.5rem, 80dvh * var(--ratio));
+		margin-block: 0 1.75rem;
+	}
+	& figure a {
+		position: relative;
+		display: block;
+		border: 1px solid var(--line);
+		cursor: zoom-in;
+	}
+	& figure img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	& .bp-about {
+		margin-bottom: 2.5rem;
+	}
+	& .bp-about > .title {
+		font-size: clamp(1.875rem, 1.6rem + 1.4vw, 2.375rem);
+		letter-spacing: -0.02em;
+	}
+}
+@media (forced-colors: active) {
+	.bp-wall .pic[data-picked] {
+		outline: 2px solid Highlight;
+	}
+	.bp-wall .scale rect {
+		forced-color-adjust: none;
+	}
+}

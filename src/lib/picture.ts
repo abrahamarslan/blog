@@ -142,7 +142,7 @@ export function describe(picture: Picture, all: Picture[], { heading = 'h2', her
 	if (place && !(at && IMAGES.globe)) facts.push(['place', place]);
 	const parts = [
 		`<${heading} class="title" dir="auto">${escape(title)}</${heading}>`,
-		`<ul class="facts">${facts.map(([sign, text]) => `<li>${icon(sign, 16)}${escape(text)}</li>`).join('')}${picture.draft ? '<li><strong>Draft</strong></li>' : ''}</ul>`,
+		`<ul class="facts">${facts.map(([sign, text]) => `<li>${icon(sign)}${escape(text)}</li>`).join('')}${picture.draft ? '<li><strong>Draft</strong></li>' : ''}</ul>`,
 	];
 	if (caption) parts.push(`<p class="caption" dir="auto">${caption}</p>`);
 	if (tags.length > 0) parts.push(`<ul class="hashes" aria-label="Hashtags">${tags.map((tag) => `<li><a href="${tagPath(tag)}" rel="tag" dir="auto">#${escape(tag)}</a></li>`).join('')}</ul>`);

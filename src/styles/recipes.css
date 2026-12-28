@@ -1,0 +1,511 @@
+/* Recipe tables: what goes in on the left, and each step beside everything it uses. Made by
+   src/lib/recipes.ts, and only on the pages that have one (Recipes.astro). */
+.bp-recipe {
+	--k: 6px;
+	--ink: linear-gradient(var(--link) 0 0);
+	--first: 11.5rem;
+	position: relative;
+	margin: 2rem 0;
+	border: 1px solid var(--line);
+	color: var(--text);
+	background: var(--surface);
+	font: 400 0.9375rem/1.4 var(--font-ui);
+	counter-increment: bp-fig;
+	container-type: inline-size;
+	scroll-margin-top: 6rem;
+	/* Registration ticks, as on the diagrams. */
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -7px;
+		pointer-events: none;
+		background:
+			var(--ink) 6px 0 / 1px var(--k),
+			var(--ink) 0 6px / var(--k) 1px,
+			var(--ink) calc(100% - 6px) 0 / 1px var(--k),
+			var(--ink) 100% 6px / var(--k) 1px,
+			var(--ink) 6px 100% / 1px var(--k),
+			var(--ink) 0 calc(100% - 6px) / var(--k) 1px,
+			var(--ink) calc(100% - 6px) 100% / 1px var(--k),
+			var(--ink) 100% calc(100% - 6px) / var(--k) 1px;
+		background-repeat: no-repeat;
+	}
+	& :is(ul, ol, li, p, figcaption, table, small, b) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	& :is(li, ol, ul)::marker {
+		content: none;
+	}
+	& small {
+		color: var(--muted);
+		font: 400 0.75rem/1.45 var(--font-code);
+	}
+	& b {
+		color: var(--strong);
+		font-weight: 600;
+	}
+	& code {
+		padding: 0;
+		color: inherit;
+		background: none;
+		font: 400 0.92em/1 var(--font-code);
+	}
+	& input {
+		appearance: none;
+		position: relative;
+		flex: none;
+		box-sizing: border-box;
+		width: 1.125rem;
+		height: 1.125rem;
+		margin: 0 0.6rem 0 0;
+		border: 1px solid var(--link);
+		background: var(--surface);
+		cursor: inherit;
+		/* A bigger place to press. */
+		&::before {
+			content: '';
+			position: absolute;
+			inset: -0.8rem;
+		}
+		&:checked {
+			background: var(--link);
+			&::after {
+				content: '';
+				position: absolute;
+				inset: 1px;
+				background: var(--surface);
+				mask: var(--icon-check) center / contain no-repeat;
+			}
+		}
+	}
+
+	/* ---------- The bar ---------- */
+	& figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		border-bottom: 1px solid var(--line);
+		font: 400 0.9375rem/1.5 var(--font-ui);
+		&::before {
+			content: 'Fig ' counter(bp-fig, decimal-leading-zero);
+			flex: none;
+			padding: 0.55rem 0.85rem;
+			border-right: 1px solid var(--line);
+			color: var(--muted);
+			font: 400 0.8125rem/1.7 var(--font-code);
+		}
+		& b {
+			flex: 1 1 0;
+			min-width: 0;
+			padding: 0.55rem 0.85rem;
+			color: var(--primary);
+		}
+	}
+	& .acts {
+		display: flex;
+	}
+	& .bp-action {
+		min-height: 2.5rem;
+		border-left: 1px solid var(--line);
+		white-space: nowrap;
+		cursor: var(--cur-dart, pointer);
+		&[aria-pressed='true'] {
+			color: var(--strong);
+			background: var(--tint);
+			box-shadow: inset 0 -2px 0 var(--link);
+		}
+		&:focus-visible {
+			outline-offset: -3px;
+		}
+	}
+	/* Before you start: across everything, since it's for all of it. */
+	& .first {
+		border-bottom: 1px solid var(--line);
+		& li {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			justify-content: center;
+			gap: 0 0.75rem;
+			padding: 0.5rem 0.85rem;
+			text-align: center;
+			text-wrap: balance;
+			& + li {
+				border-top: 1px solid var(--border);
+			}
+		}
+		& input {
+			align-self: center;
+			margin-right: 0;
+		}
+	}
+
+	/* ---------- The table ---------- */
+	& .scroll {
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: thin;
+		scrollbar-color: var(--line) transparent;
+		/* So tabbing to a step doesn't leave it under the first column. */
+		scroll-padding-inline: var(--first) 1rem;
+	}
+	& table {
+		width: 100%;
+		min-width: calc(var(--first) + var(--cols) * 4.5rem);
+		border: 0;
+		border-spacing: 0;
+		border-collapse: separate;
+		font-size: inherit;
+		line-height: inherit;
+	}
+	/* The lines say it for the eyes. */
+	& thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	& tbody tr {
+		border: 0;
+	}
+	& tbody :is(th, td) {
+		padding: 0.55rem 0.5rem;
+		border: 0 solid var(--line);
+		border-top-width: 1px;
+		border-left-width: 1px;
+		vertical-align: middle;
+		transition:
+			opacity 160ms ease,
+			background-color 160ms ease;
+	}
+	& tbody tr:first-child > * {
+		border-top-width: 0;
+	}
+	& tbody th {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		width: var(--first);
+		min-width: var(--first);
+		padding-inline: 0.85rem;
+		border-left-width: 0;
+		background: var(--surface);
+		font-weight: 400;
+		text-align: start;
+		& b,
+		& small {
+			display: block;
+		}
+	}
+	/* An open lane: nothing happens to it yet. */
+	& .lane {
+		padding: 0;
+		background:
+			linear-gradient(90deg, var(--line), var(--accent-ink)) 0 50% / var(--flow, 0%) 1px no-repeat,
+			var(--bg);
+		transition: background-size 260ms var(--ease-draft);
+		&.joined {
+			border-top-color: transparent;
+		}
+	}
+	& .step {
+		text-align: center;
+		cursor: var(--cur-dart, pointer);
+		& button {
+			width: 100%;
+			padding: 0;
+			border: 0;
+			color: inherit;
+			background: none;
+			font: inherit;
+			text-wrap: balance;
+			cursor: inherit;
+			-webkit-tap-highlight-color: transparent;
+			&:focus {
+				outline: none;
+			}
+		}
+		& b {
+			display: block;
+			color: var(--primary);
+			line-height: 1.25;
+			overflow-wrap: break-word;
+		}
+		& small {
+			display: block;
+			margin-top: 0.2rem;
+		}
+		&:has(button:focus-visible) {
+			outline: 2px solid var(--link);
+			outline-offset: -3px;
+		}
+	}
+	& .step.last {
+		background: var(--tint);
+		& b {
+			color: var(--strong);
+		}
+	}
+
+	/* One picked out: what it needs stays, and the rest steps back. */
+	&[data-tracing] tbody :is(th, .step):not(.near, .lit) :is(b, small, button) {
+		opacity: 0.38;
+	}
+	& :is(b, small) {
+		transition: opacity 160ms ease;
+	}
+	& tbody th.near {
+		background: linear-gradient(var(--tint) 0 0) var(--surface);
+		box-shadow: inset 2px 0 0 var(--accent-ink);
+	}
+	& .step.near {
+		background: var(--tint);
+	}
+	& .step.lit {
+		background: var(--wash);
+		box-shadow: inset 0 2px 0 var(--accent-ink);
+	}
+	& .lane.near {
+		--flow: 100%;
+	}
+
+	/* Every reason shares one place, so the page never moves. */
+	& .whys {
+		display: grid;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		& p {
+			grid-area: 1 / 1;
+			padding: 0.6rem 0.85rem 0.7rem;
+			font-size: 0.9375rem;
+			line-height: 1.5;
+			visibility: hidden;
+			opacity: 0;
+			&.on {
+				visibility: visible;
+				opacity: 1;
+				transition: opacity 140ms ease;
+			}
+		}
+		& b {
+			margin-right: 0.35rem;
+			color: var(--accent-ink);
+		}
+	}
+
+	/* ---------- The steps, one under the other ---------- */
+	& > .steps {
+		display: none;
+		& > li {
+			padding: 0.85rem 0.85rem 0.95rem;
+			& + li {
+				border-top: 1px solid var(--line);
+			}
+			&.last {
+				background: var(--tint);
+			}
+		}
+		& > li > p:first-child {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 0 0.6rem;
+			& > b {
+				color: var(--primary);
+				font-size: 1.0625rem;
+			}
+		}
+		& i {
+			display: inline-grid;
+			place-items: center;
+			box-sizing: border-box;
+			min-width: 1.375rem;
+			height: 1.375rem;
+			padding-inline: 0.25rem;
+			border: 1px solid var(--line);
+			color: var(--primary);
+			background: var(--surface);
+			font: 500 0.75rem/1 var(--font-code);
+		}
+		/* A brace around what goes in. */
+		& ul {
+			position: relative;
+			margin: 0.6rem 0 0 0.6875rem;
+			padding: 0.1rem 0 0.1rem 1.1rem;
+			border-left: 1px solid var(--line);
+			&::before,
+			&::after {
+				content: '';
+				position: absolute;
+				left: 0;
+				width: 7px;
+				height: 1px;
+				background: var(--line);
+			}
+			&::before {
+				top: 0;
+			}
+			&::after {
+				bottom: 0;
+			}
+		}
+		& ul li {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 0 0.6rem;
+			padding-block: 0.3rem;
+			& b {
+				font-weight: 500;
+			}
+			& input {
+				align-self: center;
+				margin-right: 0;
+			}
+			&.from {
+				color: var(--link);
+			}
+		}
+		& .why {
+			margin-top: 0.55rem;
+			color: var(--muted);
+			font: 400 1rem/1.5 var(--font-body);
+		}
+	}
+
+	/* ---------- Ticking off ---------- */
+	&[data-ticking] [data-tick] {
+		cursor: var(--cur-dart, pointer);
+	}
+	& tbody th:has(input) {
+		padding-left: 2.6rem;
+		& input {
+			position: absolute;
+			top: calc(50% - 0.5625rem);
+			left: 0.85rem;
+		}
+	}
+	& [data-tick]:has(:checked) :is(b, small, span) {
+		color: var(--muted);
+		text-decoration: line-through;
+		text-decoration-thickness: 1px;
+	}
+	& .first li:has(input) {
+		justify-content: start;
+		text-align: start;
+	}
+}
+
+/* A narrow page gets the steps, unless you ask for the table. */
+.bp-recipe[data-look='steps'] {
+	& > .wide {
+		display: none;
+	}
+	& > .steps {
+		display: block;
+	}
+}
+@container (width < 34rem) {
+	.bp-recipe:not([data-look]) > .wide {
+		display: none;
+	}
+	.bp-recipe:not([data-look]) > .steps {
+		display: block;
+	}
+	.bp-recipe .acts {
+		flex: 1 0 100%;
+		border-top: 1px solid var(--line);
+		& > * {
+			flex: 1;
+			min-height: 2.75rem;
+		}
+		& > :first-child {
+			border-left: 0;
+		}
+	}
+	.bp-recipe .scroll {
+		--first: 8.75rem;
+	}
+}
+.bp-recipe [data-scrolled] tbody th {
+	border-right: 1px solid var(--line);
+}
+.bp-recipe-error {
+	padding: 0.6rem 0.85rem;
+	border: 1px solid var(--accent-ink);
+	background: var(--wash);
+	font-family: var(--font-ui);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bp-recipe * {
+		transition: none !important;
+	}
+}
+@media (forced-colors: active) {
+	.bp-recipe {
+		& .step.lit {
+			outline: 3px solid Highlight;
+			outline-offset: -3px;
+		}
+		& .bp-action[aria-pressed='true'] {
+			outline: 2px solid Highlight;
+			outline-offset: -4px;
+		}
+		& input:checked {
+			forced-color-adjust: none;
+			background: Highlight;
+		}
+	}
+}
+/* Without scripts there's nothing to choose a step with, so the reasons are listed under the table. */
+@media (scripting: none) {
+	.bp-recipe:has(.whys) > .steps {
+		display: block;
+		border-top: 1px solid var(--line);
+	}
+	.bp-recipe :is(.acts, .whys) {
+		display: none;
+	}
+}
+/* Paper can't be pressed either. */
+@media print {
+	.bp-recipe {
+		--first: 9rem;
+		break-inside: auto;
+		&::before,
+		& .acts,
+		& .whys {
+			display: none !important;
+		}
+		& :is(figcaption, .first) {
+			break-after: avoid;
+		}
+		& > .wide {
+			display: block !important;
+			break-inside: avoid;
+		}
+		& .scroll {
+			overflow: visible;
+		}
+		& table {
+			min-width: 0;
+			font-size: 0.8125rem;
+		}
+		& tbody th {
+			position: static;
+		}
+		& > .steps {
+			display: none !important;
+		}
+		&:has(.whys) > .steps {
+			display: block !important;
+			border-top: 1px solid var(--line);
+			& > li {
+				break-inside: avoid;
+			}
+		}
+	}
+}

@@ -12,6 +12,7 @@
     "astro": "astro",
     "check": "astro check",
     "picture": "node scripts/picture.mjs",
+    "links": "node scripts/links.mjs",
     "newsletter": "npx wrangler@4 deploy --config newsletter/wrangler.jsonc"
   },
   "dependencies": {

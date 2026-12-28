@@ -1,5 +1,6 @@
 import katex from 'katex';
 import { type MdastVisitorContext, defineMdastPlugin } from 'satteri';
+import { asIs } from './as-is';
 
 /**
  * Formulas. `$x^2$` goes in a sentence, and `$$` on the lines above and below sets one apart.
@@ -48,12 +49,6 @@ function numbersIn(ctx: MdastVisitorContext) {
 	}
 	return (bag.mathNumbers = numbers);
 }
-
-/** Sätteri reads what a plugin returns as Markdown again, so nothing in it may look like Markdown. */
-const asIs = (html: string) => ({
-	raw: html.replace(/\s*\n\s*/g, ' ').replace(/[\\`*_~[\]{}$!|^:=]/g, (c) => (/[=:]/.test(c) ? c : `&#${c.charCodeAt(0)};`)),
-	mdxExpressions: false,
-});
 
 function display(value: string, ctx: MdastVisitorContext) {
 	const label = /\\label\{([^}]+)\}/.exec(value)?.[1];

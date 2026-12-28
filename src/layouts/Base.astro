@@ -4,7 +4,8 @@ import { Font } from 'astro:assets';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { CARD } from '../lib/card';
-import { SHEET_GRID, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { LINK_CARDS, NEXT_PAGE_READY, SHEET_GRID, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { cardsFor } from '../lib/link-cards';
 
 interface Props {
 	title?: string;
@@ -17,6 +18,18 @@ interface Props {
 const { title, description = SITE_DESCRIPTION, image = { src: '/og/site.png', ...CARD }, type = 'website' } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const main = await Astro.slots.render('default');
+const cards = LINK_CARDS.on ? await cardsFor(main, Astro.url.pathname) : undefined;
+
+/** Chrome draws the next page while the mouse is on its link. Files and pictures aren't pages. */
+const nextPage = {
+	prerender: [
+		{
+			where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.*' } }, { not: { selector_matches: 'a:is([download], [data-picture])' } }] },
+			eagerness: 'moderate',
+		},
+	],
+};
 ---
 
 <!doctype html>
@@ -67,10 +80,13 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 			href="#main">Skip to content</a
 		>
 		<Header />
-		<main id="main" class="wrap flex-1 pt-10 pb-24"><slot /></main>
+		<main id="main" class="wrap flex-1 pt-10 pb-24"><Fragment set:html={main} /></main>
 		<Footer />
+		{cards && <script is:inline type="application/json" id="link-cards" set:html={JSON.stringify(cards).replaceAll('<', '\\u003c')} />}
+		{NEXT_PAGE_READY && <script is:inline type="speculationrules" set:html={JSON.stringify(nextPage)} />}
 		<script>
 			import '../scripts/blue-sheet';
+			import '../scripts/links';
 		</script>
 	</body>
 </html>

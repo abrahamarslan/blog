@@ -142,6 +142,24 @@ export const SCALE = {
 	button: true,
 };
 
+/** A card about where a link goes, when a mouse rests on it. src/lib/fetch-links.ts collects what's on them. */
+export const LINK_CARDS = {
+	on: true,
+	/** False keeps the words and leaves out other sites' pictures. */
+	pictures: true,
+	/** How long the mouse has to rest, in thousandths of a second. */
+	wait: 280,
+};
+
+/** Gets the next page ready while the mouse is on its link, so it opens at once. */
+export const NEXT_PAGE_READY = true;
+
+/** Recipe tables: what goes in, and each step beside what it uses. */
+export const RECIPES = {
+	/** The button for ticking things off. The ticks stay in that reader's browser. */
+	tick: true,
+};
+
 /** The gallery, and the pictures in posts. */
 export const IMAGES = {
 	/** What's shown with a picture, when it's known. False leaves that part out. */
