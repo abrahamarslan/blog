@@ -41,6 +41,12 @@ export const copy = async (text: string) => {
 	}
 };
 
+/** For screen readers, when nothing on the page has words to change. */
+export const announce = (text: string) => {
+	if (status.parentElement !== front()) front().append(status);
+	status.textContent = text;
+};
+
 const timers = new WeakMap<HTMLElement, number>();
 /** Says so on the button itself, for a moment. */
 export const report = (button: HTMLElement, done: boolean) => {
@@ -49,8 +55,7 @@ export const report = (button: HTMLElement, done: boolean) => {
 	button.style.minWidth = `${button.getBoundingClientRect().width}px`;
 	button.textContent = done ? 'Copied' : 'Blocked';
 	button.toggleAttribute('data-done', done);
-	if (status.parentElement !== front()) front().append(status);
-	status.textContent = done ? `${button.dataset.label}: done` : 'Your browser blocked copying';
+	announce(done ? `${button.dataset.label}: done` : 'Your browser blocked copying');
 	clearTimeout(timers.get(button));
 	timers.set(
 		button,

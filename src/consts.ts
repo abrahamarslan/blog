@@ -160,6 +160,22 @@ export const RECIPES = {
 	tick: true,
 };
 
+/** Charts, written as a small table in a post. */
+export const CHARTS = {
+	/** Pointing at one shows its numbers. False leaves the drawing, and loads no chart code. */
+	live: true,
+};
+
+/** Diagrams, written in D2. */
+export const DIAGRAMS = {
+	/** How D2 lays them out: 'elk' has square corners, 'dagre' has curves. */
+	layout: 'elk' as 'elk' | 'dagre',
+	/** On a phone, a diagram that goes sideways is drawn again going down. */
+	turnOnPhones: true,
+	/** Pointing at a box shows what it's connected to. */
+	trace: true,
+};
+
 /** The gallery, and the pictures in posts. */
 export const IMAGES = {
 	/** What's shown with a picture, when it's known. False leaves that part out. */

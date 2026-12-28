@@ -3,7 +3,7 @@ import BookCover from '../components/BookCover.astro';
 import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
-import Recipes from '../components/Recipes.astro';
+import Framed from '../components/Framed.astro';
 import SectionNav from '../components/SectionNav.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { AUTHOR, SECTION_NAV } from '../consts';
@@ -11,7 +11,6 @@ import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, hatchesOf,
 import { CARD } from '../lib/card';
 import { placeFigures } from '../lib/figures';
 import { checkMath } from '../lib/math';
-import { checkRecipes } from '../lib/recipes';
 import { revisions } from '../lib/posts';
 import { readSections } from '../lib/sections';
 import { tagsOf } from '../lib/tags';
@@ -76,7 +75,7 @@ const schema = {
 
 <Base title={title} description={description} image={{ src: `/og/books/${book.id}.png`, ...CARD }} type="article">
 	{checkMath(html + inline(update ?? ''), book.id) && <MathStyles slot="head" />}
-	{checkRecipes(html, book.id) && <Recipes slot="head" />}
+	<Framed slot="head" html={html} page={book.id} />
 	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
 	<Jump href="/books/" direction="left">All books</Jump>
 	<article class="bp-post bp-sheet bp-review mt-10">

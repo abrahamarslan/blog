@@ -1,0 +1,21 @@
+---
+import frame from '../styles/frame.css?url';
+import { framedOn } from '../lib/frame';
+import Charts from './Charts.astro';
+import Diagrams from './Diagrams.astro';
+import Recipes from './Recipes.astro';
+
+interface Props {
+	/** The finished page, and the name to give it if something on it is wrong. */
+	html: string;
+	page: string;
+}
+
+const has = framedOn(Astro.props.html, Astro.props.page);
+---
+
+{/* Recipe tables, charts and diagrams. A page only loads what the ones on it need. */}
+{has.any && <link rel="stylesheet" href={frame} />}
+{has.recipe && <Recipes />}
+{has.chart && <Charts />}
+{has.diagram && <Diagrams />}

@@ -4,14 +4,13 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
-import Recipes from '../components/Recipes.astro';
+import Framed from '../components/Framed.astro';
 import SectionNav from '../components/SectionNav.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
 import { placeFigures } from '../lib/figures';
 import { checkMath } from '../lib/math';
-import { checkRecipes } from '../lib/recipes';
 import { type Post, drawingNumber, revisions } from '../lib/posts';
 import { getPapers, paperPath } from '../lib/papers';
 import { readSections } from '../lib/sections';
@@ -35,7 +34,7 @@ const paper = (await getPapers()).find(({ data }) => data.post === post.id && !d
 
 <Base title={title} description={description} image={heroImage ?? { src: `/og/${post.id}.png`, ...CARD }} type="article">
 	{checkMath(html, post.id) && <MathStyles slot="head" />}
-	{checkRecipes(html, post.id) && <Recipes slot="head" />}
+	<Framed slot="head" html={html} page={post.id} />
 	<Jump href="/blog/" direction="left">All posts</Jump>
 	<article class="bp-post mt-10">
 		<header>

@@ -1,5 +1,6 @@
 // Recipe tables: pointing at a step shows what it needs and why, and the parts can be ticked off.
 // The table is already on the page and reads as finished without this.
+import './framed';
 import { RECIPES } from '../consts';
 
 const read = (key: string): string[] => {

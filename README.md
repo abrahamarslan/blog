@@ -40,6 +40,41 @@ Type `#design` anywhere in a post, a paper or a book's review, and it links to `
 - Headings, code, links and formulas are left alone, and so are `#1` and colors such as `#fff`.
 - `\#design` keeps that word plain in the whole file. In quoted settings, YAML needs `\\#design`.
 
+### Diagrams
+
+Write what's connected to what in [D2](https://d2lang.com/tour/intro/), and [astro-d2](https://astro-d2.vercel.app) draws it at build time. There's no D2 program to install.
+
+````md
+```d2 title="How a letter gets out"
+direction: right
+Reader -> Page: types an address
+Page -> Worker {class: accent}
+Worker.class: solid
+```
+````
+
+Colors and fonts are the site's, in both themes. The classes are `solid`, `accent`, `quiet` and `later`. A diagram that goes sideways is drawn again going down, for phones and when it's too wide for the page. After the title you can add `note="…"`, `sketch`, `layout=dagre` or `src=./file.d2`. `DIAGRAMS` in `src/consts.ts` has the settings for all of them. The code is in `src/lib/diagrams.ts`.
+
+### Charts
+
+Write a small table, and [TanStack Charts](https://tanstack.com/charts/latest) draws it at build time:
+
+````md
+```chart title="How long a build takes" unit="s"
+Month | Before | After
+Jan 2026 | 41 | 41
+Feb 2026 | 44 | 30
+Mar 2026 | 47 | 18
+
+= 30 | Our limit
+@ Feb 2026 | Caching
+```
+````
+
+Dates and numbers down the side make lines, and names make bars. `type=` can be `line`, `area`, `bars`, `columns`, `stack` or `dots`. `highlight="…"` picks out one, `note="…"` says where the numbers come from, `=` draws a line across and `@` marks a date. The browser only loads the chart code when a chart comes near. `CHARTS.live` in `src/consts.ts` turns that off and leaves the drawing. The code is in `src/lib/charts.ts`, `chart-read.ts` and `chart-define.ts`.
+
+The number on a diagram, chart or recipe table copies a link to it. A chart's table has a Copy button that pastes into a spreadsheet.
+
 ### Recipe tables
 
 For a process where things join in along the way. What goes in is on the left, and each step stands beside everything it uses. Name what goes into each step, and the rows and columns are worked out:

@@ -218,4 +218,12 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 			display: none;
 		}
 	}
+
+	@media print {
+		figure {
+			max-width: 11cm;
+			margin-inline: auto;
+			break-inside: avoid;
+		}
+	}
 </style>

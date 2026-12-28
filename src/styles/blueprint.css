@@ -2502,6 +2502,26 @@ sup:has(> [data-footnote-ref]) {
 		padding: 0.5rem 0 0.5rem 1.85rem;
 		border-block: 1px solid var(--line);
 	}
+	/* A page can't end between a heading and what it's about, and nothing adds height at the end. */
+	body {
+		display: block !important;
+		min-height: 0 !important;
+	}
+	/* The paper has its own margins. */
+	main,
+	main > article {
+		margin-block: 0 !important;
+		padding-block: 0 !important;
+	}
+	main > article ~ div {
+		display: none !important;
+	}
+	.bp-title-block {
+		margin-block: 1.5rem 0;
+	}
+	:is(h1, h2, h3, h4) {
+		break-after: avoid;
+	}
 	:is(.bp-plate, .bp-code, .bp-decisions, .bp-title-block, blockquote) {
 		break-inside: avoid;
 	}

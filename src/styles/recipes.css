@@ -1,57 +1,7 @@
 /* Recipe tables: what goes in on the left, and each step beside everything it uses. Made by
    src/lib/recipes.ts, and only on the pages that have one (Recipes.astro). */
 .bp-recipe {
-	--k: 6px;
-	--ink: linear-gradient(var(--link) 0 0);
 	--first: 11.5rem;
-	position: relative;
-	margin: 2rem 0;
-	border: 1px solid var(--line);
-	color: var(--text);
-	background: var(--surface);
-	font: 400 0.9375rem/1.4 var(--font-ui);
-	counter-increment: bp-fig;
-	container-type: inline-size;
-	scroll-margin-top: 6rem;
-	/* Registration ticks, as on the diagrams. */
-	&::before {
-		content: '';
-		position: absolute;
-		inset: -7px;
-		pointer-events: none;
-		background:
-			var(--ink) 6px 0 / 1px var(--k),
-			var(--ink) 0 6px / var(--k) 1px,
-			var(--ink) calc(100% - 6px) 0 / 1px var(--k),
-			var(--ink) 100% 6px / var(--k) 1px,
-			var(--ink) 6px 100% / 1px var(--k),
-			var(--ink) 0 calc(100% - 6px) / var(--k) 1px,
-			var(--ink) calc(100% - 6px) 100% / 1px var(--k),
-			var(--ink) 100% calc(100% - 6px) / var(--k) 1px;
-		background-repeat: no-repeat;
-	}
-	& :is(ul, ol, li, p, figcaption, table, small, b) {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	& :is(li, ol, ul)::marker {
-		content: none;
-	}
-	& small {
-		color: var(--muted);
-		font: 400 0.75rem/1.45 var(--font-code);
-	}
-	& b {
-		color: var(--strong);
-		font-weight: 600;
-	}
-	& code {
-		padding: 0;
-		color: inherit;
-		background: none;
-		font: 400 0.92em/1 var(--font-code);
-	}
 	& input {
 		appearance: none;
 		position: relative;
@@ -81,44 +31,6 @@
 		}
 	}
 
-	/* ---------- The bar ---------- */
-	& figcaption {
-		display: flex;
-		flex-wrap: wrap;
-		border-bottom: 1px solid var(--line);
-		font: 400 0.9375rem/1.5 var(--font-ui);
-		&::before {
-			content: 'Fig ' counter(bp-fig, decimal-leading-zero);
-			flex: none;
-			padding: 0.55rem 0.85rem;
-			border-right: 1px solid var(--line);
-			color: var(--muted);
-			font: 400 0.8125rem/1.7 var(--font-code);
-		}
-		& b {
-			flex: 1 1 0;
-			min-width: 0;
-			padding: 0.55rem 0.85rem;
-			color: var(--primary);
-		}
-	}
-	& .acts {
-		display: flex;
-	}
-	& .bp-action {
-		min-height: 2.5rem;
-		border-left: 1px solid var(--line);
-		white-space: nowrap;
-		cursor: var(--cur-dart, pointer);
-		&[aria-pressed='true'] {
-			color: var(--strong);
-			background: var(--tint);
-			box-shadow: inset 0 -2px 0 var(--link);
-		}
-		&:focus-visible {
-			outline-offset: -3px;
-		}
-	}
 	/* Before you start: across everything, since it's for all of it. */
 	& .first {
 		border-bottom: 1px solid var(--line);
@@ -143,10 +55,6 @@
 
 	/* ---------- The table ---------- */
 	& .scroll {
-		overflow: auto hidden;
-		overscroll-behavior-x: contain;
-		scrollbar-width: thin;
-		scrollbar-color: var(--line) transparent;
 		/* So tabbing to a step doesn't leave it under the first column. */
 		scroll-padding-inline: var(--first) 1rem;
 	}
@@ -407,23 +315,12 @@
 		display: block;
 	}
 }
-@container (width < 34rem) {
+@media (width < 36rem) {
 	.bp-recipe:not([data-look]) > .wide {
 		display: none;
 	}
 	.bp-recipe:not([data-look]) > .steps {
 		display: block;
-	}
-	.bp-recipe .acts {
-		flex: 1 0 100%;
-		border-top: 1px solid var(--line);
-		& > * {
-			flex: 1;
-			min-height: 2.75rem;
-		}
-		& > :first-child {
-			border-left: 0;
-		}
 	}
 	.bp-recipe .scroll {
 		--first: 8.75rem;
@@ -432,27 +329,11 @@
 .bp-recipe [data-scrolled] tbody th {
 	border-right: 1px solid var(--line);
 }
-.bp-recipe-error {
-	padding: 0.6rem 0.85rem;
-	border: 1px solid var(--accent-ink);
-	background: var(--wash);
-	font-family: var(--font-ui);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.bp-recipe * {
-		transition: none !important;
-	}
-}
 @media (forced-colors: active) {
 	.bp-recipe {
 		& .step.lit {
 			outline: 3px solid Highlight;
 			outline-offset: -3px;
-		}
-		& .bp-action[aria-pressed='true'] {
-			outline: 2px solid Highlight;
-			outline-offset: -4px;
 		}
 		& input:checked {
 			forced-color-adjust: none;
@@ -466,7 +347,7 @@
 		display: block;
 		border-top: 1px solid var(--line);
 	}
-	.bp-recipe :is(.acts, .whys) {
+	.bp-recipe .whys {
 		display: none;
 	}
 }
@@ -475,20 +356,15 @@
 	.bp-recipe {
 		--first: 9rem;
 		break-inside: auto;
-		&::before,
-		& .acts,
 		& .whys {
 			display: none !important;
 		}
-		& :is(figcaption, .first) {
+		& .first {
 			break-after: avoid;
 		}
 		& > .wide {
 			display: block !important;
 			break-inside: avoid;
-		}
-		& .scroll {
-			overflow: visible;
 		}
 		& table {
 			min-width: 0;

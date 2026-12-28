@@ -1,0 +1,169 @@
+/* The frame around recipe tables, charts and diagrams: a hairline box with registration ticks, and a
+   bar with its number, its name and what you can do with it. */
+.bp-frame {
+	--k: 6px;
+	--ink: linear-gradient(var(--link) 0 0);
+	position: relative;
+	margin: 2rem 0;
+	border: 1px solid var(--line);
+	color: var(--text);
+	background: var(--surface);
+	font: 400 0.9375rem/1.4 var(--font-ui);
+	counter-increment: bp-fig;
+	scroll-margin-top: 6rem;
+	/* The one a link led to. */
+	&:target {
+		border-color: var(--link);
+	}
+	/* Registration ticks, as on the diagrams. */
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -7px;
+		pointer-events: none;
+		background:
+			var(--ink) 6px 0 / 1px var(--k),
+			var(--ink) 0 6px / var(--k) 1px,
+			var(--ink) calc(100% - 6px) 0 / 1px var(--k),
+			var(--ink) 100% 6px / var(--k) 1px,
+			var(--ink) 6px 100% / 1px var(--k),
+			var(--ink) 0 calc(100% - 6px) / var(--k) 1px,
+			var(--ink) calc(100% - 6px) 100% / 1px var(--k),
+			var(--ink) 100% calc(100% - 6px) / var(--k) 1px;
+		background-repeat: no-repeat;
+	}
+	& :is(ul, ol, li, p, figcaption, table, small, b) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	& :is(li, ol, ul)::marker {
+		content: none;
+	}
+	& small {
+		color: var(--muted);
+		font: 400 0.75rem/1.45 var(--font-code);
+	}
+	& b {
+		color: var(--strong);
+		font-weight: 600;
+	}
+	& code {
+		padding: 0;
+		color: inherit;
+		background: none;
+		font: 400 0.92em/1 var(--font-code);
+	}
+
+	/* ---------- The bar ---------- */
+	& > figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		border-bottom: 1px solid var(--line);
+		font: 400 0.9375rem/1.5 var(--font-ui);
+		& .no {
+			flex: none;
+			padding: 0.55rem 0.85rem;
+			border-right: 1px solid var(--line);
+			color: var(--muted);
+			font: 400 0.8125rem/1.7 var(--font-code);
+			text-decoration: none;
+			cursor: var(--cur-dart, pointer);
+			&::before {
+				content: 'Fig ' counter(bp-fig, decimal-leading-zero);
+			}
+			&[data-done]::before {
+				content: 'Copied';
+			}
+			&:is(:hover, [data-done]) {
+				color: var(--strong);
+				background: var(--tint);
+			}
+			&:focus-visible {
+				outline: 2px solid var(--link);
+				outline-offset: -3px;
+			}
+		}
+		& b {
+			flex: 1 1 0;
+			min-width: 0;
+			padding: 0.55rem 0.85rem;
+			color: var(--primary);
+		}
+	}
+	& .acts {
+		display: flex;
+	}
+	& .bp-action {
+		min-height: 2.5rem;
+		border-left: 1px solid var(--line);
+		white-space: nowrap;
+		cursor: var(--cur-dart, pointer);
+		&[aria-pressed='true'] {
+			color: var(--strong);
+			background: var(--tint);
+			box-shadow: inset 0 -2px 0 var(--link);
+		}
+		&:focus-visible {
+			outline-offset: -3px;
+		}
+	}
+	/* What's too wide slides sideways. */
+	& .scroll {
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: thin;
+		scrollbar-color: var(--line) transparent;
+	}
+}
+@media (width < 36rem) {
+	.bp-frame .acts {
+		flex: 1 0 100%;
+		border-top: 1px solid var(--line);
+		& > * {
+			flex: 1;
+			min-height: 2.75rem;
+		}
+		& > :first-child {
+			border-left: 0;
+		}
+	}
+}
+.bp-frame-error {
+	padding: 0.6rem 0.85rem;
+	border: 1px solid var(--accent-ink);
+	background: var(--wash);
+	font-family: var(--font-ui);
+}
+@media (prefers-reduced-motion: reduce) {
+	.bp-frame * {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+@media (forced-colors: active) {
+	.bp-frame .bp-action[aria-pressed='true'] {
+		outline: 2px solid Highlight;
+		outline-offset: -4px;
+	}
+}
+@media (scripting: none) {
+	.bp-frame .acts {
+		display: none;
+	}
+}
+/* Paper can't be pressed. */
+@media print {
+	.bp-frame {
+		&::before,
+		& .acts {
+			display: none !important;
+		}
+		& > figcaption {
+			break-after: avoid;
+		}
+		& .scroll {
+			overflow: visible;
+		}
+	}
+}

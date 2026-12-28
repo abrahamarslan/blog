@@ -17,9 +17,10 @@ export interface Section {
 const stripTags = (html: string) => html.replace(/<[^>]+>/g, '');
 
 function countWords(html: string) {
-	const figures = html.match(/<(svg|img)\b/g)?.length ?? 0;
-	// A recipe table is there twice, as a table and as steps, and only one of them shows.
-	const text = stripTags(html.replace(/<(svg|script|style|math)\b[\s\S]*?<\/\1>/g, ' ').replace(/<(ol|div)\b[^>]*\sdata-again(?:="[^"]*")?>[\s\S]*?<\/\1>/g, ' ').replace(/<\/(p|li|h\d|td|th|div)>/g, ' '));
+	// Recipe tables, charts and diagrams are there twice, and only one of each shows.
+	const once = html.replace(/<(ol|div)\b[^>]*\sdata-again(?:="[^"]*")?>[\s\S]*?<\/\1>/g, ' ');
+	const figures = once.match(/<(svg|img)\b/g)?.length ?? 0;
+	const text = stripTags(once.replace(/<(svg|script|style|math)\b[\s\S]*?<\/\1>/g, ' ').replace(/<\/(p|li|h\d|td|th|div)>/g, ' '));
 	const words = text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
 	return words + figures * WORDS_PER_FIGURE;
 }

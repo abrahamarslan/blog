@@ -1,6 +1,6 @@
 import { defineMdastPlugin } from 'satteri';
 import { asIs } from './as-is';
-import { slugOf } from './hashtags';
+import { Mistake, buttons, escape, idFor, mistake, number, titleOf, words } from './frame';
 
 /**
  * Recipe tables, after the ones Michael Chu draws on Cooking for Engineers. What goes in is on the left,
@@ -39,7 +39,6 @@ interface Step extends Part {
 	goesInto?: Step;
 }
 const isStep = (part: Thing | Step): part is Step => 'uses' in part;
-class Mistake extends Error {}
 
 const split = (text: string): Part => {
 	const at = text.indexOf(' | ');
@@ -111,13 +110,6 @@ function read(source: string) {
 }
 
 /* ---------- As HTML ---------- */
-const escape = (text: string) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-/** `code` and *stress* are all the Markdown there is in here. */
-const words = (text: string) =>
-	text
-		.split(/(`[^`]+`)/)
-		.map((part, i) => (i % 2 ? `<code>${escape(part.slice(1, -1))}</code>` : escape(part).replace(/(?<![\w*])\*(?=\S)([^*]+?)(?<=\S)\*(?![\w*])/g, '<em>$1</em>')))
-		.join('');
 const detail = ({ detail: text }: Part) => (text ? ` <small dir="auto">${words(text)}</small>` : '');
 const label = (part: Part) => `<b dir="auto">${words(part.name)}</b>${detail(part)}`;
 
@@ -156,9 +148,8 @@ function draw(source: string, title: string, id: string) {
 	const whys = steps.some(({ why }) => why)
 		? `<div class="whys" aria-hidden="true" data-again><p class="on">Choose a step to see why it’s there.</p>${steps.map(({ n, name, why }) => `<p id="${id}-why-${n + 1}" data-why="${n}"><b>${words(name)}</b> ${words(why)}</p>`).join('')}</div>`
 		: '';
-	const button = (act: string, text: string) => `<button class="bp-action" type="button" data-act="${act}" aria-pressed="false">${text}</button>`;
 	return (
-		`<figure class="bp-recipe" id="${id}" style="--cols:${last.col}"><figcaption><b dir="auto">${words(title)}</b><span class="acts">${button('table', 'Table')}${button('steps', 'Steps')}${button('tick', 'Tick off')}</span></figcaption>` +
+		`<figure class="bp-frame bp-recipe" id="${id}" style="--cols:${last.col}"><figcaption>${number(id)}<b dir="auto">${words(title)}</b><span class="acts">${buttons({ table: 'Table', steps: 'Steps', tick: 'Tick off' })}</span></figcaption>` +
 		(before && `<ul class="first" aria-label="Before you start">${before}</ul>`) +
 		`<div class="wide"><div class="scroll"><table><thead><tr><th scope="col">What goes in</th><th scope="colgroup" colspan="${last.col}">Steps, from left to right</th></tr></thead><tbody>${rows.map((cells) => `<tr>${cells.join('')}</tr>`).join('')}</tbody></table></div>${whys}</div>` +
 		`<ol class="steps" data-again>${list}</ol></figure>`
@@ -169,29 +160,12 @@ export const recipePlugin = defineMdastPlugin({
 	name: 'recipes',
 	code(node, ctx) {
 		if (node.lang !== 'recipe') return;
-		const title = /title="([^"]*)"/.exec(node.meta ?? '')?.[1] ?? '';
-		const bag = ctx.data as { recipes?: Set<string> };
-		const taken = (bag.recipes ??= new Set());
-		const name = `recipe-${slugOf(title) || 'table'}`;
-		let id = name;
-		for (let n = 2; taken.has(id); n++) id = `${name}-${n}`;
-		taken.add(id);
+		const title = titleOf(node.meta);
 		try {
 			if (!title) throw new Mistake('It has no title. Start it with ```recipe title="What it makes".');
-			return asIs(draw(node.value, title, id));
+			return asIs(draw(node.value, title, idFor(ctx.data, 'recipe', title)));
 		} catch (error) {
-			if (!(error instanceof Mistake)) throw error;
-			return asIs(`<p class="bp-recipe-error" data-problem="${escape(error.message)}"><b>${escape(title || 'A recipe table')}</b> ${escape(error.message)}</p>`);
+			return asIs(mistake(error, 'recipe table', title));
 		}
 	},
 });
-
-/** True when the page has a recipe table, and so needs its styles and script. A mistake in one stops the build. */
-export function checkRecipes(html: string, page: string) {
-	const problem = /class="bp-recipe-error" data-problem="([^"]*)"/.exec(html)?.[1];
-	if (problem && import.meta.env.PROD) {
-		const plain = problem.replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code))).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-		throw new Error(`${page} has a recipe table that doesn't work. ${plain}`);
-	}
-	return Boolean(problem) || html.includes('class="bp-recipe"');
-}

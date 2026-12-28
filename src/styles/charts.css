@@ -1,0 +1,190 @@
+/* Charts. src/lib/charts.ts draws them with TanStack Charts, and chart-live.ts takes over when one comes
+   near. The four colors are told apart by people who don't see red or green, on both themes. */
+.bp-chart {
+	--chart-1: light-dark(#3a5fd9, #6f8ff5);
+	--chart-2: light-dark(#c97f0a, #d18a12);
+	--chart-3: light-dark(#2d9570, #37a981);
+	--chart-4: light-dark(#813450, #b5506f);
+	--chart-quiet: color-mix(in srgb, var(--muted) 38%, var(--surface));
+	& .picture {
+		padding: 1rem 1rem 0.85rem;
+	}
+	& svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin: 0;
+		overflow: visible;
+		font-family: var(--font-ui);
+		font-variant-numeric: tabular-nums;
+	}
+	/* Copies the numbers, so it's there when they are. */
+	&:not([data-look='table']) .copies,
+	& .phone,
+	& .numbers {
+		display: none;
+	}
+	/* The names stay readable where they cross a line. */
+	& svg text {
+		paint-order: stroke;
+		stroke: var(--surface);
+		stroke-width: 3px;
+		stroke-linejoin: round;
+	}
+	& .live {
+		position: relative;
+		cursor: var(--cur-dart, default);
+		& svg:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: 5px;
+		}
+		& svg:focus:not(:focus-visible) {
+			outline: none;
+		}
+	}
+	& .drawn:has(.live) > :not(.live) {
+		display: none;
+	}
+
+	/* ---------- Whose line is whose ---------- */
+	& .legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1.25rem;
+		margin-bottom: 0.75rem;
+		font-size: 0.875rem;
+		& li {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			color: var(--text);
+		}
+		& i {
+			flex: none;
+			width: 0.75rem;
+			height: 0.75rem;
+			background: var(--c);
+			&.stroke {
+				width: 1.125rem;
+				height: 2px;
+			}
+		}
+		& .quiet {
+			--c: var(--chart-quiet) !important;
+			color: var(--muted);
+		}
+	}
+
+	/* ---------- The numbers beside the mouse ---------- */
+	& .ts-chart-tooltip {
+		--ts-chart-tooltip-background: var(--surface);
+		--ts-chart-tooltip-color: var(--muted);
+		--ts-chart-tooltip-border: 1px solid var(--link);
+		--ts-chart-tooltip-border-radius: 0;
+		--ts-chart-tooltip-shadow: 0 6px 18px -8px rgb(11 21 54 / 0.35);
+		--ts-chart-tooltip-padding: 0.45rem 0.65rem 0.5rem;
+		--ts-chart-tooltip-font: 400 0.875rem/1.45 var(--font-ui);
+		--ts-chart-tooltip-active-row-background: transparent;
+		--ts-chart-tooltip-active-row-shadow: none;
+		--ts-chart-tooltip-active-row-font-weight: 400;
+		z-index: 5;
+	}
+	& .ts-chart-tooltip__title {
+		color: var(--strong);
+		font-weight: 600;
+	}
+	& .ts-chart-tooltip__swatch {
+		border-radius: 0 !important;
+	}
+
+	/* ---------- The same numbers, as a table ---------- */
+	&[data-look='table'] {
+		& .picture {
+			display: none;
+		}
+		& .numbers {
+			display: block;
+		}
+	}
+	& table {
+		width: 100%;
+		border: 0;
+		border-collapse: collapse;
+		font-size: 0.9375rem;
+		line-height: 1.4;
+	}
+	& :is(th, td) {
+		padding: 0.5rem 0.85rem;
+		border: 0;
+		border-top: 1px solid var(--border);
+		text-align: end;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	& thead th {
+		border-top: 0;
+		color: var(--muted);
+		font-weight: 400;
+		vertical-align: bottom;
+	}
+	& tbody tr {
+		border: 0;
+	}
+	& tbody th {
+		color: var(--strong);
+		font-weight: 500;
+	}
+	& :is(th, td):first-child {
+		text-align: start;
+		white-space: normal;
+	}
+	& .also {
+		padding: 0.55rem 0.85rem 0.65rem;
+		border-top: 1px solid var(--border);
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+	& .note {
+		padding: 0.55rem 0.85rem 0.65rem;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+}
+@media (width < 32rem) {
+	.bp-chart .picture {
+		padding: 0.85rem 0.75rem 0.75rem;
+	}
+	.bp-chart .wide {
+		display: none;
+	}
+	.bp-chart .phone {
+		display: block;
+	}
+}
+@media (forced-colors: active) {
+	.bp-chart .picture {
+		forced-color-adjust: none;
+		background: var(--surface);
+	}
+}
+@media print {
+	.bp-chart {
+		break-inside: avoid;
+		print-color-adjust: exact;
+		& .picture {
+			display: block !important;
+		}
+		& .numbers,
+		& .live {
+			display: none !important;
+		}
+		& .wide {
+			display: block !important;
+		}
+		& .phone {
+			display: none !important;
+		}
+	}
+}

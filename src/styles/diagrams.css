@@ -1,0 +1,282 @@
+/* Diagrams written in D2. src/lib/diagrams.ts takes D2's own colors out, and these go in: N1 to N7 are its
+   inks and papers, B1 to B6 its blues, and the A colors its accents. */
+.bp-diagram {
+	& > .scroll {
+		padding: 1.25rem 1rem;
+	}
+	/* Real size when it fits, a little smaller when it nearly does, and past that it slides. */
+	& :is(.wide, .phone) {
+		width: 100%;
+		min-width: calc(var(--w) * 0.78);
+		max-width: var(--w);
+		margin-inline: auto;
+	}
+	& .phone,
+	& > .list {
+		display: none;
+	}
+	& svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin: 0;
+		overflow: visible;
+		& svg {
+			width: 100%;
+			height: 100%;
+		}
+	}
+	& svg text {
+		font-family: var(--font-ui);
+		&:is(.text-bold, .text-semibold) {
+			font-weight: 600;
+		}
+		&.text-italic {
+			font-style: italic;
+		}
+		&.text-mono,
+		&.text-mono-bold,
+		&.text-mono-italic {
+			font-family: var(--font-code);
+		}
+	}
+
+	/* ---------- Inks ---------- */
+	& .fill-N1 {
+		fill: var(--strong);
+	}
+	& rect.fill-N1 {
+		fill: var(--primary);
+	}
+	& .fill-N2 {
+		fill: var(--muted);
+	}
+	& .fill-N3 {
+		fill: var(--muted);
+	}
+	& .fill-N4 {
+		fill: var(--line);
+	}
+	& .fill-N5 {
+		fill: var(--border);
+	}
+	& .fill-N6 {
+		fill: var(--bg);
+	}
+	& .fill-N7 {
+		fill: var(--surface);
+	}
+	& .fill-B1 {
+		fill: var(--link);
+	}
+	& .fill-B2 {
+		fill: var(--link);
+	}
+	& .fill-B3 {
+		fill: var(--line);
+	}
+	/* Boxes inside boxes get lighter on the way in. */
+	& .fill-B4 {
+		fill: color-mix(in srgb, var(--link) 13%, var(--surface));
+	}
+	& .fill-B5 {
+		fill: color-mix(in srgb, var(--link) 7%, var(--surface));
+	}
+	& .fill-B6 {
+		fill: var(--surface);
+	}
+	& :is(.fill-AA2, .fill-AB4) {
+		fill: var(--accent-ink);
+	}
+	& :is(.fill-AA4, .fill-AA5, .fill-AB5) {
+		fill: color-mix(in srgb, var(--link) 7%, var(--surface));
+	}
+	& :is(.stroke-N1, .stroke-N2) {
+		stroke: var(--link);
+	}
+	& :is(.stroke-N3, .stroke-N4, .stroke-N5) {
+		stroke: var(--line);
+	}
+	& :is(.stroke-N6, .stroke-N7) {
+		stroke: var(--surface);
+	}
+	& :is(.stroke-B1, .stroke-B2) {
+		stroke: var(--link);
+	}
+	& :is(.stroke-B3, .stroke-B4, .stroke-B5, .stroke-B6) {
+		stroke: var(--line);
+	}
+	& :is(.stroke-AA2, .stroke-AA4, .stroke-AA5, .stroke-AB4, .stroke-AB5) {
+		stroke: var(--line);
+	}
+	& :is(.color-N1, .color-N2) {
+		color: var(--text);
+	}
+
+	/* ---------- What D2's own styles did ---------- */
+	& .shape {
+		stroke-linejoin: round;
+	}
+	& .connection {
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	/* An arrowhead takes after its line. */
+	& marker .fill-B1 {
+		fill: context-stroke;
+	}
+	& .dark-code,
+	& .appendix-icon {
+		display: none;
+	}
+	& .light-code {
+		& rect {
+			fill: var(--bg) !important;
+		}
+		& tspan {
+			fill: var(--text);
+		}
+	}
+	& [class^='sketch-overlay'] {
+		fill: none;
+	}
+	& a text {
+		text-decoration: underline;
+		text-decoration-color: var(--link);
+		text-underline-offset: 3px;
+	}
+
+	/* ---------- Classes for a post to use: name.class: accent ---------- */
+	& .accent {
+		& .shape > * {
+			fill: var(--wash);
+			stroke: var(--accent-ink);
+		}
+		& .connection {
+			stroke: var(--accent-ink);
+		}
+	}
+	& .quiet {
+		& .shape > * {
+			fill: var(--surface);
+			stroke: var(--line);
+		}
+		& text {
+			fill: var(--muted);
+			font-weight: 400;
+		}
+		& .connection {
+			stroke: var(--line);
+		}
+	}
+	& .solid {
+		& .shape > * {
+			fill: light-dark(#0f2c82, #8fa9ff);
+			stroke: light-dark(#0f2c82, #8fa9ff);
+		}
+		& text {
+			fill: light-dark(#fff, #0a1129);
+		}
+	}
+	& .later .shape > *,
+	& .later path.connection {
+		stroke-dasharray: 5 4;
+	}
+
+	/* ---------- Pointing at one ---------- */
+	& :is(.box, .join) {
+		transition: opacity 160ms ease;
+	}
+	&[data-tracing] :is(.box:not(.near, .lit), .join:not(.lit)) {
+		opacity: 0.22;
+	}
+	& .lit .shape > * {
+		stroke-width: 2.5px !important;
+	}
+	& .join.lit path.connection {
+		stroke: var(--accent-ink);
+		stroke-width: 2.25px !important;
+	}
+	& a {
+		cursor: var(--cur-dart, pointer);
+	}
+
+	/* ---------- As a list ---------- */
+	&[data-look='list'] {
+		& > .scroll {
+			display: none;
+		}
+		& > .list {
+			display: block;
+		}
+	}
+	& .list li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.85rem;
+		padding: 0.55rem 0.85rem;
+		& + li {
+			border-top: 1px solid var(--border);
+		}
+		& b {
+			font-weight: 500;
+		}
+	}
+	& .list i {
+		padding-inline: 0.15rem;
+		color: var(--accent-ink);
+		font-style: normal;
+	}
+	& .note {
+		padding: 0.55rem 0.85rem 0.65rem;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+}
+@media (width < 36rem) {
+	.bp-diagram.turns .wide {
+		display: none;
+	}
+	.bp-diagram.turns .phone {
+		display: block;
+	}
+}
+@keyframes bp-dash {
+	from {
+		stroke-dashoffset: 0;
+	}
+}
+@media (forced-colors: active) {
+	.bp-diagram > .scroll {
+		forced-color-adjust: none;
+		background: var(--surface);
+	}
+}
+@media print {
+	.bp-diagram {
+		break-inside: avoid;
+		print-color-adjust: exact;
+		& > .scroll {
+			display: block !important;
+		}
+		& > .list {
+			display: none !important;
+		}
+		& :is(.wide, .phone) {
+			min-width: 0;
+		}
+		& .wide {
+			display: block !important;
+		}
+		/* One page at most. */
+		& svg {
+			max-height: 21cm;
+		}
+		& .phone {
+			display: none !important;
+		}
+	}
+}
