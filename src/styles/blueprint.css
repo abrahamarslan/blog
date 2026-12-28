@@ -2430,6 +2430,22 @@ sup:has(> [data-footnote-ref]) {
 	}
 }
 
+/* ---------- How many, beside a heading: a small box, like a room's number on a plan ---------- */
+.bp-count {
+	display: inline-block;
+	box-sizing: border-box;
+	min-width: 1.5rem;
+	margin-left: 0.3rem;
+	padding: 0.2rem 0.35rem;
+	border: 1px solid var(--line);
+	color: var(--link);
+	background: var(--surface);
+	font: 500 0.8125rem/1 var(--font-code);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	vertical-align: 0.08em;
+}
+
 /* ---------- Print: a black and cobalt sheet ---------- */
 @media print {
 	@page {

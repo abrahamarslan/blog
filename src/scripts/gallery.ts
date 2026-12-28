@@ -88,7 +88,7 @@ function start(gallery: HTMLElement, pictures: Picture[]) {
 	const byDate = (a: Entry, b: Entry) => all.indexOf(a) - all.indexOf(b);
 	const letter = ({ title }: Entry) => plain(title)[0]?.toUpperCase() ?? '';
 	const arrange: Record<Sort, { bay: (picture: Entry) => [string, string]; sort: (a: Entry, b: Entry) => number }> = {
-		date: { bay: ({ date }) => (date ? [`1${9999 - Number(date.slice(0, 4))}`, date.slice(0, 4)] : ['2', 'No date']), sort: byDate },
+		date: { bay: ({ date }) => (date ? [`1${9999 - Number(date.slice(0, 4))}`, date.slice(0, 4)] : ['2', 'Undated']), sort: byDate },
 		set: { bay: ({ set }) => (set ? [`1${plain(set)}`, set] : ['2', 'On its own']), sort: byDate },
 		kind: { bay: ({ kind }) => [String(Object.keys(KINDS).indexOf(kind)), KINDS[kind].many], sort: byDate },
 		title: { bay: (picture) => (/[A-Z]/.test(letter(picture)) ? [letter(picture), letter(picture)] : ['~', 'Other']), sort: (a, b) => a.title.localeCompare(b.title) },
@@ -259,7 +259,7 @@ function start(gallery: HTMLElement, pictures: Picture[]) {
 				section.style.cssText = `left:${bay.x}px;width:${bay.width}px`;
 				const heading = make('h3', '', bay.name);
 				heading.dir = 'auto';
-				heading.append(' ', make('small', '', count(bay.pictures.length)));
+				heading.append(' ', make('small', 'bp-count', count(bay.pictures.length)));
 				section.append(heading);
 				return section;
 			}),

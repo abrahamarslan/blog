@@ -83,7 +83,7 @@ function start(library: HTMLElement) {
 			bay: ({ status, finished }) => {
 				if (status === 'reading') return ['2a', 'Reading now'];
 				if (finished) return [`1${9999 - Number(finished.slice(0, 4))}`, finished.slice(0, 4)];
-				return status === 'queued' ? ['3', 'Queued'] : ['2b', 'No date'];
+				return status === 'queued' ? ['3', 'Queued'] : ['2b', 'Undated'];
 			},
 			sort: byDate,
 			merge: /^\d{4}$/,
@@ -220,6 +220,11 @@ function start(library: HTMLElement) {
 	const SMALL = 0.88;
 	const LEADING = 1.1;
 	const MOST_LINES = 5;
+	/** The room between two books, and how far one comes up. books.css has the second one too. */
+	const GAP = 0.65;
+	const LIFT = 0.8;
+	/** How far under the shelf's edge the dimension line is, in pixels. */
+	const DROP = 8;
 	/** How the words break when they're set at a size, in lines as long as there's room for. */
 	const breakLines = (words: number[], space: number, px: number, room: number) => {
 		let lines = 1;
@@ -272,11 +277,11 @@ function start(library: HTMLElement) {
 	const pack = () => {
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 		const width = stage.clientWidth;
-		const lip = 1.75 * rem;
+		const lip = 2.25 * rem;
 		const over = 0.95 * rem + lip;
 		// As many shelves as the books need and the screen shows whole. A phone on its side gets one.
 		const free = innerHeight - 150;
-		const wanted = Math.floor(shown.length / (width / (3.1 * rem)) - 0.2);
+		const wanted = Math.floor(shown.length / (width / (3.65 * rem)) - 0.2);
 		const possible = Math.min(Math.floor(free / (12.5 * rem + over)), innerHeight >= 1200 ? 3 : 2);
 		const tiers = clamp(wanted, 1, Math.max(1, possible));
 		const height = tiers > 1 ? clamp(free / tiers - over, 12.5 * rem, 15.5 * rem) : clamp(innerHeight * 0.6, 11 * rem, 18 * rem);
@@ -313,10 +318,10 @@ function start(library: HTMLElement) {
 					title: set.title,
 					author: fitsName ? name : '',
 				});
-				ends[tier] += set.width + 2;
+				ends[tier] += set.width + GAP * rem;
 			}
 			pen.font = `700 100px ${face}`;
-			bay.width = Math.ceil(Math.max(Math.max(...ends) + pad, (pen.measureText(bay.name).width / 100) * rem + 4.4 * rem));
+			bay.width = Math.ceil(Math.max(Math.max(...ends) - GAP * rem + pad, (pen.measureText(bay.name).width / 100) * rem + 4.4 * rem));
 			start += bay.width;
 		}
 		geo.full = Math.max(start, width);
@@ -395,7 +400,7 @@ function start(library: HTMLElement) {
 			section.ariaLabel = bay.name;
 			section.style.width = `${bay.width}px`;
 			const heading = make('h3', '', bay.name);
-			heading.append(' ', make('small', '', count(bay.books.length)));
+			heading.append(' ', make('small', 'bp-count', count(bay.books.length)));
 			bay.el = make('div', 'case');
 			bay.el.style.height = `${geo.tier * geo.tiers}px`;
 			section.append(heading, bay.el);
@@ -403,7 +408,10 @@ function start(library: HTMLElement) {
 		});
 		const label = make('div', 'label');
 		label.ariaHidden = 'true';
-		run.replaceChildren(...boards, ...cases, label);
+		// Before the books, so it passes behind them.
+		const gauge = make('div', 'gauge');
+		gauge.ariaHidden = 'true';
+		run.replaceChildren(...boards, gauge, ...cases, label);
 		stage.scrollLeft = from > 0 ? spines[Math.min(from, spines.length - 1)].left - geo.rem : 0;
 		drawRuler();
 		slid();
@@ -472,26 +480,37 @@ function start(library: HTMLElement) {
 		else label();
 	};
 
-	/** The picked book's title, level, on the edge of the shelf under it. */
+	/** Under the picked book: a dimension line as wide as it is thick, and what it is, level. */
 	const label = () => {
 		const spine = spines[picked];
 		const el = run.querySelector<HTMLElement>('.label');
-		if (!spine || !el) return;
+		const gauge = run.querySelector<HTMLElement>('.gauge');
+		if (!spine || !el || !gauge) return;
 		const { rem, lip, tier, tiers } = geo;
 		el.replaceChildren(make('b', '', spine.book.title), make('span', '', spine.book.by));
-		el.style.bottom = `${(tiers - 1 - spine.tier) * tier + 1}px`;
-		el.style.height = `${lip - 4}px`;
+		if (spine.book.pages) el.append(make('small', '', plural(spine.book.pages, 'page')));
+		const floor = (tiers - 1 - spine.tier) * tier;
+		// Every bay but the first has a line on its left, which moves its books over by one.
+		const measure = `left:${spine.left + (spine.bay.x > 0 ? 1 : 0)}px;width:${spine.width}px;bottom:${floor + lip - DROP}px;height:${DROP + LIFT * rem}px`;
+		// It glides along a shelf, but it doesn't cross to another one.
+		const jumps = gauge.dataset.tier !== String(spine.tier);
+		gauge.dataset.tier = String(spine.tier);
+		if (jumps) gauge.style.cssText = `${measure};transition:none`;
+		if (jumps) gauge.getBoundingClientRect();
+		gauge.style.cssText = measure;
+		el.style.bottom = `${floor + 1}px`;
+		el.style.height = `${lip - DROP - 5}px`;
 		el.style.maxWidth = `${stage.clientWidth - 1.2 * rem}px`;
 		const width = el.offsetWidth;
 		const middle = spine.left + spine.width / 2;
 		const start = stage.scrollLeft + 0.6 * rem;
 		const x = clamp(middle - width / 2, start, Math.max(start, stage.scrollLeft + stage.clientWidth - width - 0.6 * rem));
 		el.style.left = `${x}px`;
-		el.style.setProperty('--under', `${clamp(middle - x, 6, width - 6)}px`);
 	};
 	const pick = (i: number) => {
 		const spine = spines[i];
 		if (!spine) return;
+		const changed = i !== picked && picked >= 0;
 		if (i !== picked) {
 			const before = spines[picked]?.el;
 			before?.removeAttribute('data-picked');
@@ -516,6 +535,7 @@ function start(library: HTMLElement) {
 			spine.el.tabIndex = 0;
 		}
 		label();
+		if (changed && !calm.matches) run.querySelector('.label')?.animate([{ opacity: 0 }, {}], { duration: 200, easing: 'ease-out' });
 	};
 
 	/* ---------- Sliding: buttons, dragging with a mouse, and keys. Touch and trackpads just scroll. ---------- */
@@ -672,7 +692,7 @@ function start(library: HTMLElement) {
 			const its = bay.books.slice(Math.max(0, from - start), Math.max(0, from + size - start));
 			if (its.length > 0) {
 				const heading = make('li', 'heading', bay.name);
-				heading.append(make('small', '', `${count(bay.books.length)}${start < from ? ', continued' : ''}`));
+				heading.append(make('small', 'bp-count', count(bay.books.length)), start < from ? make('small', '', 'continued') : '');
 				its.forEach(({ row }, i) => row.toggleAttribute('data-alone', i === its.length - 1 && i % 2 === 0));
 				parts.push(heading, ...its.map(({ row }) => row));
 			}

@@ -319,7 +319,7 @@
 	}
 	& .stage {
 		/* Held open while the script measures the books, so nothing below jumps. */
-		min-height: clamp(15.4rem, 60dvh + 4.4rem, 22.4rem);
+		min-height: clamp(15.9rem, 60dvh + 4.9rem, 22.9rem);
 		overflow: auto hidden;
 		overscroll-behavior-x: contain;
 		scrollbar-width: none;
@@ -378,10 +378,6 @@
 			text-overflow: ellipsis;
 			white-space: nowrap;
 		}
-		& small {
-			color: var(--muted);
-			font: 400 0.8125rem/1 var(--font-code);
-		}
 	}
 	& .case {
 		position: relative;
@@ -412,17 +408,40 @@
 		& span {
 			flex: 0 3 auto;
 		}
+		& small {
+			flex: none;
+			font: 400 0.8125rem/1.2 var(--font-code);
+			translate: 0 -1px;
+		}
+	}
+	/* Two lines down from the book's sides, and a dimension line between them. */
+	& .gauge {
+		position: absolute;
+		z-index: 0;
+		box-sizing: border-box;
+		border: 1px solid var(--accent-ink);
+		border-block: 0;
+		pointer-events: none;
+		transition:
+			left 280ms var(--ease-draft),
+			width 280ms var(--ease-draft);
 		&::before {
 			content: '';
 			position: absolute;
-			top: -4px;
-			left: var(--under);
-			width: 8px;
-			height: 8px;
-			margin-left: -4px;
-			border: 1px solid var(--on-accent);
-			background: var(--accent);
-			rotate: 45deg;
+			inset: auto -6px 0;
+			height: 1px;
+			background: var(--accent-ink);
+		}
+		/* The slashes where the lines cross. */
+		&::after {
+			--slash: linear-gradient(135deg, transparent calc(50% - 0.9px), var(--accent-ink) 0 calc(50% + 0.9px), transparent 0) no-repeat;
+			content: '';
+			position: absolute;
+			inset: auto -5px -4px;
+			height: 9px;
+			background:
+				var(--slash) left / 9px 9px,
+				var(--slash) right / 9px 9px;
 		}
 	}
 	& .nothing {
@@ -432,7 +451,7 @@
 		gap: 0.9rem;
 		box-sizing: border-box;
 		width: 100%;
-		min-height: 15.4rem;
+		min-height: 15.9rem;
 		padding: 2rem 1.2rem;
 		text-align: center;
 		overflow-wrap: anywhere;
@@ -487,7 +506,8 @@
 	text-decoration: none;
 	cursor: var(--cur-dart, pointer);
 	transition:
-		translate 240ms var(--ease-draft),
+		translate 280ms var(--ease-draft),
+		box-shadow 280ms var(--ease-draft),
 		border-color 130ms ease;
 	-webkit-user-drag: none;
 	-webkit-touch-callout: none;
@@ -572,14 +592,14 @@
 	&:is([data-status='queued'], [data-status='dnf'], [data-status='reading']) .score {
 		font-size: 0.8rem;
 	}
-	/* Pulled halfway off the shelf. */
+	/* Lifted off the shelf, and closer to you. */
 	&[data-picked] {
 		z-index: 1;
-		border-color: var(--primary);
+		border-color: var(--link);
 		box-shadow:
-			0 0.65rem 0 -1px color-mix(in srgb, var(--link) 25%, var(--surface)),
-			0 0 0 1px var(--primary);
-		translate: 0 -0.65rem;
+			0 0 0 1px var(--link),
+			0 0.9rem 0.9rem -0.5rem rgb(5 12 38 / 0.35);
+		translate: 0 -0.8rem;
 	}
 	&:focus-visible {
 		z-index: 2;
@@ -798,7 +818,7 @@
 		&:first-child {
 			border-top: 0;
 		}
-		& small {
+		& small:not(.bp-count) {
 			margin-left: 0.5rem;
 			color: var(--muted);
 			font: 400 0.8125rem/1 var(--font-code);
@@ -1570,7 +1590,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.bp-shelf .spine {
+	.bp-shelf :is(.spine, .gauge) {
 		transition: none;
 	}
 }
