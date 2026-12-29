@@ -92,7 +92,7 @@ const schema = {
 		<link rel="alternate" type="application/x-bibtex" href={`${paperPath(paper)}cite.bib`} />
 	</Fragment>
 	<Jump href="/papers/" direction="left">All papers</Jump>
-	<article class="bp-post bp-sheet mt-10">
+	<article class="bp-post bp-sheet mt-8">
 		<header>
 			<p class="bp-mono bp-facts">
 				<span>{data.ref}</span>
@@ -131,7 +131,7 @@ const schema = {
 					</p>
 				)
 			}
-			<Hashtags tags={tags} class="mt-5" />
+			<Hashtags tags={tags} class="mt-6" />
 		</header>
 		{
 			current && (
@@ -158,7 +158,7 @@ const schema = {
 				</ul>
 			)
 		}
-		<div class="relative mt-10">
+		<div class="relative mt-12">
 			{SECTION_NAV !== 'off' && sections.length > 0 && <SectionNav sections={sections} minutes={minutes} look={SECTION_NAV} />}
 			<div class="bp-sections"><Fragment set:html={html} /></div>
 		</div>
@@ -196,7 +196,7 @@ const schema = {
 			</nav>
 		)
 	}
-	<div class="mt-14 flex justify-end">
+	<div class="mt-12 flex justify-end">
 		<Jump href="#top" direction="up">Back to top</Jump>
 	</div>
 	<script>

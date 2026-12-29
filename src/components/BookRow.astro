@@ -34,7 +34,7 @@ hides what only the other one shows. */}
 				<b dir="auto">{title}</b>
 			)
 		}
-		<p class="by" dir="auto">{authorsOf(book, 3)}{draft && <strong> · Draft</strong>}</p>
+		<p class="by" dir="auto">{authorsOf(book, 3)}{draft && <strong>, Draft</strong>}</p>
 	</div>
 	{take && <p class="take" dir="auto">{take}</p>}
 	<p class="topic">{tag ?? topic}</p>

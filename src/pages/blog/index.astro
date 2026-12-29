@@ -16,7 +16,7 @@ const intro = 'Everything published here, newest first.';
 			years.map(([year, posts]) => (
 				<section>
 					<h2 class="type-section">{year}</h2>
-					<ul class="mt-5 space-y-4">
+					<ul class="mt-4 space-y-4">
 						{posts.map((post) => (
 							<li>
 								<PostCard post={post} year={false} />

@@ -8,6 +8,6 @@ interface Props {
 ---
 
 <a
-	class="bp-lock type-meta group inline-flex print:hidden items-center gap-1.5 border border-border bg-surface py-1.5 pr-3.5 pl-2 transition-colors duration-300 hover:border-link hover:text-link"
+	class="bp-lock type-meta group inline-flex print:hidden min-h-(--control) items-center gap-2 border border-(--line) bg-surface pr-4 pl-3 transition-colors duration-300 hover:border-link hover:text-link"
 	href={Astro.props.href}><Arrow direction={Astro.props.direction} /><slot /></a
 >

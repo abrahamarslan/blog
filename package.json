@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check",
+    "check": "astro check && node scripts/design.mjs",
+    "design": "node scripts/design.mjs",
     "picture": "node scripts/picture.mjs",
     "links": "node scripts/links.mjs",
     "newsletter": "npx wrangler@4 deploy --config newsletter/wrangler.jsonc"
@@ -40,5 +41,6 @@
     "lucide-static": "^1.96.0",
     "typescript": "^6.0.3"
   },
-  "private": true
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE"
 }

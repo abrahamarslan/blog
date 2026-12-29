@@ -9,13 +9,13 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 0.75rem;
-	margin-block: 0.35rem;
+	gap: var(--s-3);
+	margin-block: var(--s-1);
 	scroll-margin-top: 6rem;
 	/* One too wide for a phone slides sideways inside itself. */
 	& .wide {
 		overflow: auto hidden;
-		padding-block: 0.4rem;
+		padding-block: var(--s-2);
 		overscroll-behavior-x: contain;
 		scrollbar-width: thin;
 		scrollbar-color: var(--line) transparent;

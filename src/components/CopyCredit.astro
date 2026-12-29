@@ -1,0 +1,54 @@
+---
+import { credit } from '../lib/credit';
+
+interface Props {
+	title: string;
+	/** The page's address. */
+	url: string;
+}
+
+const { text } = credit(Astro.props.title, Astro.props.url);
+---
+
+<button type="button" data-credit={text} hidden>Copy credit</button>
+
+<script>
+	import { copy, report } from '../scripts/copy';
+	for (const button of document.querySelectorAll<HTMLElement>('[data-credit]')) {
+		button.hidden = false;
+		button.addEventListener('click', async () => report(button, await copy(button.dataset.credit!)));
+	}
+</script>
+
+<style>
+	button {
+		flex: none;
+		min-height: var(--control);
+		padding: 0 var(--s-4);
+		border: 1px solid var(--line);
+		color: var(--primary);
+		background: var(--surface);
+		font: 500 0.9375rem/1.3 var(--font-ui);
+		cursor: var(--cur-dart, pointer);
+		transition: background-color 140ms ease;
+		&:hover {
+			background: linear-gradient(var(--tint) 0 0), var(--surface);
+		}
+		&:active {
+			background: linear-gradient(var(--press) 0 0), var(--surface);
+		}
+		&[data-done] {
+			border-color: var(--accent);
+			color: var(--on-accent);
+			background: var(--accent);
+		}
+		&[hidden] {
+			display: none;
+		}
+	}
+	@media print {
+		button {
+			display: none;
+		}
+	}
+</style>

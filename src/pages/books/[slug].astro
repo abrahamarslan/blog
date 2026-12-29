@@ -51,14 +51,14 @@ const related = data.related.flatMap((to) => {
 	}
 	const other = books.find(({ id }) => id === to.book);
 	// A book that's still a draft is left off until it's out.
-	return other && hasPage(other) ? { href: bookPath(other), label: `${other.data.ref} · ${shortScore(other)}`, title: other.data.title, why: to.why } : [];
+	return other && hasPage(other) ? { href: bookPath(other), label: `${other.data.ref}, ${shortScore(other)}`, title: other.data.title, why: to.why } : [];
 });
 const used = new Set([book.id, ...data.related.map((to) => ('book' in to ? to.book : ''))]);
 const near = books
 	.filter((other) => other.data.topic === data.topic && hasPage(other) && !used.has(other.id))
 	.sort((a, b) => (b.data.score ?? -1) - (a.data.score ?? -1))
 	.slice(0, 10)
-	.map((other) => ({ href: bookPath(other), label: `${other.data.ref} · ${shortScore(other)}`, title: other.data.title, why: undefined }));
+	.map((other) => ({ href: bookPath(other), label: `${other.data.ref}, ${shortScore(other)}`, title: other.data.title, why: undefined }));
 const groups = [
 	{ name: 'Connected reading', id: 'connected', links: related },
 	{ name: `More in ${data.topic}`, id: 'more', links: near },

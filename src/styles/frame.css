@@ -4,7 +4,7 @@
 	--k: 6px;
 	--ink: linear-gradient(var(--link) 0 0);
 	position: relative;
-	margin: 2rem 0;
+	margin: var(--s-8) 0;
 	border: 1px solid var(--line);
 	color: var(--text);
 	background: var(--surface);
@@ -63,7 +63,8 @@
 		font: 400 0.9375rem/1.5 var(--font-ui);
 		& .no {
 			flex: none;
-			padding: 0.55rem 0.85rem;
+			align-content: center;
+			padding: var(--s-2) var(--s-4);
 			border-right: 1px solid var(--line);
 			color: var(--muted);
 			font: 400 0.8125rem/1.7 var(--font-code);
@@ -87,7 +88,8 @@
 		& b {
 			flex: 1 1 0;
 			min-width: 0;
-			padding: 0.55rem 0.85rem;
+			align-content: center;
+			padding: var(--s-2) var(--s-4);
 			color: var(--primary);
 		}
 	}
@@ -95,14 +97,14 @@
 		display: flex;
 	}
 	& .bp-action {
-		min-height: 2.5rem;
+		min-height: var(--control);
 		border-left: 1px solid var(--line);
 		white-space: nowrap;
 		cursor: var(--cur-dart, pointer);
 		&[aria-pressed='true'] {
 			color: var(--strong);
 			background: var(--tint);
-			box-shadow: inset 0 -2px 0 var(--link);
+			box-shadow: inset 0 -3px var(--accent);
 		}
 		&:focus-visible {
 			outline-offset: -3px;
@@ -122,7 +124,6 @@
 		border-top: 1px solid var(--line);
 		& > * {
 			flex: 1;
-			min-height: 2.75rem;
 		}
 		& > :first-child {
 			border-left: 0;
@@ -130,7 +131,7 @@
 	}
 }
 .bp-frame-error {
-	padding: 0.6rem 0.85rem;
+	padding: var(--s-2) var(--s-4);
 	border: 1px solid var(--accent-ink);
 	background: var(--wash);
 	font-family: var(--font-ui);

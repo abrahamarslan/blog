@@ -19,10 +19,50 @@
 
 	/* Blueprint details: hairlines, tints, amber ink and the motion curve they share. */
 	--line: color-mix(in srgb, var(--link) 50%, var(--surface));
+	--field: color-mix(in srgb, var(--link) 80%, var(--surface));
 	--tint: color-mix(in srgb, var(--link) 11%, transparent);
+	--press: color-mix(in srgb, var(--link) 22%, transparent);
 	--strong: light-dark(#071850, #ffffff);
 	--accent-ink: light-dark(#b87300, #ffb52e);
 	--wash: light-dark(rgb(255 181 46 / 0.32), rgb(255 181 46 / 0.2));
 	--wash-strong: light-dark(rgb(255 181 46 / 0.46), rgb(255 181 46 / 0.3));
 	--ease-draft: cubic-bezier(0.23, 1, 0.32, 1);
+
+	/* ---------- Space ----------
+	   One scale for every margin, padding and gap. The number is how many times 4px, as in Tailwind,
+	   so --s-4 and `p-4` are the same 16px. Things that belong together are closer than things that
+	   don't, so take the smaller step inside a group and the bigger one between groups.
+	   half: nudges. 1 and 2: inside a group. 3: between buttons or cells. 4: from any frame to its
+	   words, and between cards. 6: between groups. 8: around a figure. 12: between sections.
+	   16: before the end of a page. */
+	--s-half: 0.125rem;
+	--s-1: 0.25rem;
+	--s-2: 0.5rem;
+	--s-3: 0.75rem;
+	--s-4: 1rem;
+	--s-6: 1.5rem;
+	--s-8: 2rem;
+	--s-12: 3rem;
+	--s-16: 4rem;
+	/* The edge of a phone's screen to the words. */
+	--gutter: 1.25rem;
+
+	/* ---------- Size ----------
+	   Anything you press is one height, for a mouse or a finger. */
+	--control: 2.75rem;
+	/* A row of buttons with a little air around them. */
+	--bar: calc(var(--control) + var(--s-2));
+	/* Hashtags, which are quieter until there's a finger to miss them. */
+	--chip: 2.25rem;
+	@media (pointer: coarse) {
+		--chip: var(--control);
+	}
+
+	/* ---------- Edges ----------
+	   Each edge says one thing.
+	   1px   --border   a card, or one row of a list from the next
+	   1px   --line     something to read, a button, and the parts inside any frame
+	   1px   --field    something to type in
+	   1.5px --primary  something to use: a frame that holds controls or opens over the page
+	   3px   amber      where you are, or what to notice */
 }

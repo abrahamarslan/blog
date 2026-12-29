@@ -183,7 +183,7 @@ export function describe(picture: Picture, all: Picture[], { heading = 'h2', her
 		const { title: name, text } = describeLight(moment);
 		parts.push(part('light', 'The light', `<div class="light">${drawDial(moment)}<p><b>${name}</b><span>${text}</span></p></div>`));
 	}
-	if (camera.length > 0 && IMAGES.camera) parts.push(part('photo', 'Camera', `<ul class="camera">${camera.map((fact) => `<li>${escape(fact)}</li>`).join('')}</ul>`));
+	if (camera.length > 0 && IMAGES.camera) parts.push(part('photo', 'Camera', `<ul class="camera bp-facts">${camera.map((fact) => `<li>${escape(fact)}</li>`).join('')}</ul>`));
 	if (palette.length > 2 && IMAGES.colors) {
 		parts.push(part('colors', 'Colors', `<div class="swatches" role="group" aria-label="Copy a color">${palette.map((hex) => `<button type="button" data-hex="${hex}" style="--c:${hex}" aria-label="${hex}"><span>${hex}</span></button>`).join('')}</div>`));
 	}

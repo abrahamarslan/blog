@@ -23,7 +23,7 @@
 	}
 	& figcaption span {
 		min-width: 0;
-		padding-block: 0.45rem;
+		padding-block: var(--s-2);
 		overflow-wrap: anywhere;
 	}
 }
@@ -112,8 +112,8 @@
 		flex: 1;
 		flex-direction: column;
 		align-items: flex-start !important;
-		gap: 0.1rem !important;
-		padding: 0.55rem 0.8rem 0.65rem;
+		gap: var(--s-half) !important;
+		padding: var(--s-2) var(--s-4);
 		line-height: 1.45;
 		&::before {
 			content: 'Fig ' counter(bp-fig, decimal-leading-zero) counter(bp-part, lower-alpha);
@@ -135,7 +135,7 @@
 		& > div {
 			flex: 1;
 			height: 3px;
-			margin-inline: 0.85rem;
+			margin-inline: var(--s-4);
 			background: var(--border);
 		}
 		& i {
@@ -203,7 +203,7 @@
 .bp-thumbs {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100% / 2 - 0.5rem), 1fr));
-	gap: 1.4rem 1rem;
+	gap: var(--s-6) var(--s-4);
 	font-family: var(--font-ui);
 	& li {
 		min-width: 0;
@@ -235,13 +235,13 @@
 	}
 	& b {
 		display: block;
-		margin-top: 0.45rem;
+		margin-top: var(--s-2);
 		font: 600 1rem/1.3 var(--font-ui);
 		overflow-wrap: anywhere;
 	}
 	& small {
 		display: block;
-		margin-top: 0.1rem;
+		margin-top: var(--s-half);
 		color: var(--muted);
 		font-size: 0.875rem;
 		line-height: 1.4;

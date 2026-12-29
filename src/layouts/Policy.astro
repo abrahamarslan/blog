@@ -1,0 +1,38 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import Jump from '../components/Jump.astro';
+import SectionNav from '../components/SectionNav.astro';
+import { SECTION_NAV } from '../consts';
+import { readSections } from '../lib/sections';
+import Base from './Base.astro';
+
+/** A long page of rules, written in Markdown: numbered sections, and the same navigator as posts. */
+interface Props {
+	frontmatter: { title: string; description: string; date: string };
+}
+
+const { title, description, date } = Astro.props.frontmatter;
+const { html, minutes, sections } = readSections(await Astro.slots.render('default'));
+---
+
+<Base title={title} description={description} writing>
+	<article class="bp-post">
+		<header>
+			<p class="bp-mono bp-facts">
+				<span>In effect since <FormattedDate date={new Date(date)} /></span>
+			</p>
+			<h1 class="type-title mt-2">{title}</h1>
+			<p class="type-lede mt-3">{description}</p>
+		</header>
+		<div class="relative mt-8 border-t border-border pt-8">
+			{SECTION_NAV !== 'off' && sections.length > 0 && <SectionNav sections={sections} minutes={minutes} look={SECTION_NAV} />}
+			<div class="prose"><Fragment set:html={html} /></div>
+		</div>
+	</article>
+	<div class="mt-12 flex justify-end">
+		<Jump href="#top" direction="up">Back to top</Jump>
+	</div>
+	<script>
+		import '../scripts/blueprint.js';
+	</script>
+</Base>

@@ -5,6 +5,7 @@ import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
 import Framed from '../components/Framed.astro';
 import SectionNav from '../components/SectionNav.astro';
+import Reuse from '../components/Reuse.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { AUTHOR, SECTION_NAV } from '../consts';
 import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, hatchesOf, inline, plural, readSoFar } from '../lib/books';
@@ -73,12 +74,12 @@ const schema = {
 };
 ---
 
-<Base title={title} description={description} image={{ src: `/og/books/${book.id}.png`, ...CARD }} type="article">
+<Base title={title} description={description} image={{ src: `/og/books/${book.id}.png`, ...CARD }} type="article" writing>
 	{checkMath(html + inline(update ?? ''), book.id) && <MathStyles slot="head" />}
 	<Framed slot="head" html={html} page={book.id} />
 	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
 	<Jump href="/books/" direction="left">All books</Jump>
-	<article class="bp-post bp-sheet bp-review mt-10">
+	<article class="bp-post bp-sheet bp-review mt-8">
 		<header class="top">
 			<BookCover book={book} hatch={hatch} />
 			<div>
@@ -138,7 +139,7 @@ const schema = {
 				</div>
 			)
 		}
-		<div class="relative mt-10">
+		<div class="relative mt-12">
 			{SECTION_NAV !== 'off' && sections.length > 0 && <SectionNav sections={sections} minutes={minutes} look={SECTION_NAV} />}
 			<div class="bp-sections"><Fragment set:html={html} /></div>
 		</div>
@@ -147,6 +148,7 @@ const schema = {
 			something wrong? <a class="bp-link" href="/about/">Tell me</a> and I’ll log the correction below.
 		</p>
 		<TitleBlock entry={entry} title={title} number={ref} label="Book" share={`Notes on ${title}`} />
+		<Reuse title={`Notes on ${title}`} />
 	</article>
 	{
 		neighbours.length > 0 && (
@@ -162,7 +164,7 @@ const schema = {
 			</nav>
 		)
 	}
-	<div class="mt-14 flex justify-end">
+	<div class="mt-12 flex justify-end">
 		<Jump href="#top" direction="up">Back to top</Jump>
 	</div>
 	<script>

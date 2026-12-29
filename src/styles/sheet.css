@@ -127,7 +127,7 @@ body {
 	z-index: 40;
 	width: max-content;
 	max-width: calc(100% - 2.5rem);
-	padding: 0.5rem 0.9rem;
+	padding: var(--s-2) var(--s-4);
 	border: 1px solid var(--line);
 	color: var(--text);
 	background: var(--surface);

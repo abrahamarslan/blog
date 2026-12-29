@@ -30,7 +30,7 @@
 		}
 		/* Room for the scale bar below the footer. */
 		& body {
-			padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+			padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); /* drawing */
 		}
 		& body > footer {
 			margin-top: auto;
@@ -177,7 +177,7 @@
 				1px 0.6rem,
 				1px 0.6rem;
 			& span {
-				padding-inline: 0.5rem;
+				padding-inline: var(--s-2);
 			}
 		}
 		& .tall {
@@ -199,8 +199,8 @@
 				inset-block: auto;
 				top: calc(50vh - 3rem);
 				bottom: calc(50vh - 6rem);
-				padding-block: 0.15rem;
-				padding-inline: 0.5rem;
+				padding-block: var(--s-half);
+				padding-inline: var(--s-2);
 			}
 		}
 	}
@@ -244,21 +244,21 @@
 		display: flex;
 		align-items: center;
 		width: max-content;
-		border: 1px solid var(--primary);
+		border: 1.5px solid var(--primary);
 		background: var(--surface);
 		font: 500 0.9375rem/1 var(--font-ui);
 		translate: -50%;
 		animation: scale-in 220ms ease backwards;
 		& button {
 			min-width: 3rem;
-			min-height: 2.75rem;
-			padding: 0 0.75rem;
+			min-height: var(--control);
+			padding: 0 var(--s-3);
 			color: var(--link);
 			font: 500 0.875rem/1 var(--font-code);
 			cursor: var(--cur-dart, pointer);
 			-webkit-tap-highlight-color: transparent;
 			& + button {
-				border-left: 1px solid var(--border);
+				border-left: 1px solid var(--line);
 			}
 			&:hover {
 				color: var(--primary);
@@ -272,8 +272,8 @@
 			}
 		}
 		& p {
-			padding: 0 1rem;
-			border-left: 1px solid var(--border);
+			padding: 0 var(--s-4);
+			border-left: 1px solid var(--line);
 			color: var(--muted);
 			line-height: 2.75rem;
 			white-space: nowrap;

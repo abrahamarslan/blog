@@ -4,7 +4,7 @@ import { Font } from 'astro:assets';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { CARD } from '../lib/card';
-import { LINK_CARDS, NEXT_PAGE_READY, SHEET_GRID, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { LINK_CARDS, NEXT_PAGE_READY, NO_AI, SHEET_GRID, SITE_DESCRIPTION, SITE_TITLE, WRITING_LICENSE } from '../consts';
 import { cardsFor } from '../lib/link-cards';
 
 interface Props {
@@ -13,9 +13,11 @@ interface Props {
 	/** The picture shown with a shared link. Pages without their own use the site's card. */
 	image?: { src: string; width: number; height: number };
 	type?: 'website' | 'article';
+	/** The page is mostly my own writing, so its license is in the head for machines to read. */
+	writing?: boolean;
 }
 
-const { title, description = SITE_DESCRIPTION, image = { src: '/og/site.png', ...CARD }, type = 'website' } = Astro.props;
+const { title, description = SITE_DESCRIPTION, image = { src: '/og/site.png', ...CARD }, type = 'website', writing = false } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const main = await Astro.slots.render('default');
@@ -42,6 +44,16 @@ const nextPage = {
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
 		<link rel="canonical" href={canonicalURL} />
+		{writing && <link rel="license" href={WRITING_LICENSE.url} />}
+		{
+			NO_AI && (
+				<>
+					<meta name="robots" content="noai, noimageai" />
+					<meta name="tdm-reservation" content="1" />
+					<meta name="tdm-policy" content={new URL('/terms/', Astro.site)} />
+				</>
+			)
+		}
 		<script is:inline>
 			// Apply a saved theme before first paint, so the page never flashes the wrong one.
 			try {
@@ -80,7 +92,7 @@ const nextPage = {
 			href="#main">Skip to content</a
 		>
 		<Header />
-		<main id="main" class="wrap flex-1 pt-10 pb-24"><Fragment set:html={main} /></main>
+		<main id="main" class="wrap flex-1 pt-12 pb-16"><Fragment set:html={main} /></main>
 		<Footer />
 		{cards && <script is:inline type="application/json" id="link-cards" set:html={JSON.stringify(cards).replaceAll('<', '\\u003c')} />}
 		{NEXT_PAGE_READY && <script is:inline type="speculationrules" set:html={JSON.stringify(nextPage)} />}

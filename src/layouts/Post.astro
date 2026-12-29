@@ -6,6 +6,7 @@ import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
 import Framed from '../components/Framed.astro';
 import SectionNav from '../components/SectionNav.astro';
+import Reuse from '../components/Reuse.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
@@ -32,11 +33,11 @@ const facts = [drawingNumber(post), `Rev ${latest.letter}`].filter(Boolean);
 const paper = (await getPapers()).find(({ data }) => data.post === post.id && !data.supersededBy);
 ---
 
-<Base title={title} description={description} image={heroImage ?? { src: `/og/${post.id}.png`, ...CARD }} type="article">
+<Base title={title} description={description} image={heroImage ?? { src: `/og/${post.id}.png`, ...CARD }} type="article" writing>
 	{checkMath(html, post.id) && <MathStyles slot="head" />}
 	<Framed slot="head" html={html} page={post.id} />
 	<Jump href="/blog/" direction="left">All posts</Jump>
-	<article class="bp-post mt-10">
+	<article class="bp-post mt-8">
 		<header>
 			<p class="bp-mono bp-facts">
 				{facts.map((fact) => <span>{fact}</span>)}
@@ -46,10 +47,10 @@ const paper = (await getPapers()).find(({ data }) => data.post === post.id && !d
 			</p>
 			<h1 class="type-title mt-2">{title}</h1>
 			<p class="type-lede mt-3">{description}</p>
-			<Hashtags tags={tags} class="mt-5" />
+			<Hashtags tags={tags} class="mt-6" />
 		</header>
-		{heroImage && <Image class="mt-10" layout="none" width={1248} src={heroImage} alt="" />}
-		<div class="relative mt-10 border-t border-border pt-8">
+		{heroImage && <Image class="mt-8" layout="none" width={1248} src={heroImage} alt="" />}
+		<div class="relative mt-8 border-t border-border pt-8">
 			{
 				look !== 'off' && sections.length > 0 && (
 					<SectionNav sections={sections} minutes={minutes} look={look} />
@@ -70,8 +71,9 @@ const paper = (await getPapers()).find(({ data }) => data.post === post.id && !d
 			)
 		}
 		<TitleBlock entry={post} title={title} number={drawingNumber(post)} />
+		<Reuse title={title} />
 	</article>
-	<div class="mt-14 flex justify-end">
+	<div class="mt-12 flex justify-end">
 		<Jump href="#top" direction="up">Back to top</Jump>
 	</div>
 	<script>

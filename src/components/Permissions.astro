@@ -1,0 +1,139 @@
+---
+import { WRITING_LICENSE } from '../consts';
+
+const rows = [
+	{
+		what: 'Writing',
+		of: 'Posts, notes, book reviews',
+		terms: WRITING_LICENSE.name,
+		can: 'Quote, share, repost, translate and adapt it, with credit.',
+		ask: 'Anything commercial: paywalls, pages with ads, marketing, paid courses.',
+	},
+	{
+		what: 'Code',
+		of: 'This site’s code, and samples in posts',
+		terms: 'All rights reserved',
+		can: 'Read it and learn from it.',
+		ask: 'Copying it into any project, unless it’s marked with a license of its own.',
+	},
+	{
+		what: 'Pictures',
+		of: 'Photos, drawings, diagrams, sound, video',
+		terms: 'All rights reserved',
+		can: 'Look at them here, and link to the page.',
+		ask: 'Reposting, changing or embedding them, even along with the writing.',
+	},
+	{
+		what: 'AI and scraping',
+		of: 'Everything on the site',
+		terms: 'Rights reserved',
+		can: 'Index it for search. Use a screen reader, a feed reader or a read-later app.',
+		ask: 'Training, datasets, and AI products that answer from it.',
+	},
+];
+---
+
+{/* On a phone the table slides, and what each row is about stays put. */}
+<div class="permissions not-prose" tabindex="0" role="region" aria-label="What you can do, in short">
+	<table>
+		<thead>
+			<tr><th scope="col">What</th><th scope="col">You can</th><th scope="col">Ask me first</th></tr>
+		</thead>
+		<tbody>
+			{
+				rows.map(({ what, of, terms, can, ask }) => (
+					<tr>
+						<th scope="row">
+							<b>{what}</b>
+							<span>{of}</span>
+							<small>{terms}</small>
+						</th>
+						<td>{can}</td>
+						<td>{ask}</td>
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	.permissions {
+		overflow-x: auto;
+		border: 1px solid var(--line);
+		background: var(--surface);
+		font: 400 1rem/1.45 var(--font-ui);
+	}
+	table {
+		width: 100%;
+		min-width: 38rem;
+		margin: 0;
+		border-collapse: collapse;
+		font: inherit;
+	}
+	th,
+	td {
+		width: 33%;
+		padding: var(--s-3) var(--s-4);
+		text-align: left;
+		vertical-align: top;
+		font-weight: 400;
+	}
+	:is(th, td) + :is(th, td) {
+		border-left: 1px solid var(--line);
+	}
+	tbody tr {
+		border-top: 1px solid var(--line);
+	}
+	thead th {
+		color: var(--muted);
+		font: 400 0.8125rem/1.5 var(--font-code);
+	}
+	b,
+	span,
+	small {
+		display: block;
+	}
+	b {
+		color: var(--primary);
+		font-weight: 600;
+	}
+	span {
+		color: var(--muted);
+		font-size: 0.9375rem;
+		font-weight: 400;
+	}
+	small {
+		margin-top: var(--s-1);
+		color: var(--muted);
+		font: 400 0.8125rem/1.5 var(--font-code);
+	}
+	@media (width < 40rem) {
+		th,
+		td {
+			width: auto;
+		}
+		tr > :first-child {
+			position: sticky;
+			left: 0;
+			width: 9.5rem;
+			background: var(--surface);
+			box-shadow: 1px 0 var(--line);
+		}
+		tr > :nth-child(2) {
+			border-left: 0;
+		}
+		table {
+			min-width: 38rem;
+			table-layout: fixed;
+		}
+	}
+	@media print {
+		.permissions {
+			overflow: visible;
+		}
+		table {
+			min-width: 0;
+		}
+	}
+</style>

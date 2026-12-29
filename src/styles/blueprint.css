@@ -65,6 +65,68 @@
 	}
 }
 
+/* ---------- A box to tick ----------
+   The same square everywhere, with Lucide's check. */
+input[type='checkbox'] {
+	appearance: none;
+	position: relative;
+	flex: none;
+	box-sizing: border-box;
+	width: 1.125rem;
+	height: 1.125rem;
+	margin: 0;
+	border: 1px solid var(--field);
+	background: var(--surface);
+	cursor: inherit;
+	&:checked {
+		border-color: var(--primary);
+		background: var(--primary);
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 1px;
+			background: var(--on-primary);
+			mask: var(--icon-check) center / contain no-repeat;
+		}
+	}
+	@media (forced-colors: active) {
+		appearance: auto;
+	}
+}
+
+/* ---------- A slider ----------
+   A ruled line with ten marks, and an amber pointer to drag along it. */
+input[type='range'] {
+	--w: var(--thumb, 1rem);
+	appearance: none;
+	display: block;
+	width: 100%;
+	height: var(--control);
+	margin: 0;
+	background:
+		linear-gradient(var(--line) 0 0) center / calc(100% - var(--w)) 1px no-repeat,
+		linear-gradient(90deg, var(--line) 1px, transparent 0) calc(var(--w) / 2) 50% /
+			calc((100% - var(--w) - 1px) / var(--marks, 10)) 9px repeat-x;
+	cursor: var(--cur-sight, grab);
+	touch-action: pan-y;
+	&::-webkit-slider-thumb {
+		appearance: none;
+		width: var(--w);
+		height: 1.5rem;
+		border: 0;
+		background: var(--accent);
+		clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%);
+	}
+	&::-moz-range-thumb {
+		width: var(--w);
+		height: 1.5rem;
+		border: 0;
+		border-radius: 0;
+		background: var(--accent);
+		clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%);
+	}
+}
+
 /* ---------- Links ----------
    A quiet underline; on hover a ruler draws itself. Everything is a background, so it
    follows a link that wraps. */
@@ -251,7 +313,7 @@
 
 /* ---------- Quotes ---------- */
 :where(.bp-quote, .bp-quote-framed, .bp-quote-drawn, .prose blockquote:not([class])) {
-	margin: 1.75rem 0;
+	margin: var(--s-8) 0;
 	border: 0;
 	color: var(--text);
 	font: 400 1.1875rem/1.6 var(--font-body);
@@ -266,8 +328,8 @@
 	& footer {
 		display: flex;
 		align-items: baseline;
-		gap: 0.65rem;
-		margin-top: 0.8rem;
+		gap: var(--s-3);
+		margin-top: var(--s-3);
 		color: var(--muted);
 		font: 400 0.9375rem/1.5 var(--font-ui);
 		letter-spacing: normal;
@@ -283,7 +345,7 @@
 }
 /* Measured: a ruler as tall as the quote. The style of a plain Markdown quote. */
 :where(.bp-quote, .prose blockquote:not([class])) {
-	padding: 0.35rem 0 0.35rem 1.75rem;
+	padding: var(--s-1) 0 var(--s-1) var(--s-8);
 	background:
 		linear-gradient(var(--link) 0 0) 0 0 / 13px 1px,
 		linear-gradient(var(--link) 0 0) 0 100% / 13px 1px,
@@ -296,8 +358,8 @@
 .bp-quote-framed {
 	--k: 14px;
 	--ink: linear-gradient(var(--link) 0 0);
-	margin-block: 2.5rem;
-	padding: 1.6rem 1.75rem;
+	margin-block: var(--s-12);
+	padding: var(--s-6) var(--s-8);
 	color: var(--primary);
 	font: 700 clamp(1.375rem, 1.2rem + 1vw, 1.75rem) / 1.3 var(--font-ui);
 	letter-spacing: -0.015em;
@@ -317,8 +379,8 @@
 .bp-quote-drawn {
 	--g: linear-gradient(color-mix(in srgb, var(--link) 40%, transparent) 0 0);
 	position: relative;
-	margin-block: 2.5rem 3rem;
-	padding: calc(78px + 0.6rem) 0 0;
+	margin-block: var(--s-12) var(--s-12);
+	padding: calc(78px + var(--s-2)) 0 0;
 	font-size: clamp(1.375rem, 1.2rem + 0.9vw, 1.6875rem);
 	line-height: 1.45;
 	&::before,
@@ -484,8 +546,8 @@
 		float: left;
 		box-sizing: border-box;
 		width: 100%;
-		margin: 0.5rem 0 0.75rem;
-		padding: 0.7rem 0 0.7rem 1.85rem;
+		margin: var(--s-2) 0 var(--s-3);
+		padding: var(--s-3) 0 var(--s-3) var(--s-8);
 		border-block: 1px solid var(--line);
 		&[data-closed] {
 			display: none;
@@ -499,7 +561,7 @@
 		/* Past the edge of the sheet, so the number doesn't sit on the line. */
 		left: calc(100% + 3.9rem);
 		width: 11.8rem;
-		padding-left: 1.85rem;
+		padding-left: var(--s-8);
 	}
 }
 
@@ -547,8 +609,8 @@ sup:has(> [data-footnote-ref]) {
 }
 [data-footnotes] {
 	position: relative;
-	margin-top: 4rem;
-	padding-top: 1.1rem;
+	margin-top: var(--s-16);
+	padding-top: var(--s-4);
 	border-top: 1px solid var(--border);
 	color: var(--muted);
 	font: 400 0.9375rem/1.55 var(--font-ui);
@@ -567,7 +629,7 @@ sup:has(> [data-footnote-ref]) {
 		position: static;
 		width: auto;
 		height: auto;
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--s-2);
 		overflow: visible;
 		clip-path: none;
 		color: var(--muted);
@@ -582,8 +644,8 @@ sup:has(> [data-footnote-ref]) {
 	}
 	& li {
 		position: relative;
-		margin: 0 -0.5rem;
-		padding: 0.35rem 0.5rem 0.35rem 2.5rem;
+		margin: 0 calc(-1 * var(--s-2));
+		padding: var(--s-1) var(--s-2) var(--s-1) calc(var(--s-8) + var(--s-2));
 		counter-increment: bp-foot;
 		scroll-margin-top: 20vh;
 		text-wrap: pretty;
@@ -609,12 +671,12 @@ sup:has(> [data-footnote-ref]) {
 		margin: 0;
 	}
 	& p + p {
-		margin-top: 0.4rem;
+		margin-top: var(--s-2);
 	}
 }
 /* The way back. */
 [data-footnote-backref] {
-	padding: 0.1rem 0.3rem;
+	padding: var(--s-half) var(--s-1);
 	color: var(--link);
 	font: 400 0/1 var(--font-code);
 	text-decoration: none;
@@ -705,7 +767,7 @@ sup:has(> [data-footnote-ref]) {
 		font: 400 0.875em/1 var(--font-code);
 	}
 	& > * {
-		padding: 0.6rem 0.75rem;
+		padding: var(--s-2) var(--s-3);
 	}
 	& > :first-child {
 		border-right: 1px solid var(--line);
@@ -716,26 +778,26 @@ sup:has(> [data-footnote-ref]) {
 		margin: 0;
 	}
 	& p + p {
-		margin-top: 0.4rem;
+		margin-top: var(--s-2);
 	}
 }
 
 .bp-related {
 	display: grid;
-	gap: 0.4rem;
-	margin: 1rem 0 0;
+	gap: var(--s-2);
+	margin: var(--s-4) 0 0;
 	padding: 0;
 	color: var(--muted);
 	font-size: 1rem;
 	list-style: none;
 	/* Under a post, pointing to its paper. */
 	&.after {
-		margin-top: 3rem;
+		margin-top: var(--s-12);
 		font-family: var(--font-ui);
 	}
 	& li {
 		display: flex;
-		gap: 0.9rem;
+		gap: var(--s-4);
 	}
 	& a {
 		flex: none;
@@ -745,10 +807,10 @@ sup:has(> [data-footnote-ref]) {
 }
 /* A drawing small enough for a phone to show whole. */
 .bp-small-plate {
-	margin-block: 2rem;
+	margin-block: var(--s-8);
 	& .bp-drawing {
 		min-width: 0;
-		padding: 0.75rem 0;
+		padding: var(--s-3) 0;
 	}
 	& svg[viewBox] {
 		max-width: 27rem;
@@ -896,7 +958,7 @@ sup:has(> [data-footnote-ref]) {
 		& li {
 			flex: var(--n) 0 auto;
 			min-height: 2.25rem;
-			padding: 0 0 0.6rem 1.25rem;
+			padding: 0 0 var(--s-2) var(--s-4);
 			/* What has been read. */
 			&::before {
 				content: '';
@@ -920,7 +982,7 @@ sup:has(> [data-footnote-ref]) {
 		}
 		& .foot {
 			flex: none;
-			padding-top: 0.6rem;
+			padding-top: var(--s-2);
 		}
 	}
 
@@ -935,7 +997,7 @@ sup:has(> [data-footnote-ref]) {
 			display: none;
 		}
 		& .foot {
-			padding-right: 1.4rem;
+			padding-right: var(--s-6);
 		}
 		& ol {
 			box-sizing: content-box;
@@ -951,7 +1013,7 @@ sup:has(> [data-footnote-ref]) {
 		& li {
 			--mark: 13px;
 			--fine: color-mix(in srgb, var(--link) 45%, transparent);
-			padding: 0 1.4rem 1.15rem 0;
+			padding: 0 var(--s-6) var(--s-4) 0;
 			/* A mark where each section starts, and a small one for every ten seconds of reading. */
 			background:
 				linear-gradient(var(--link) 0 0) 100% 0 / var(--mark) 1px no-repeat,
@@ -1015,9 +1077,9 @@ sup:has(> [data-footnote-ref]) {
 			display: grid;
 			flex: none;
 			grid-template-columns: 1fr auto;
-			row-gap: 0.25rem;
-			margin-bottom: 0.4rem;
-			padding-bottom: 0.75rem;
+			row-gap: var(--s-1);
+			margin-bottom: var(--s-2);
+			padding-bottom: var(--s-3);
 			border-bottom: 1px solid var(--border);
 			& .left {
 				color: var(--primary);
@@ -1080,7 +1142,7 @@ sup:has(> [data-footnote-ref]) {
 			/* One line high, so a time that doesn't fit beside its name drops out of sight. */
 			height: 28px;
 			margin-top: -14px;
-			padding-left: 2.6rem;
+			padding-left: 2.6rem; /* drawing */
 			overflow: hidden;
 			line-height: 28px;
 			&::before {
@@ -1122,7 +1184,7 @@ sup:has(> [data-footnote-ref]) {
 			white-space: nowrap;
 		}
 		& li .time {
-			margin-left: 0.3rem;
+			margin-left: var(--s-1);
 			line-height: 28px;
 		}
 		& li :is(.name, .time.for-elevation) {
@@ -1188,12 +1250,12 @@ sup:has(> [data-footnote-ref]) {
 			}
 		}
 		& .foot {
-			margin-top: 0.6rem;
+			margin-top: var(--s-2);
 			padding: 0;
 		}
 		& .foot .top {
 			display: inline-block;
-			padding-top: 0.55rem;
+			padding-top: var(--s-2);
 			border-top: 1px solid var(--border);
 			visibility: hidden;
 			opacity: 0;
@@ -1232,10 +1294,10 @@ sup:has(> [data-footnote-ref]) {
 			position: relative;
 			display: flex;
 			align-items: center;
-			gap: 0.75rem;
+			gap: var(--s-3);
 			box-sizing: border-box;
 			width: 100%;
-			min-height: 3rem;
+			min-height: var(--s-12);
 			padding-block: 3px 0;
 			border: 0;
 			color: var(--primary);
@@ -1322,10 +1384,10 @@ sup:has(> [data-footnote-ref]) {
 		& .panel a {
 			display: flex;
 			align-items: center;
-			gap: 0.75rem;
-			min-height: 2.9rem;
+			gap: var(--s-3);
+			min-height: var(--control);
 			box-sizing: border-box;
-			padding-block: 0.6rem;
+			padding-block: var(--s-2);
 			&:focus-visible {
 				outline-offset: -2px;
 			}
@@ -1354,20 +1416,20 @@ sup:has(> [data-footnote-ref]) {
 			gap: 2px;
 		}
 		& .panel {
-			padding: 0.25rem var(--side);
+			padding: var(--s-1) var(--side);
 			border-block: 1px solid var(--line);
 		}
 		& li a {
-			padding-left: 1.1rem;
+			padding-left: var(--s-4);
 		}
 		& .top {
-			padding-left: 1.1rem;
+			padding-left: var(--s-4);
 		}
 	}
 
 	/* Elevation: a floating card, and a sheet that compares the sections' lengths. */
 	.bp-nav[data-look='elevation'] {
-		padding-bottom: calc(1.1rem + env(safe-area-inset-bottom));
+		padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
 		pointer-events: none;
 		& > button,
 		& .panel {
@@ -1380,9 +1442,9 @@ sup:has(> [data-footnote-ref]) {
 			pointer-events: auto;
 		}
 		& > button {
-			gap: 0.6rem;
-			min-height: 2.75rem;
-			padding: 0 0.8rem;
+			gap: var(--s-2);
+			min-height: var(--control);
+			padding: 0 var(--s-4);
 			overflow: hidden;
 			background: color-mix(in srgb, var(--surface) 94%, transparent);
 			backdrop-filter: blur(10px);
@@ -1406,8 +1468,8 @@ sup:has(> [data-footnote-ref]) {
 				font-weight: 600;
 			}
 			& .left {
-				padding-left: 0.55rem;
-				border-left: 1px solid var(--border);
+				padding-left: var(--s-2);
+				border-left: 1px solid var(--line);
 			}
 		}
 		& .panel {
@@ -1422,18 +1484,18 @@ sup:has(> [data-footnote-ref]) {
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
-			padding-left: 0.8rem;
-			border-bottom: 1px solid var(--border);
+			padding-left: var(--s-4);
+			border-bottom: 1px solid var(--line);
 			background: color-mix(in srgb, var(--link) 4%, var(--surface));
 			& .top {
-				min-height: 2.4rem;
-				padding-inline: 0.8rem;
+				min-height: var(--control);
+				padding-inline: var(--s-4);
 				color: var(--link);
 			}
 		}
 		& ol {
 			max-height: min(50dvh, 100dvh - 12.5rem);
-			padding-block: 0.3rem;
+			padding-block: var(--s-1);
 		}
 		& li + li {
 			border-top: 0;
@@ -1441,10 +1503,10 @@ sup:has(> [data-footnote-ref]) {
 		& li a {
 			display: grid;
 			grid-template-columns: 1.6rem minmax(0, 1fr) 3.4rem 2.1rem;
-			gap: 0.5rem;
-			min-height: 2.6rem;
-			padding: 0.4rem 0.8rem;
-			border-left: 2.5px solid transparent;
+			gap: var(--s-2);
+			min-height: var(--control);
+			padding: var(--s-2) var(--s-4);
+			border-left: 3px solid transparent;
 			color: var(--text);
 			&::before {
 				content: none;
@@ -1494,7 +1556,7 @@ sup:has(> [data-footnote-ref]) {
 }
 .bp-no {
 	cursor: var(--cur-copy, copy);
-	margin-right: 0.6rem;
+	margin-right: var(--s-2);
 	color: var(--muted);
 	font: 400 0.875rem/1 var(--font-code);
 	letter-spacing: normal;
@@ -1524,8 +1586,8 @@ sup:has(> [data-footnote-ref]) {
 		position: absolute;
 		top: 0.32em;
 		right: 100%;
-		margin-right: 0.8rem;
-		padding: 0.3rem;
+		margin-right: var(--s-3);
+		padding: var(--s-1);
 	}
 }
 
@@ -1535,20 +1597,20 @@ sup:has(> [data-footnote-ref]) {
 .bp-code,
 .bp-decisions,
 .bp-title-block {
-	margin: 2rem 0;
+	margin: var(--s-8) 0;
 	border: 1px solid var(--line);
 	background: var(--surface);
 	font-family: var(--font-ui);
 }
 .bp-action {
-	padding: 0.45rem 0.85rem;
+	padding: var(--s-2) var(--s-4);
 	border: 0;
 	color: var(--link);
 	background: none;
 	font: 400 0.8125rem/1.5 var(--font-code);
 	transition: background-color 160ms ease;
 	&:active {
-		background: color-mix(in srgb, var(--link) 22%, transparent);
+		background: var(--press);
 	}
 	@media (hover: hover) {
 		&:hover:not(:active, .done) {
@@ -1676,7 +1738,8 @@ sup:has(> [data-footnote-ref]) {
 		&::before {
 			content: 'Fig ' counter(bp-fig, decimal-leading-zero);
 			flex: none;
-			padding: 0.5rem 0.85rem;
+			align-content: center;
+			padding: var(--s-2) var(--s-4);
 			border-right: 1px solid var(--line);
 			color: var(--muted);
 			font: 400 0.8125rem/1.7 var(--font-code);
@@ -1686,6 +1749,7 @@ sup:has(> [data-footnote-ref]) {
 	& .bp-caption {
 		display: grid;
 		flex: 1;
+		align-items: center;
 		& > * {
 			grid-area: 1 / 1;
 			transition: opacity 120ms ease;
@@ -1694,9 +1758,10 @@ sup:has(> [data-footnote-ref]) {
 			opacity: 0;
 			visibility: hidden;
 		}
-		padding: 0.45rem 0.85rem;
+		padding: var(--s-2) var(--s-4);
 	}
 	& .bp-action {
+		min-height: var(--control);
 		border-left: 1px solid var(--line);
 	}
 }
@@ -1707,42 +1772,30 @@ sup:has(> [data-footnote-ref]) {
 	}
 }
 .bp-plate figcaption:not(:has(.bp-caption)) {
-	padding-right: 0.85rem;
-	gap: 0.85rem;
+	padding-right: var(--s-4);
+	gap: var(--s-4);
 	align-items: center;
 }
 .bp-layers {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.35rem 1.25rem;
+	gap: var(--s-1) var(--s-4);
 	min-width: 0;
 	margin: 0;
-	padding: 0.55rem 0.85rem;
+	padding: var(--s-2) var(--s-4);
 	border: 0;
 	border-bottom: 1px solid var(--line);
 	& label {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding-block: 0.15rem;
+		gap: var(--s-2);
+		padding-block: var(--s-half);
 		color: var(--muted);
 		font: 400 0.8125rem/1.5 var(--font-code);
 		cursor: var(--cur-sight, pointer);
 	}
 	& label:has(:checked) {
 		color: var(--text);
-	}
-	& input {
-		appearance: none;
-		box-sizing: border-box;
-		width: 0.9rem;
-		height: 0.9rem;
-		margin: 0;
-		border: 1px solid var(--link);
-		cursor: var(--cur-sight, pointer);
-	}
-	& input:checked {
-		background: linear-gradient(var(--link) 0 0) center / 0.5rem 0.5rem no-repeat;
 	}
 	/* A sample of the layer's line, so the switches are also the key. */
 	& svg {
@@ -1901,7 +1954,7 @@ sup:has(> [data-footnote-ref]) {
 		margin: 0;
 		border-bottom: 1px solid var(--line);
 		& > span {
-			padding: 0.55rem 0.85rem;
+			padding: var(--s-2) var(--s-4);
 			color: var(--muted);
 			font: 400 0.8125rem/1.5 var(--font-code);
 		}
@@ -1911,7 +1964,7 @@ sup:has(> [data-footnote-ref]) {
 	}
 	& pre {
 		margin: 0;
-		padding: 0.6rem 0;
+		padding: var(--s-2) 0;
 		overflow-x: auto;
 		border: 0;
 		border-radius: 0;
@@ -1930,7 +1983,7 @@ sup:has(> [data-footnote-ref]) {
 	& .line {
 		position: relative;
 		min-height: 1.7em;
-		padding: 0 1rem 0 3.95rem;
+		padding: 0 var(--s-4) 0 var(--s-16);
 		counter-increment: bp-line;
 		&::before {
 			content: counter(bp-line) / '';
@@ -1938,7 +1991,7 @@ sup:has(> [data-footnote-ref]) {
 			left: 0;
 			box-sizing: border-box;
 			width: 3rem;
-			padding-right: 0.85rem;
+			padding-right: var(--s-4);
 			color: var(--muted);
 			text-align: right;
 		}
@@ -1961,7 +2014,7 @@ sup:has(> [data-footnote-ref]) {
 	font-size: 1rem;
 	line-height: 1.45;
 	& caption {
-		padding: 0.55rem 0.85rem;
+		padding: var(--s-2) var(--s-4);
 		border: 1px solid var(--line);
 		border-bottom: 0;
 		color: var(--primary);
@@ -1970,13 +2023,13 @@ sup:has(> [data-footnote-ref]) {
 		text-align: left;
 		&::before {
 			content: 'Decision ' counter(bp-decision, decimal-leading-zero);
-			margin-right: 0.6rem;
+			margin-right: var(--s-2);
 			color: var(--muted);
 			font: 400 0.8125rem/1.5 var(--font-code);
 		}
 	}
 	& :is(th, td) {
-		padding: 0.75rem 0.85rem;
+		padding: var(--s-3) var(--s-4);
 		border: 0 solid var(--line);
 		font-family: var(--font-ui);
 		font-weight: 400;
@@ -1993,7 +2046,7 @@ sup:has(> [data-footnote-ref]) {
 		border-top-width: 1px;
 	}
 	& thead th {
-		padding-block: 0.4rem;
+		padding-block: var(--s-2);
 		color: var(--muted);
 		font: 400 0.8125rem/1.5 var(--font-code);
 	}
@@ -2014,14 +2067,14 @@ sup:has(> [data-footnote-ref]) {
 		background: var(--tint);
 	}
 	& > :first-child {
-		box-shadow: inset 2px 0 0 var(--primary);
+		box-shadow: inset 3px 0 0 var(--primary);
 	}
 	& th::after {
 		content: 'Picked';
 		display: block;
 		width: fit-content;
-		margin-top: 0.4rem;
-		padding: 0.1rem 0.45rem;
+		margin-top: var(--s-2);
+		padding: var(--s-half) var(--s-2);
 		color: var(--surface);
 		background: var(--primary);
 		font: 400 0.75rem/1.5 var(--font-code);
@@ -2032,7 +2085,7 @@ sup:has(> [data-footnote-ref]) {
 	display: block;
 	width: 30px;
 	height: 12px;
-	margin-bottom: 0.3rem;
+	margin-bottom: var(--s-1);
 	background: var(--link);
 	mask: var(--two) no-repeat;
 }
@@ -2053,7 +2106,7 @@ sup:has(> [data-footnote-ref]) {
 			display: none;
 		}
 		& tbody tr {
-			padding: 0.75rem 0.85rem;
+			padding: var(--s-3) var(--s-4);
 		}
 		& tbody tr:first-child {
 			border-top: 0;
@@ -2067,10 +2120,10 @@ sup:has(> [data-footnote-ref]) {
 		}
 		& .bp-picked {
 			background: var(--tint);
-			box-shadow: inset 2px 0 0 var(--primary);
+			box-shadow: inset 3px 0 0 var(--primary);
 		}
 		& td {
-			margin-top: 0.5rem;
+			margin-top: var(--s-2);
 		}
 		& td::before {
 			content: attr(data-label);
@@ -2084,7 +2137,7 @@ sup:has(> [data-footnote-ref]) {
 /* ---------- Title block ----------
    Cells draw their own outlines, so any of them can be left out. */
 .bp-title-block {
-	margin-top: 4rem;
+	margin-top: var(--s-16);
 	border: 1.5px solid var(--primary);
 	color: var(--text);
 	font-size: 1rem;
@@ -2095,7 +2148,7 @@ sup:has(> [data-footnote-ref]) {
 		border-bottom: 1px solid var(--line);
 	}
 	& :is(th, td) {
-		padding: 0.4rem 0.85rem;
+		padding: var(--s-2) var(--s-4);
 		text-align: left;
 		vertical-align: top;
 	}
@@ -2132,7 +2185,7 @@ sup:has(> [data-footnote-ref]) {
 		overflow: hidden;
 	}
 	& dl > div {
-		padding: 0.5rem 0.85rem 0.6rem;
+		padding: var(--s-2) var(--s-4);
 		outline: 1px solid var(--line);
 	}
 	& dd {
@@ -2190,7 +2243,7 @@ sup:has(> [data-footnote-ref]) {
 			grid-column: 1 / -1;
 		}
 		& :is(th, td) {
-			padding-inline: 0.6rem;
+			padding-inline: var(--s-2);
 		}
 		& :is(th, td):first-child {
 			width: 3rem;
@@ -2223,8 +2276,8 @@ sup:has(> [data-footnote-ref]) {
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		min-height: 2.875rem;
-		padding: 0.5rem 0.6rem;
+		min-height: var(--control);
+		padding: var(--s-2) var(--s-2);
 		border: 0;
 		border-left: 1px solid var(--line);
 		cursor: var(--cur-dart, pointer);
@@ -2253,11 +2306,10 @@ sup:has(> [data-footnote-ref]) {
 		& p {
 			place-items: start;
 			width: 100%;
-			padding: 0.5rem 0.85rem 0.35rem;
+			padding: var(--s-2) var(--s-4);
 		}
 		& :is(a, button) {
 			flex-basis: 50%;
-			min-height: 3rem;
 			border-top: 1px solid var(--line);
 		}
 		& [data-copy] {
@@ -2303,8 +2355,8 @@ sup:has(> [data-footnote-ref]) {
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		min-height: 2.5rem;
-		padding: 0.4rem 0.85rem;
+		min-height: var(--control);
+		padding: var(--s-2) var(--s-4);
 		border: 0;
 		cursor: var(--cur-dart, pointer);
 		&[hidden] {
@@ -2352,8 +2404,8 @@ sup:has(> [data-footnote-ref]) {
 		--rise: 100%;
 		& :is(a, button) {
 			flex: 1 1 0;
-			min-height: 3.25rem;
-			padding-inline: 0.5rem;
+			min-height: var(--bar);
+			padding-inline: var(--s-2);
 			-webkit-tap-highlight-color: transparent;
 		}
 		& .line {
@@ -2373,7 +2425,7 @@ sup:has(> [data-footnote-ref]) {
 			color 140ms ease,
 			background-color 140ms ease;
 		&:active {
-			background: color-mix(in srgb, var(--link) 22%, transparent);
+			background: var(--press);
 		}
 		@media (hover: hover) {
 			&:hover {
@@ -2435,8 +2487,8 @@ sup:has(> [data-footnote-ref]) {
 	display: inline-block;
 	box-sizing: border-box;
 	min-width: 1.5rem;
-	margin-left: 0.3rem;
-	padding: 0.2rem 0.35rem;
+	margin-left: var(--s-2);
+	padding: var(--s-1) var(--s-1);
 	border: 1px solid var(--line);
 	color: var(--link);
 	background: var(--surface);
@@ -2499,7 +2551,7 @@ sup:has(> [data-footnote-ref]) {
 	}
 	.bp-no {
 		position: static;
-		margin-right: 0.6rem;
+		margin-right: var(--s-2);
 		padding: 0;
 	}
 	:is(p, li):has(> .bp-note) {
@@ -2514,8 +2566,8 @@ sup:has(> [data-footnote-ref]) {
 		top: auto;
 		left: auto;
 		width: 100%;
-		margin: 0.5rem 0 0.75rem;
-		padding: 0.5rem 0 0.5rem 1.85rem;
+		margin: var(--s-2) 0 var(--s-3);
+		padding: var(--s-2) 0 var(--s-2) var(--s-8);
 		border-block: 1px solid var(--line);
 	}
 	/* A page can't end between a heading and what it's about, and nothing adds height at the end. */
@@ -2533,7 +2585,7 @@ sup:has(> [data-footnote-ref]) {
 		display: none !important;
 	}
 	.bp-title-block {
-		margin-block: 1.5rem 0;
+		margin-block: var(--s-6) 0;
 	}
 	:is(h1, h2, h3, h4) {
 		break-after: avoid;

@@ -522,7 +522,9 @@ function start(library: HTMLElement) {
 			const title = make('p', 'title', book.title);
 			title.dir = 'auto';
 			if (book.subtitle) title.append(make('small', '', `: ${book.subtitle}`));
-			text.append(make('p', 'facts', [...book.facts, book.score !== undefined && `${book.score}/10`].filter(Boolean).join(' · ')), title, make('p', 'by', book.by));
+			const facts = make('p', 'facts bp-facts');
+			facts.append(...[...book.facts, book.score !== undefined && `${book.score}/10`].filter(Boolean).map((fact) => make('span', '', String(fact))));
+			text.append(facts, title, make('p', 'by', book.by));
 			if (book.take) text.append(make('p', 'take', book.take));
 			const action = book.href ? make('a', 'bp-button main', book.action) : make('p', 'by', book.status === 'queued' ? 'Not read yet' : 'No notes yet');
 			if (action instanceof HTMLAnchorElement) action.href = book.href!;
@@ -583,11 +585,14 @@ function start(library: HTMLElement) {
 		if (spine?.matches(':focus-visible')) touch(Number(spine.dataset.i));
 	});
 	// Spines are narrow for a finger: the first tap takes a book off the shelf, the second opens it.
+	// Not every Safari says on the click itself what made it, so it's noted when the finger goes down.
+	let pressedBy = '';
+	run.addEventListener('pointerdown', (e) => (pressedBy = e.pointerType));
 	run.addEventListener('click', (e) => {
 		const spine = spineAt(e);
 		if (!spine) return;
 		const i = Number(spine.dataset.i);
-		const byFinger = e.pointerType === 'touch' || e.pointerType === 'pen';
+		const byFinger = e.detail > 0 && (pressedBy === 'touch' || pressedBy === 'pen');
 		if (byFinger && i !== picked) {
 			e.preventDefault();
 			play('bookTaken');
@@ -638,7 +643,7 @@ function start(library: HTMLElement) {
 		const x = clamp(along(e), 0, geo.track);
 		const spine = spines.find(({ left, width }) => left + width > x / geo.scale) ?? spines.at(-1)!;
 		tag.hidden = false;
-		tag.textContent = `${spine.bay.name} · ${spine.book.title}`;
+		tag.textContent = `${spine.bay.name}: ${spine.book.title}`;
 		tag.style.left = `${clamp(x - tag.offsetWidth / 2, 0, geo.track - tag.offsetWidth)}px`;
 	};
 	const pull = (x: number) => {

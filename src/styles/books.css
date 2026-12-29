@@ -49,8 +49,8 @@
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	min-height: 2.75rem;
-	padding: 0.4rem 1rem;
+	min-height: var(--control);
+	padding: var(--s-2) var(--s-4);
 	border: 1px solid var(--line);
 	color: var(--primary);
 	background: var(--surface);
@@ -68,6 +68,9 @@
 			background: linear-gradient(var(--tint) 0 0) var(--surface);
 		}
 	}
+	&:active {
+		background: linear-gradient(var(--press) 0 0) var(--surface);
+	}
 	&.main {
 		border-color: var(--primary);
 		color: var(--on-primary);
@@ -76,6 +79,9 @@
 			&:hover {
 				background: color-mix(in srgb, var(--primary) 86%, var(--link));
 			}
+		}
+		&:active {
+			background: var(--link);
 		}
 	}
 }
@@ -88,15 +94,15 @@
 
 /* ---------- On the desk ---------- */
 .bp-desk {
-	margin-bottom: 2rem;
+	margin-bottom: var(--s-8);
 	& h2 {
-		margin: 0 0 0.6rem;
+		margin: 0 0 var(--s-2);
 		color: var(--muted);
 		font: 400 0.8125rem/1.5 var(--font-code);
 	}
 	& ul {
 		display: flex;
-		gap: 0.75rem;
+		gap: var(--s-3);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -107,10 +113,10 @@
 		flex: 1 0 auto;
 		flex-direction: column;
 		justify-content: space-between;
-		gap: 0.75rem;
+		gap: var(--s-3);
 		box-sizing: border-box;
 		width: min(100%, 19rem);
-		padding: 0.9rem 1rem 1rem;
+		padding: var(--s-4) var(--s-4);
 		border: 1.5px dashed var(--accent-ink);
 		background: var(--surface);
 		line-height: 1.4;
@@ -155,7 +161,7 @@
 	& .far {
 		font: 400 0.8125rem/1.4 var(--font-code);
 		& i {
-			margin-bottom: 0.4rem;
+			margin-bottom: var(--s-2);
 		}
 	}
 }
@@ -172,7 +178,7 @@
 	& .find {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		gap: var(--s-2);
 		& input {
 			flex: 1 1 15rem;
 			width: auto;
@@ -181,7 +187,7 @@
 			display: flex;
 			flex: 0 1 auto;
 			align-items: center;
-			gap: 0.6rem;
+			gap: var(--s-2);
 			color: var(--muted);
 			font-size: 0.9375rem;
 			white-space: nowrap;
@@ -207,9 +213,9 @@
 	}
 	& select {
 		width: 100%;
-		min-height: 2.5rem;
-		padding: 0.35rem 2.25rem 0.35rem 0.75rem;
-		border: 1px solid var(--border);
+		min-height: var(--control);
+		padding: var(--s-1) var(--s-8) var(--s-1) var(--s-3);
+		border: 1px solid var(--field);
 		border-radius: 0;
 		color: var(--text);
 		background: var(--surface);
@@ -225,23 +231,20 @@
 		& .find label {
 			flex: 1 1 100%;
 		}
-		& select {
-			min-height: 2.75rem;
-		}
 	}
 }
 .bp-finder {
 	& [role='group'] button {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.45rem;
+		gap: var(--s-2);
 		/* Level with the capitals. */
 		& svg {
 			margin-bottom: 1px;
 		}
 	}
 	& .topics button:has(i) {
-		padding-left: 0.4rem;
+		padding-left: var(--s-2);
 	}
 	& .topics .bp-hatch {
 		flex: none;
@@ -255,8 +258,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0 1.1rem;
-		min-height: 2.75rem;
+		gap: 0 var(--s-4);
+		min-height: var(--control);
 		color: var(--muted);
 		font-size: 0.9375rem;
 		& p {
@@ -273,19 +276,16 @@
 		& label {
 			display: flex;
 			align-items: center;
-			gap: 0.5rem;
-			min-height: 2.75rem;
+			gap: var(--s-2);
+			min-height: var(--control);
 			margin-left: auto;
 			cursor: var(--cur-dart, pointer);
 		}
 		& input {
 			flex: none;
-			width: 1.05rem;
+			width: 1.125rem;
 			min-height: 0;
-			height: 1.05rem;
-			margin: 0;
 			padding: 0;
-			accent-color: var(--primary);
 		}
 	}
 }
@@ -301,9 +301,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
-		min-height: 3.25rem;
-		padding: 0.25rem 0.25rem 0.25rem 0.95rem;
+		gap: var(--s-3);
+		min-height: var(--bar);
+		padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4);
 		border-bottom: 1px solid var(--line);
 		background: var(--bg);
 		color: var(--muted);
@@ -352,14 +352,14 @@
 		position: absolute;
 		inset-inline: 0;
 		box-sizing: border-box;
-		border-top: 2px solid var(--primary);
+		border-top: 2px solid var(--primary); /* drawing */
 		background: var(--bg);
 	}
 	& .bay {
 		position: relative;
 		flex: none;
 		box-sizing: border-box;
-		padding-top: 0.7rem;
+		padding-top: 0.7rem; /* drawing */
 		& + .bay {
 			border-left: 1px solid var(--line);
 		}
@@ -371,7 +371,7 @@
 			width: max-content;
 			max-width: min(100%, var(--seen, 100%));
 			margin: 0;
-			padding: 0.1rem 0.5rem 0.15rem 1rem;
+			padding: 0.1rem 0.5rem 0.15rem 1rem; /* drawing */
 			overflow: hidden;
 			color: var(--primary);
 			font: 700 1rem/1.25 var(--font-ui);
@@ -387,10 +387,10 @@
 		z-index: 1;
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--s-2);
 		box-sizing: border-box;
 		width: max-content;
-		padding: 0 0.55rem;
+		padding: 0 0.55rem; /* drawing */
 		color: var(--muted);
 		background: var(--bg);
 		font: 400 0.875rem/1.2 var(--font-ui);
@@ -448,18 +448,18 @@
 		display: grid;
 		place-content: center;
 		justify-items: center;
-		gap: 0.9rem;
+		gap: var(--s-4);
 		box-sizing: border-box;
 		width: 100%;
 		min-height: 15.9rem;
-		padding: 2rem 1.2rem;
+		padding: var(--s-8) var(--s-4);
 		text-align: center;
 		overflow-wrap: anywhere;
 		& div {
 			display: flex;
 			flex-wrap: wrap;
 			justify-content: center;
-			gap: 0.5rem;
+			gap: var(--s-2);
 		}
 	}
 }
@@ -496,7 +496,7 @@
 	flex-direction: column;
 	align-items: center;
 	box-sizing: border-box;
-	padding: 1.75rem 0 0;
+	padding: 1.75rem 0 0; /* drawing */
 	border: 1px solid var(--edge);
 	border-bottom: 0;
 	border-radius: 0;
@@ -530,7 +530,7 @@
 		flex: none;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.6rem;
+		gap: 0.6rem; /* drawing */
 		writing-mode: vertical-rl;
 		text-orientation: sideways;
 		&[data-upright] {
@@ -550,7 +550,7 @@
 	& .score {
 		width: 100%;
 		margin-top: auto;
-		padding: 0.32rem 0 0.38rem;
+		padding: 0.32rem 0 0.38rem; /* drawing */
 		border-top: 1px solid var(--edge);
 		color: var(--number);
 		font: 600 0.92rem/1.1 var(--font-code);
@@ -610,7 +610,7 @@
 /* The ruler: a tick for every book, longer for a higher score. */
 .bp-shelf .scale {
 	position: relative;
-	padding: 0 0.95rem;
+	padding: 0 var(--s-4);
 	border-top: 1px solid var(--line);
 	background: var(--bg);
 	cursor: ew-resize;
@@ -673,7 +673,7 @@
 		position: absolute;
 		top: 2.55rem;
 		min-height: 1.8rem;
-		padding: 0.1rem 0.3rem 0 0.3rem;
+		padding: 0.1rem 0.3rem 0 0.3rem; /* drawing */
 		border: 0;
 		border-left: 1px solid var(--line);
 		color: var(--muted);
@@ -691,7 +691,7 @@
 		z-index: 2;
 		box-sizing: border-box;
 		max-width: min(20rem, 100%);
-		padding: 0.15rem 0.45rem;
+		padding: var(--s-half) var(--s-2);
 		overflow: hidden;
 		color: var(--on-primary);
 		background: var(--primary);
@@ -708,9 +708,9 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 0.7rem 1.4rem;
+	gap: var(--s-3) var(--s-6);
 	box-sizing: border-box;
-	padding: 0.9rem 0.95rem 1rem;
+	padding: var(--s-4) var(--s-4);
 	border-top: 1px solid var(--line);
 	&[hidden] {
 		display: none;
@@ -719,11 +719,12 @@
 		overflow-wrap: anywhere;
 	}
 	& .facts {
-		color: var(--link);
+		margin-left: calc(-1 * var(--gap));
+		color: var(--muted);
 		font: 400 0.8125rem/1.4 var(--font-code);
 	}
 	& .title {
-		margin-top: 0.15rem;
+		margin-top: var(--s-half);
 		color: var(--strong);
 		font: 700 1.125rem/1.3 var(--font-heading);
 		& small {
@@ -736,7 +737,7 @@
 		font-size: 0.9375rem;
 	}
 	& .take {
-		margin-top: 0.3rem;
+		margin-top: var(--s-1);
 		font: 400 1rem/1.5 var(--font-body);
 	}
 	@media (width < 36rem) {
@@ -745,7 +746,7 @@
 	}
 }
 .bp-shelf-key {
-	margin: 0.75rem 0 0;
+	margin: var(--s-3) 0 0;
 	color: var(--muted);
 	font-size: 0.875rem;
 	&[hidden] {
@@ -753,10 +754,10 @@
 	}
 	& ul {
 		display: flex;
-		gap: 1.25rem;
+		gap: var(--s-4);
 		width: max-content;
 		margin: 0;
-		padding: 0.15rem 0;
+		padding: var(--s-half) 0;
 		list-style: none;
 		white-space: nowrap;
 	}
@@ -768,7 +769,7 @@
 
 /* ---------- The catalogue ---------- */
 .bp-catalogue {
-	margin-top: 2.75rem;
+	margin-top: var(--s-12);
 	/* Clears the phone's header when a new page scrolls into view. */
 	scroll-margin-top: 5rem;
 	&[hidden] {
@@ -779,15 +780,15 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		margin-bottom: 0.75rem;
+		gap: var(--s-2) var(--s-4);
+		margin-bottom: var(--s-3);
 	}
 	& .look {
 		display: flex;
 		border: 1px solid var(--line);
 		& button {
-			min-height: 2.75rem;
-			padding: 0 0.95rem;
+			min-height: var(--control);
+			padding: 0 var(--s-4);
 			border: 0;
 			color: var(--muted);
 			background: var(--surface);
@@ -810,7 +811,8 @@
 		margin: 0;
 	}
 	& .heading {
-		padding: 0.5rem 0.85rem;
+		/* Level with the titles below, past the hatching. */
+		padding: var(--s-2) var(--s-4) var(--s-2) var(--s-8);
 		border-top: 1px solid var(--line);
 		color: var(--primary);
 		background: var(--bg);
@@ -819,7 +821,7 @@
 			border-top: 0;
 		}
 		& small:not(.bp-count) {
-			margin-left: 0.5rem;
+			margin-left: var(--s-2);
 			color: var(--muted);
 			font: 400 0.8125rem/1 var(--font-code);
 		}
@@ -875,10 +877,10 @@
 }
 .bp-books:not([data-look='cards']) .bp-book {
 	display: grid;
-	grid-template-columns: 0.95rem minmax(0, 1fr) 7rem 5rem 7.25rem;
+	grid-template-columns: 1rem minmax(0, 1fr) 7rem 5rem 7.25rem;
 	align-items: center;
-	gap: 0.2rem 0.9rem;
-	padding-right: 0.85rem;
+	gap: var(--s-1) var(--s-4);
+	padding-right: var(--s-4);
 	& + .bp-book {
 		border-top: 1px solid var(--border);
 	}
@@ -889,7 +891,7 @@
 		align-self: stretch;
 	}
 	& .name {
-		padding-block: 0.7rem;
+		padding-block: var(--s-3);
 	}
 	& .when {
 		text-align: right;
@@ -898,7 +900,7 @@
 		display: flex;
 		align-items: baseline;
 		justify-content: flex-end;
-		gap: 0.5rem;
+		gap: var(--s-2);
 		text-align: right;
 		& b {
 			min-width: 2ch;
@@ -906,7 +908,7 @@
 		}
 	}
 	@media (width < 40rem) {
-		grid-template-columns: 0.95rem minmax(0, 1fr) auto;
+		grid-template-columns: 1rem minmax(0, 1fr) auto;
 		& .topic {
 			display: none;
 		}
@@ -945,6 +947,7 @@
 	& .heading {
 		grid-column: 1 / -1;
 		margin-top: 0;
+		padding-left: var(--s-4);
 		border: 0;
 	}
 	& .bp-book {
@@ -955,8 +958,8 @@
 			'take take' auto
 			'topic topic' 1fr
 			'verdict verdict' auto / minmax(0, 1fr) auto;
-		gap: 0.5rem 0;
-		padding: 1.4rem 1rem 0;
+		gap: var(--s-2) 0;
+		padding: var(--s-6) var(--s-4) 0;
 		background: var(--surface);
 		/* Lines between cards, and none around an empty place beside an odd one. */
 		box-shadow: 0 0 0 1px var(--line);
@@ -979,8 +982,8 @@
 		flex-wrap: wrap;
 		grid-area: ref;
 		align-items: center;
-		gap: 0 0.9rem;
-		padding-bottom: 0.35rem;
+		gap: 0 var(--s-4);
+		padding-bottom: var(--s-1);
 		font: 400 0.8125rem/1.4 var(--font-code);
 		& span:first-child {
 			color: var(--primary);
@@ -999,7 +1002,7 @@
 			text-wrap: balance;
 		}
 		& .by {
-			margin-top: 0.15rem;
+			margin-top: var(--s-half);
 		}
 	}
 	& .take {
@@ -1015,9 +1018,9 @@
 		grid-area: verdict;
 		display: flex;
 		align-items: center;
-		gap: 0.65rem;
-		min-height: 2.75rem;
-		margin-top: 0.35rem;
+		gap: var(--s-3);
+		min-height: var(--control);
+		margin-top: var(--s-1);
 		border-top: 1px dashed var(--line);
 		& .bp-progress {
 			width: 88px;
@@ -1029,7 +1032,7 @@
 	& .inside {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
+		gap: var(--s-1);
 		margin-left: auto;
 		white-space: nowrap;
 		& svg {
@@ -1069,8 +1072,8 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.5rem;
-	margin-top: 0.6rem;
+	gap: var(--s-2);
+	margin-top: var(--s-2);
 	color: var(--muted);
 	font: 400 0.8125rem/1.3 var(--font-code);
 	&[hidden] {
@@ -1082,14 +1085,14 @@
 	& div {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--s-1);
 	}
 }
 .bp-library .bp-policy dl {
 	display: grid;
 	grid-template-columns: auto 1fr;
-	gap: 0.3rem 1rem;
-	margin: 0.3rem 0 0.6rem;
+	gap: var(--s-1) var(--s-4);
+	margin: var(--s-1) 0 var(--s-2);
 	& dt {
 		color: var(--primary);
 		font: 600 0.875rem/1.7 var(--font-code);
@@ -1116,7 +1119,7 @@
 		display: grid;
 		grid-template-columns: 12rem minmax(0, 1fr);
 		align-items: start;
-		gap: 1.75rem;
+		gap: var(--s-8);
 	}
 	& .bp-facts a {
 		color: inherit;
@@ -1130,12 +1133,12 @@
 		overflow-wrap: break-word;
 	}
 	& .subtitle {
-		margin-top: 0.45rem;
+		margin-top: var(--s-2);
 		font: 400 1.125rem/1.4 var(--font-body);
 		text-wrap: pretty;
 	}
 	& .by {
-		margin-top: 0.6rem;
+		margin-top: var(--s-2);
 		font-weight: 600;
 	}
 	& .edition {
@@ -1143,8 +1146,8 @@
 		font-size: 0.9375rem;
 	}
 	& .update {
-		margin-top: 1.5rem;
-		padding: 0.75rem 1rem;
+		margin-top: var(--s-6);
+		padding: var(--s-3) var(--s-4);
 		border: 1px solid var(--line);
 		background: var(--tint);
 		font-size: 1rem;
@@ -1154,13 +1157,18 @@
 		display: grid;
 		grid-auto-columns: minmax(0, 1fr);
 		grid-auto-flow: column;
-		margin: 1.5rem 0 0;
+		margin: var(--s-6) 0 0;
 		overflow: hidden;
-		border: 1.5px solid var(--primary);
+		border: 1px solid var(--line);
 		background: var(--surface);
+		/* With places to find it underneath, the two are one box to use. */
+		&:has(~ .where) {
+			border: 1.5px solid var(--primary);
+			border-bottom: 0;
+		}
 		& div {
 			margin: -1px 0 0 -1px;
-			padding: 0.6rem 0.85rem 0.7rem;
+			padding: var(--s-3) var(--s-4);
 			border: solid var(--line);
 			border-width: 1px 0 0 1px;
 		}
@@ -1175,22 +1183,23 @@
 		}
 	}
 	& .pips {
-		margin: 0.2rem 0 0.25rem;
+		margin: var(--s-1) 0 var(--s-1);
 	}
 	& .where {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0 1.25rem;
-		padding: 0.15rem 0.85rem;
-		border: 1px solid var(--line);
-		border-top: 0;
+		gap: 0 var(--s-4);
+		padding: var(--s-1) var(--s-4);
+		border: 1.5px solid var(--primary);
+		border-top: 1px solid var(--line);
 		color: var(--muted);
+		background: var(--surface);
 		font-size: 0.9375rem;
 		& :is(a, button) {
 			display: inline-flex;
 			align-items: center;
-			min-height: 2.75rem;
+			min-height: var(--control);
 			padding: 0;
 			border: 0;
 			color: var(--link);
@@ -1218,18 +1227,18 @@
 		}
 	}
 	& .source {
-		margin-top: 2.5rem;
+		margin-top: var(--s-12);
 		color: var(--muted);
 		font-size: 0.9375rem;
 	}
 	& .bp-title-block {
-		margin-top: 2.25rem;
+		margin-top: var(--s-8);
 	}
 	/* Beside the words there's no room for the cover on a phone, so it goes above them. */
 	@media (width < 36rem) {
 		& .top {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 1.25rem;
+			gap: var(--s-4);
 		}
 		& .bp-cover {
 			width: 10.5rem;
@@ -1325,7 +1334,7 @@
 	}
 }
 .prose + .bp-verdict {
-	margin-top: 2.5rem;
+	margin-top: var(--s-12);
 }
 .bp-verdict {
 	display: grid;
@@ -1335,12 +1344,12 @@
 	background: var(--surface);
 	& > div {
 		margin: -1px 0 0 -1px;
-		padding: 0.95rem 1.1rem 1.1rem;
+		padding: var(--s-4) var(--s-4);
 		border: solid var(--line);
 		border-width: 1px 0 0 1px;
 	}
 	& h3 {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--s-2);
 		color: var(--primary);
 		font: 700 1rem/1.4 var(--font-ui);
 	}
@@ -1349,7 +1358,7 @@
 	}
 	& ul {
 		display: grid;
-		gap: 0.5rem;
+		gap: var(--s-2);
 		margin: 0;
 		padding: 0;
 		font-size: 1rem;
@@ -1358,7 +1367,7 @@
 	}
 	& li {
 		position: relative;
-		padding-left: 1.1rem;
+		padding-left: var(--s-4);
 		text-wrap: pretty;
 		&::before {
 			content: '';
@@ -1373,9 +1382,9 @@
 }
 .bp-calls {
 	display: grid;
-	gap: 0.75rem;
+	gap: var(--s-3);
 	& > div {
-		padding: 0.9rem 1.1rem 1rem;
+		padding: var(--s-4) var(--s-4);
 		border-left: 3px solid var(--primary);
 		background: var(--tint);
 		line-height: 1.55;
@@ -1385,8 +1394,8 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 0 1rem;
-		margin: 0 0 0.35rem;
+		gap: 0 var(--s-4);
+		margin: 0 0 var(--s-1);
 		color: var(--primary);
 		font: 700 1.0625rem/1.4 var(--font-ui);
 		& small {
@@ -1405,9 +1414,9 @@
 }
 .bp-worth {
 	display: grid;
-	gap: 0.6rem;
+	gap: var(--s-2);
 	margin: 0;
-	padding: 1rem;
+	padding: var(--s-4);
 	border: 1px solid var(--line);
 	background: var(--surface);
 	font-size: 0.9375rem;
@@ -1417,11 +1426,11 @@
 		display: grid;
 		grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr) 5.25rem;
 		align-items: center;
-		gap: 0.25rem 0.9rem;
+		gap: var(--s-1) var(--s-4);
 	}
 	& i {
 		height: 9px;
-		border: 1px solid var(--border);
+		border: 1px solid var(--line);
 		background: linear-gradient(90deg, var(--bar, var(--link)) var(--w), transparent 0) var(--bg);
 	}
 	& span:last-child {
@@ -1446,12 +1455,12 @@
 }
 .bp-notes {
 	& .chapter {
-		margin-top: 1.75rem;
+		margin-top: var(--s-8);
 		&[hidden] {
 			display: none;
 		}
 		& > h3 {
-			margin: 0 0 0.6rem;
+			margin: 0 0 var(--s-2);
 			color: var(--primary);
 			font: 700 1.0625rem/1.35 var(--font-ui);
 			overflow-wrap: anywhere;
@@ -1462,7 +1471,7 @@
 	}
 	& > .bp-button {
 		width: 100%;
-		margin-top: 1rem;
+		margin-top: var(--s-4);
 	}
 	& > .bp-none {
 		border: 0;
@@ -1473,8 +1482,8 @@
 }
 .bp-entry {
 	display: grid;
-	gap: 0.9rem;
-	padding: 0 1rem 1.1rem;
+	gap: var(--s-4);
+	padding: 0 var(--s-4) var(--s-4);
 	border: 1px solid var(--line);
 	background: var(--surface);
 	font-size: 1rem;
@@ -1484,7 +1493,7 @@
 		display: none;
 	}
 	& + & {
-		margin-top: 0.75rem;
+		margin-top: var(--s-3);
 	}
 	&:target {
 		border-color: var(--accent-ink);
@@ -1494,14 +1503,14 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-inline: -1rem;
-		padding-left: 1rem;
-		border-bottom: 1px solid var(--border);
+		margin-inline: calc(-1 * var(--s-4));
+		padding-left: var(--s-4);
+		border-bottom: 1px solid var(--line);
 		background: var(--bg);
 		color: var(--muted);
 		font: 400 0.8125rem/1.3 var(--font-code);
 		& a {
-			padding-block: 0.7rem;
+			padding-block: var(--s-3);
 			color: inherit;
 			text-decoration: none;
 			&:hover {
@@ -1509,8 +1518,8 @@
 			}
 		}
 		& button {
-			min-height: 2.75rem;
-			padding: 0 1rem;
+			min-height: var(--control);
+			padding: 0 var(--s-4);
 			border: 0;
 			color: var(--link);
 			background: none;
@@ -1519,19 +1528,22 @@
 			&[hidden] {
 				display: none;
 			}
-			&:hover {
-				text-decoration: underline;
-				text-underline-offset: 0.25em;
+			@media (hover: hover) {
+				&:hover {
+					background: var(--tint);
+				}
+			}
+			&:active {
+				background: var(--press);
 			}
 			&[data-done] {
 				color: var(--on-accent);
 				background: var(--accent);
-				text-decoration: none;
 			}
 		}
 	}
 	& blockquote {
-		margin: 0.1rem 0 0;
+		margin: var(--s-half) 0 0;
 	}
 	& h4 {
 		margin: 0;
@@ -1539,7 +1551,7 @@
 		font: 600 0.9375rem/1.4 var(--font-ui);
 	}
 	& .applied {
-		padding: 0.7rem 0.9rem 0.8rem;
+		padding: var(--s-3) var(--s-4);
 		background: color-mix(in srgb, var(--accent) 11%, transparent);
 		& h4 {
 			color: var(--accent-ink);
@@ -1549,7 +1561,7 @@
 .bp-near {
 	& ul {
 		display: flex;
-		gap: 0.75rem;
+		gap: var(--s-3);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -1563,8 +1575,8 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 0.2rem;
-		padding: 0.8rem 1rem 0.9rem;
+		gap: var(--s-1);
+		padding: var(--s-3) var(--s-4);
 		border: 1px solid var(--border);
 		color: var(--muted);
 		background: var(--surface);
@@ -1607,6 +1619,10 @@
 	}
 }
 @media print {
+	/* The row that closed the box isn't printed. */
+	.bp-review .numbers:has(~ .where) {
+		border-bottom: 1.5px solid var(--primary);
+	}
 	:is(.needs-script, .bp-pager, .bp-notes > .bp-button, .bp-entry .head button, .bp-review .where) {
 		display: none !important;
 	}

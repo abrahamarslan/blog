@@ -8,7 +8,7 @@ const feed = new URL('/rss.xml', Astro.site).href;
 
 <Base title="RSS" description={intro}>
 	<PageHeader title="RSS" intro={intro} />
-	<div class="space-y-5">
+	<div class="space-y-4">
 		<p>
 			A feed is an address that a feed reader checks for you. When I publish something, it shows up
 			there, next to everything else you follow. There’s nothing to sign up for, and I never know
@@ -53,7 +53,7 @@ const feed = new URL('/rss.xml', Astro.site).href;
 <style>
 	.feed {
 		display: flex;
-		margin: 1.75rem 0;
+		margin: var(--s-8) 0;
 		border: 1.5px solid var(--primary);
 		background: var(--surface);
 		font: 400 0.9375rem/1.4 var(--font-code);
@@ -61,7 +61,7 @@ const feed = new URL('/rss.xml', Astro.site).href;
 	code {
 		flex: 1;
 		min-width: 0;
-		padding: 0.875rem 1rem;
+		padding: var(--s-4);
 		overflow-wrap: anywhere;
 		user-select: all;
 	}
@@ -70,18 +70,24 @@ const feed = new URL('/rss.xml', Astro.site).href;
 			font-size: 0.8125rem;
 		}
 		code {
-			padding-inline: 0.75rem 0;
+			padding-inline: var(--s-3) 0;
 		}
 	}
 	button {
 		min-width: 5.25rem;
-		border-left: 1.5px solid var(--primary);
+		border-left: 1px solid var(--line);
 		color: var(--primary);
 		font-weight: 600;
 		transition:
 			color 140ms ease,
 			background-color 140ms ease;
-		&:is(:hover, [data-done]) {
+		&:hover {
+			background: var(--tint);
+		}
+		&:active {
+			background: var(--press);
+		}
+		&[data-done] {
 			color: var(--on-accent);
 			background: var(--accent);
 		}

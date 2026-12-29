@@ -191,6 +191,12 @@ For other sites, the title, a sentence and a picture are collected while the dev
 - The title block's last row shares a post, and selecting words in a post offers a link that opens at those words. Both are in `src/scripts/share.ts`. They're plain links, with no scripts from other sites.
 - `/rss.xml` is the feed. `/rss/` explains it to people, and `public/rss.css` tidies the feed itself for anyone who opens it in a browser. It isn't an XSL stylesheet because browsers are dropping XSLT.
 
+## License and AI
+
+- `/license/` says in short what people can copy, and `/terms/` (`src/pages/terms.mdx`) is the full version. When the terms change, change the `date` at its top too, and keep `LICENSE` in step.
+- Every post and book review ends with a line about reposting and a button that copies the credit.
+- `NO_AI` in `src/consts.ts` asks AI companies to stay away: in `robots.txt`, `/.well-known/tdmrep.json`, `llms.txt` and every page's head. These are requests. They don't block anyone who ignores them.
+
 ## Newsletter
 
 The box in the footer sends an address to `newsletter/worker.ts`, a small Cloudflare Worker at `newsletter.techblueprint.org`. It adds the reader to a segment in [Resend](https://resend.com), which sends the emails and handles unsubscribes and bounces. The Resend key is a secret on the Worker, never in this repo.

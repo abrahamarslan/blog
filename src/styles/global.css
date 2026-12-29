@@ -102,7 +102,7 @@
 
 /* The single column every page shares: 39rem matches the 65ch article measure. */
 @utility wrap {
-	width: min(39rem, 100% - 2.5rem);
+	width: min(39rem, 100% - 2 * var(--gutter));
 	margin-inline: auto;
 }
 
@@ -212,11 +212,11 @@ article {
 	/* Match the type styles above, and keep to two weights. */
 	& h2 {
 		@apply type-section;
-		margin: 2.5rem 0 0.75rem;
+		margin: var(--s-12) 0 var(--s-4);
 	}
 	& :is(h3, h4) {
 		@apply type-card;
-		margin: 2rem 0 0.5rem;
+		margin: var(--s-8) 0 var(--s-2);
 	}
 	& :is(h2, h3, h4) + * {
 		margin-top: 0;

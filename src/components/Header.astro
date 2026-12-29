@@ -31,7 +31,7 @@ const path = Astro.url.pathname;
 			<ul class="menu six flex">
 				{
 					links.map(({ href, label }) => (
-						<li class="sm:not-first:before:mx-1.5 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
+						<li class="sm:not-first:before:mx-1 md:not-first:before:mx-2 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
 							<a
 								href={href}
 								aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}
@@ -105,8 +105,8 @@ const path = Astro.url.pathname;
 		/* Six links share the width a small phone has. On the smallest they slide. */
 		nav {
 			min-width: 0;
-			margin-right: -1.25rem;
-			padding-right: 1.25rem;
+			margin-right: calc(-1 * var(--gutter));
+			padding-right: var(--gutter);
 			overflow: auto hidden;
 			scrollbar-width: none;
 		}
@@ -120,7 +120,7 @@ const path = Astro.url.pathname;
 			display: flex;
 			align-items: center;
 			height: 3.5rem;
-			padding-right: 0.5rem;
+			padding-right: var(--s-2);
 		}
 	}
 	/* The drafting lines are too fine to read at header size. */

@@ -7,7 +7,7 @@
 	--chart-4: light-dark(#813450, #b5506f);
 	--chart-quiet: color-mix(in srgb, var(--muted) 38%, var(--surface));
 	& .picture {
-		padding: 1rem 1rem 0.85rem;
+		padding: var(--s-4) var(--s-4);
 	}
 	& svg {
 		display: block;
@@ -50,13 +50,13 @@
 	& .legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.2rem 1.25rem;
-		margin-bottom: 0.75rem;
+		gap: var(--s-1) var(--s-4);
+		margin-bottom: var(--s-3);
 		font-size: 0.875rem;
 		& li {
 			display: flex;
 			align-items: center;
-			gap: 0.5rem;
+			gap: var(--s-2);
 			color: var(--text);
 		}
 		& i {
@@ -114,7 +114,7 @@
 		line-height: 1.4;
 	}
 	& :is(th, td) {
-		padding: 0.5rem 0.85rem;
+		padding: var(--s-2) var(--s-4);
 		border: 0;
 		border-top: 1px solid var(--border);
 		text-align: end;
@@ -139,13 +139,13 @@
 		white-space: normal;
 	}
 	& .also {
-		padding: 0.55rem 0.85rem 0.65rem;
-		border-top: 1px solid var(--border);
+		padding: var(--s-2) var(--s-4);
+		border-top: 1px solid var(--line);
 		color: var(--muted);
 		font-size: 0.875rem;
 	}
 	& .note {
-		padding: 0.55rem 0.85rem 0.65rem;
+		padding: var(--s-2) var(--s-4);
 		border-top: 1px solid var(--line);
 		color: var(--muted);
 		font-size: 0.875rem;
@@ -154,7 +154,7 @@
 }
 @media (width < 32rem) {
 	.bp-chart .picture {
-		padding: 0.85rem 0.75rem 0.75rem;
+		padding: var(--s-3) var(--s-3);
 	}
 	.bp-chart .wide {
 		display: none;

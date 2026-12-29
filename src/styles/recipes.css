@@ -3,31 +3,12 @@
 .bp-recipe {
 	--first: 11.5rem;
 	& input {
-		appearance: none;
-		position: relative;
-		flex: none;
-		box-sizing: border-box;
-		width: 1.125rem;
-		height: 1.125rem;
-		margin: 0 0.6rem 0 0;
-		border: 1px solid var(--link);
-		background: var(--surface);
-		cursor: inherit;
+		margin-right: var(--s-2);
 		/* A bigger place to press. */
 		&::before {
 			content: '';
 			position: absolute;
 			inset: -0.8rem;
-		}
-		&:checked {
-			background: var(--link);
-			&::after {
-				content: '';
-				position: absolute;
-				inset: 1px;
-				background: var(--surface);
-				mask: var(--icon-check) center / contain no-repeat;
-			}
 		}
 	}
 
@@ -39,8 +20,8 @@
 			flex-wrap: wrap;
 			align-items: baseline;
 			justify-content: center;
-			gap: 0 0.75rem;
-			padding: 0.5rem 0.85rem;
+			gap: 0 var(--s-3);
+			padding: var(--s-2) var(--s-4);
 			text-align: center;
 			text-wrap: balance;
 			& + li {
@@ -79,7 +60,7 @@
 		border: 0;
 	}
 	& tbody :is(th, td) {
-		padding: 0.55rem 0.5rem;
+		padding: var(--s-2) var(--s-2);
 		border: 0 solid var(--line);
 		border-top-width: 1px;
 		border-left-width: 1px;
@@ -97,7 +78,7 @@
 		z-index: 1;
 		width: var(--first);
 		min-width: var(--first);
-		padding-inline: 0.85rem;
+		padding-inline: var(--s-4);
 		border-left-width: 0;
 		background: var(--surface);
 		font-weight: 400;
@@ -143,7 +124,7 @@
 		}
 		& small {
 			display: block;
-			margin-top: 0.2rem;
+			margin-top: var(--s-1);
 		}
 		&:has(button:focus-visible) {
 			outline: 2px solid var(--link);
@@ -166,7 +147,7 @@
 	}
 	& tbody th.near {
 		background: linear-gradient(var(--tint) 0 0) var(--surface);
-		box-shadow: inset 2px 0 0 var(--accent-ink);
+		box-shadow: inset 3px 0 0 var(--accent-ink);
 	}
 	& .step.near {
 		background: var(--tint);
@@ -186,7 +167,7 @@
 		color: var(--muted);
 		& p {
 			grid-area: 1 / 1;
-			padding: 0.6rem 0.85rem 0.7rem;
+			padding: var(--s-3) var(--s-4);
 			font-size: 0.9375rem;
 			line-height: 1.5;
 			visibility: hidden;
@@ -198,7 +179,7 @@
 			}
 		}
 		& b {
-			margin-right: 0.35rem;
+			margin-right: var(--s-1);
 			color: var(--accent-ink);
 		}
 	}
@@ -207,7 +188,7 @@
 	& > .steps {
 		display: none;
 		& > li {
-			padding: 0.85rem 0.85rem 0.95rem;
+			padding: var(--s-4) var(--s-4);
 			& + li {
 				border-top: 1px solid var(--line);
 			}
@@ -219,7 +200,7 @@
 			display: flex;
 			flex-wrap: wrap;
 			align-items: baseline;
-			gap: 0 0.6rem;
+			gap: 0 var(--s-2);
 			& > b {
 				color: var(--primary);
 				font-size: 1.0625rem;
@@ -231,7 +212,7 @@
 			box-sizing: border-box;
 			min-width: 1.375rem;
 			height: 1.375rem;
-			padding-inline: 0.25rem;
+			padding-inline: var(--s-1);
 			border: 1px solid var(--line);
 			color: var(--primary);
 			background: var(--surface);
@@ -240,8 +221,8 @@
 		/* A brace around what goes in. */
 		& ul {
 			position: relative;
-			margin: 0.6rem 0 0 0.6875rem;
-			padding: 0.1rem 0 0.1rem 1.1rem;
+			margin: 0.6rem 0 0 0.6875rem; /* drawing */
+			padding: 0.1rem 0 0.1rem 1.1rem; /* drawing */
 			border-left: 1px solid var(--line);
 			&::before,
 			&::after {
@@ -263,8 +244,8 @@
 			display: flex;
 			flex-wrap: wrap;
 			align-items: baseline;
-			gap: 0 0.6rem;
-			padding-block: 0.3rem;
+			gap: 0 var(--s-2);
+			padding-block: var(--s-1);
 			& b {
 				font-weight: 500;
 			}
@@ -277,7 +258,7 @@
 			}
 		}
 		& .why {
-			margin-top: 0.55rem;
+			margin-top: var(--s-2);
 			color: var(--muted);
 			font: 400 1rem/1.5 var(--font-body);
 		}
@@ -288,11 +269,11 @@
 		cursor: var(--cur-dart, pointer);
 	}
 	& tbody th:has(input) {
-		padding-left: 2.6rem;
+		padding-left: calc(var(--s-4) + 1.125rem + var(--s-2)); /* drawing */
 		& input {
 			position: absolute;
 			top: calc(50% - 0.5625rem);
-			left: 0.85rem;
+			left: var(--s-4);
 		}
 	}
 	& [data-tick]:has(:checked) :is(b, small, span) {

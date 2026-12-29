@@ -339,7 +339,7 @@ function start(gallery: HTMLElement, pictures: Picture[]) {
 		picked = i;
 		const { slug, title, kind, date, place, set, caption, tags, credit } = its.picture;
 		const text = make('div', '');
-		const facts = make('p', 'facts');
+		const facts = make('p', 'facts bp-facts');
 		facts.append(...[KINDS[kind].one, dateOf(date), place, !place?.includes(set ?? '') && set].filter(Boolean).map((fact) => make('span', '', String(fact))));
 		const name = make('p', 'title', title);
 		name.dir = 'auto';

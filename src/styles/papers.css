@@ -9,8 +9,8 @@
 	display: inline-flex;
 	flex: none;
 	align-items: center;
-	gap: 0.4rem;
-	padding: 0.35rem 0.6rem;
+	gap: var(--s-2);
+	padding: var(--s-1) var(--s-2);
 	border: 1px solid var(--ink);
 	color: var(--ink);
 	background: color-mix(in srgb, var(--ink) 6%, var(--surface));
@@ -54,11 +54,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: var(--s-2);
 		box-sizing: border-box;
-		min-height: 2.875rem;
+		min-height: var(--control);
 		margin: 0;
-		padding: 0.4rem 1rem;
+		padding: var(--s-2) var(--s-4);
 		border: 0;
 		color: var(--primary);
 		background: none;
@@ -78,7 +78,7 @@
 			margin-bottom: 1px;
 		}
 		&:active {
-			background: color-mix(in srgb, var(--link) 22%, transparent);
+			background: var(--press);
 		}
 		@media (hover: hover) {
 			&:hover {
@@ -137,8 +137,7 @@
 	}
 	@media (width < 36rem) {
 		& > :is(a, button, .none) {
-			min-height: 3rem;
-			padding-inline: 0.6rem;
+			padding-inline: var(--s-2);
 		}
 		& .main {
 			flex-basis: 100%;
@@ -148,7 +147,7 @@
 
 /* ---------- The list ---------- */
 .bp-ledger {
-	margin: 0 0 1.5rem;
+	margin: 0 0 var(--s-6);
 	border: 1px solid var(--line);
 	background: var(--surface);
 	& dl {
@@ -159,7 +158,7 @@
 	}
 	& dl > div {
 		flex: 1 0 auto;
-		padding: 0.6rem 0.85rem;
+		padding: var(--s-2) var(--s-4);
 	}
 	& div + div {
 		border-left: 1px solid var(--line);
@@ -177,20 +176,20 @@
 	/* Just enough for all four to fit on most phones. */
 	@media (width < 36rem) {
 		& dl > div {
-			padding-inline: 0.6rem;
+			padding-inline: var(--s-2);
 		}
 	}
 }
 .bp-filters {
 	display: grid;
-	gap: 0.75rem;
-	margin-bottom: 1.25rem;
+	gap: var(--s-3);
+	margin-bottom: var(--s-6);
 	&[hidden] {
 		display: none;
 	}
 	& [role='group'] {
 		display: flex;
-		gap: 0.4rem;
+		gap: var(--s-2);
 		width: max-content;
 	}
 	/* Room for the focus ring, which the sliding row would cut off. */
@@ -201,9 +200,9 @@
 		padding: 6px;
 	}
 	& [role='group'] button {
-		min-height: 2.5rem;
-		padding: 0.35rem 0.75rem;
-		border: 1px solid var(--border);
+		min-height: var(--control);
+		padding: var(--s-1) var(--s-3);
+		border: 1px solid var(--line);
 		color: var(--muted);
 		background: var(--surface);
 		font: 500 0.9375rem/1.3 var(--font-ui);
@@ -231,9 +230,9 @@
 	& input {
 		width: 100%;
 		min-width: 0;
-		min-height: 2.5rem;
-		padding: 0.35rem 0.75rem;
-		border: 1px solid var(--border);
+		min-height: var(--control);
+		padding: var(--s-1) var(--s-3);
+		border: 1px solid var(--field);
 		border-radius: 0;
 		color: var(--text);
 		background: var(--surface);
@@ -250,13 +249,10 @@
 	/* On a phone the row runs to the edges of the screen. */
 	@media (width < 36rem) {
 		& .kinds {
-			margin-inline: -1.25rem;
+			margin-inline: calc(-1 * var(--gutter));
 		}
 		& .track {
-			padding-inline: 1.25rem;
-		}
-		& :is([role='group'] button, input) {
-			min-height: 2.75rem;
+			padding-inline: var(--gutter);
 		}
 	}
 }
@@ -269,7 +265,7 @@
 .bp-paper {
 	display: grid;
 	grid-template-columns: 5rem minmax(0, 1fr);
-	padding-block: 1.6rem 1.4rem;
+	padding-block: var(--s-6) var(--s-6);
 	&[hidden] {
 		display: none;
 	}
@@ -282,8 +278,8 @@
 	& .ref {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
-		padding-top: 0.3rem;
+		gap: var(--s-1);
+		padding-top: var(--s-1);
 		color: var(--muted);
 		font: 400 0.8125rem/1.3 var(--font-code);
 		& b {
@@ -295,12 +291,12 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.4rem 0.75rem;
+		gap: var(--s-2) var(--s-3);
 		color: var(--muted);
 		font-size: 0.9375rem;
 	}
 	& h2 {
-		margin: 0.7rem 0 0;
+		margin: var(--s-3) 0 0;
 		color: var(--primary);
 		font: 700 1.25rem/1.3 var(--font-heading);
 		letter-spacing: -0.01em;
@@ -321,28 +317,28 @@
 		color: var(--muted);
 	}
 	& .who {
-		margin-top: 0.35rem;
+		margin-top: var(--s-1);
 		font-size: 1rem;
 		& b {
 			font-weight: 600;
 		}
 	}
 	& .finding {
-		margin-top: 0.35rem;
+		margin-top: var(--s-1);
 		color: var(--muted);
 		text-wrap: pretty;
 	}
 	& details p {
-		padding: 0.1rem 0 0.4rem 0.9rem;
+		padding: var(--s-half) 0 var(--s-2) var(--s-4);
 		border-left: 1.5px solid var(--link);
 		font-size: 1rem;
 	}
 	& .ways {
-		gap: 0.5rem;
-		margin-top: 0.6rem;
+		gap: var(--s-2);
+		margin-top: var(--s-2);
 		& > :is(a, button, .none) {
-			min-height: 2.375rem;
-			padding: 0.3rem 0.8rem;
+			min-height: var(--control);
+			padding: var(--s-1) var(--s-4);
 			border: 1px solid var(--line);
 		}
 		& .main {
@@ -351,7 +347,7 @@
 	}
 	@media (width < 36rem) {
 		grid-template-columns: minmax(0, 1fr);
-		row-gap: 0.75rem;
+		row-gap: var(--s-3);
 		& .ref {
 			flex-direction: row;
 			justify-content: space-between;
@@ -362,8 +358,7 @@
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			& > :is(a, button, .none) {
-				min-height: 2.875rem;
-				padding-inline: 0.5rem;
+				padding-inline: var(--s-2);
 			}
 			& > :first-child:nth-last-child(odd of :not([hidden])) {
 				grid-column: 1 / -1;
@@ -375,9 +370,9 @@
 :is(.bp-paper details, .bp-policy) > summary {
 	display: flex;
 	align-items: center;
-	gap: 0.4rem;
+	gap: var(--s-2);
 	width: fit-content;
-	min-height: 2.75rem;
+	min-height: var(--control);
 	color: var(--link);
 	font: 500 0.9375rem/1.3 var(--font-ui);
 	list-style: none;
@@ -401,7 +396,7 @@
 }
 .bp-none {
 	margin: 0;
-	padding: 2rem 0;
+	padding: var(--s-8) 0;
 	border-bottom: 1.5px solid var(--primary);
 	& button {
 		border: 0;
@@ -410,17 +405,17 @@
 	}
 }
 .bp-policy {
-	margin-top: 1rem;
+	margin-top: var(--s-4);
 	& div {
 		max-width: 60ch;
-		padding-left: 0.9rem;
+		padding-left: var(--s-4);
 		border-left: 1.5px solid var(--link);
 		color: var(--muted);
 		font-size: 1rem;
 	}
 	& p {
 		margin: 0;
-		padding-block: 0.3rem;
+		padding-block: var(--s-1);
 	}
 }
 
@@ -447,8 +442,8 @@
 	& .people {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.1rem 1.1rem;
-		margin: 1.1rem 0 0;
+		gap: var(--s-half) var(--s-4);
+		margin: var(--s-4) 0 0;
 		font-weight: 500;
 		& .me {
 			font-weight: 700;
@@ -457,8 +452,8 @@
 	& .places {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.1rem 1.1rem;
-		margin: 0.2rem 0 0;
+		gap: var(--s-half) var(--s-4);
+		margin: var(--s-1) 0 0;
 		color: var(--muted);
 		font-size: 0.9375rem;
 		& sup {
@@ -466,7 +461,7 @@
 		}
 	}
 	& .bp-sections > h2 {
-		margin: 3.25rem 0 1rem;
+		margin: var(--s-12) 0 var(--s-4);
 		color: var(--primary);
 		font: 700 1.5rem/1.3 var(--font-heading);
 		letter-spacing: -0.01em;
@@ -475,7 +470,7 @@
 		margin-top: 0;
 	}
 	& .bp-stages {
-		margin-block: 1.25rem;
+		margin-block: var(--s-6);
 	}
 	@media (width <= 600px) {
 		& .prose {
@@ -484,17 +479,17 @@
 	}
 }
 .bp-replaced {
-	margin: 1.75rem 0 0;
-	padding: 0.8rem 1rem;
+	margin: var(--s-8) 0 0;
+	padding: var(--s-3) var(--s-4);
 	border: 1px solid var(--accent-ink);
-	border-left-width: 4px;
+	border-left-width: 3px;
 	background: var(--wash);
 	& b {
 		color: var(--strong);
 	}
 }
 .bp-access {
-	margin-top: 1.75rem;
+	margin-top: var(--s-8);
 	border: 1.5px solid var(--primary);
 	background: var(--surface);
 	& p {
@@ -503,8 +498,8 @@
 	& .head {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem 1rem;
-		padding: 0.8rem 1rem;
+		gap: var(--s-2) var(--s-4);
+		padding: var(--s-3) var(--s-4);
 		border-bottom: 1px solid var(--line);
 		font-size: 1rem;
 		line-height: 1.45;
@@ -512,8 +507,8 @@
 	& .foot {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem 1.4rem;
-		padding: 0.65rem 1rem;
+		gap: var(--s-1) var(--s-6);
+		padding: var(--s-3) var(--s-4);
 		border-top: 1px solid var(--line);
 		color: var(--muted);
 		font: 400 0.8125rem/1.6 var(--font-code);
@@ -522,12 +517,12 @@
 	& .doi {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: var(--s-2);
 	}
 	& .doi button {
 		position: relative;
 		min-width: 3.25rem;
-		padding: 0.05rem 0.4rem;
+		padding: 0 var(--s-2);
 		border: 1px solid var(--line);
 		color: var(--link);
 		background: none;
@@ -566,7 +561,7 @@
 	& div {
 		/* Lines on the outside are hidden, so any number of cells closes up neatly. */
 		margin: -1px 0 0 -1px;
-		padding: 0.85rem 1rem 0.95rem;
+		padding: var(--s-4) var(--s-4);
 		border: solid var(--line);
 		border-width: 1px 0 0 1px;
 	}
@@ -575,7 +570,7 @@
 		font: 400 0.8125rem/1.5 var(--font-code);
 	}
 	& dd {
-		margin: 0.25rem 0 0;
+		margin: var(--s-1) 0 0;
 		font-size: 1rem;
 		line-height: 1.5;
 		overflow-wrap: break-word;
@@ -589,7 +584,7 @@
 		color: var(--link);
 	}
 	& + h2 {
-		margin-top: 3.25rem !important;
+		margin-top: var(--s-12) !important;
 	}
 	@media (width < 40rem) {
 		grid-auto-flow: row;
@@ -597,7 +592,7 @@
 }
 .bp-setup {
 	display: grid;
-	margin-top: 1.25rem;
+	margin-top: var(--s-6);
 	@media (width >= 36rem) {
 		grid-template-columns: 1fr 1fr;
 		& div:last-child:nth-child(odd) {
@@ -608,14 +603,14 @@
 
 /* ---------- Stages ---------- */
 .bp-stages {
-	border: 1.5px solid var(--primary);
+	border: 1px solid var(--line);
 	background: var(--surface);
 	& ol {
 		display: grid;
 		grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-		gap: 0.75rem;
+		gap: var(--s-3);
 		margin: 0;
-		padding: 1rem;
+		padding: var(--s-4);
 		background:
 			linear-gradient(var(--square-line, var(--tint)) 1px, transparent 0) 0 0 / 1.25rem 1.25rem,
 			linear-gradient(90deg, var(--square-line, var(--tint)) 1px, transparent 0) 0 0 / 1.25rem 1.25rem;
@@ -629,7 +624,7 @@
 		display: flex;
 		flex-direction: column;
 		order: 0;
-		padding: 0.7rem 0.8rem 0.8rem;
+		padding: var(--s-3) var(--s-4);
 		border: 1px solid var(--line);
 		color: var(--text);
 		background: var(--surface);
@@ -649,7 +644,7 @@
 			font-weight: 700;
 		}
 		& small {
-			margin-top: 0.1rem;
+			margin-top: var(--s-half);
 			color: var(--muted);
 			font-size: 0.875rem;
 		}
@@ -674,13 +669,13 @@
 	}
 	& [data-ready] button[aria-expanded='true'] {
 		border-color: var(--primary);
-		background: linear-gradient(var(--accent-ink) 0 0) 0 0 / 100% 3px no-repeat var(--surface);
+		background: linear-gradient(var(--accent) 0 0) 0 100% / 100% 3px no-repeat var(--surface);
 	}
 	& li p {
 		order: 1;
 		grid-column: 1 / -1;
 		margin: 0;
-		padding: 0.8rem 1rem;
+		padding: var(--s-3) var(--s-4);
 		border: 1px solid var(--line);
 		background: var(--surface);
 		font: 400 1.0625rem/1.55 var(--font-ui);
@@ -697,21 +692,21 @@
 	@media (width < 40rem) {
 		& ol {
 			display: block;
-			padding: 0.85rem;
+			padding: var(--s-3);
 		}
 		& li {
 			display: block;
 		}
 		& li + li {
-			margin-top: 0.75rem;
+			margin-top: var(--s-3);
 		}
 		& button {
 			display: grid;
 			grid-template-columns: 2rem 1fr 1.125rem;
 			align-items: center;
 			width: 100%;
-			min-height: 3.25rem;
-			padding-block: 0.5rem;
+			min-height: var(--bar);
+			padding-block: var(--s-2);
 			& small {
 				grid-column: 2;
 			}
@@ -750,13 +745,13 @@
 /* ---------- Claims ---------- */
 .bp-claims {
 	width: 100%;
-	border: 1.5px solid var(--primary);
+	border: 1px solid var(--line);
 	border-collapse: collapse;
 	background: var(--surface);
 	font-size: 1rem;
 	line-height: 1.5;
 	& :is(th, td) {
-		padding: 0.8rem 0.9rem;
+		padding: var(--s-3) var(--s-4);
 		border: 0 solid var(--line);
 		text-align: left;
 		vertical-align: top;
@@ -768,7 +763,7 @@
 		border-top-width: 1px;
 	}
 	& thead th {
-		padding-block: 0.4rem;
+		padding-block: var(--s-2);
 		color: var(--muted);
 		font: 400 0.8125rem/1.5 var(--font-code);
 	}
@@ -786,8 +781,8 @@
 	& .where {
 		display: block;
 		width: fit-content;
-		margin-bottom: 0.35rem;
-		padding: 0.1rem 0.4rem;
+		margin-bottom: var(--s-1);
+		padding: var(--s-half) var(--s-2);
 		border-bottom: 1.5px solid var(--accent-ink);
 		background: var(--wash);
 		font: 400 0.8125rem/1.5 var(--font-code);
@@ -818,7 +813,7 @@
 			padding-right: 0;
 		}
 		& tbody th {
-			padding-bottom: 0.4rem;
+			padding-bottom: var(--s-2);
 			padding-left: 0;
 		}
 		& td:last-child {
@@ -840,7 +835,7 @@
 		line-height: 1.4;
 	}
 	& :is(th, td) {
-		padding: 0.65rem 0.9rem;
+		padding: var(--s-3) var(--s-4);
 		text-align: right;
 		white-space: nowrap;
 	}
@@ -884,14 +879,14 @@
 	}
 }
 .bp-results-note {
-	margin: 0.5rem 0 0;
+	margin: var(--s-2) 0 0;
 	color: var(--muted);
 	font-size: 0.9375rem;
 }
 /* Hatched, like the part of a drawing that's outside the work. */
 .bp-limits {
-	margin-top: 1.25rem;
-	padding: 1rem 1.1rem 1.1rem;
+	margin-top: var(--s-6);
+	padding: var(--s-4) var(--s-4);
 	border: 1px solid var(--line);
 	background:
 		repeating-linear-gradient(-45deg, var(--tint) 0 1px, transparent 1px 9px),
@@ -903,9 +898,9 @@
 	}
 	& ul {
 		display: grid;
-		gap: 0.4rem;
-		margin: 0.5rem 0 0;
-		padding-left: 1.1rem;
+		gap: var(--s-2);
+		margin: var(--s-2) 0 0;
+		padding-left: var(--s-4);
 		font-size: 1rem;
 		line-height: 1.5;
 		list-style: square;
@@ -922,7 +917,7 @@
 	background: var(--surface);
 	& .warning {
 		margin: 0;
-		padding: 0.6rem 1rem;
+		padding: var(--s-2) var(--s-4);
 		border-bottom: 1px solid var(--line);
 		background: var(--wash);
 		font-size: 1rem;
@@ -935,8 +930,8 @@
 		}
 		& button {
 			flex: 1;
-			min-height: 2.875rem;
-			padding: 0.4rem 0.3rem;
+			min-height: var(--control);
+			padding: var(--s-2) var(--s-1);
 			border: 0;
 			color: var(--muted);
 			background: none;
@@ -976,13 +971,13 @@
 	}
 	& .name {
 		margin: 0;
-		padding: 0.8rem 1rem 0;
+		padding: var(--s-3) var(--s-4) 0;
 		color: var(--muted);
 		font: 400 0.8125rem/1.5 var(--font-code);
 	}
 	& pre {
 		margin: 0;
-		padding: 1rem;
+		padding: var(--s-4);
 		color: var(--text);
 		background: none;
 		font: 400 1rem/1.55 var(--font-ui);
@@ -1004,10 +999,10 @@
 .bp-neighbours {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 1rem;
-	margin-top: 1.5rem;
+	gap: var(--s-4);
+	margin-top: var(--s-6);
 	& a {
-		padding: 0.8rem 1rem 0.9rem;
+		padding: var(--s-3) var(--s-4);
 		border: 1px solid var(--border);
 		color: var(--primary);
 		background: var(--surface);
@@ -1026,7 +1021,7 @@
 	}
 	& small {
 		display: block;
-		margin-bottom: 0.2rem;
+		margin-bottom: var(--s-1);
 		color: var(--muted);
 		font: 400 0.8125rem/1.5 var(--font-code);
 	}

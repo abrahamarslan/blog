@@ -21,6 +21,11 @@ export const PROFILES = [
 	{ href: GOODREADS_URL, label: 'Goodreads' },
 ];
 
+/** What readers may do with the writing. The pages are /license/ and /terms/, and the repo has LICENSE. */
+export const WRITING_LICENSE = { name: 'CC BY-NC 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/' };
+/** Asks AI companies not to use the site: in robots.txt, llms.txt, tdmrep.json and every page's head. */
+export const NO_AI = true;
+
 /** Adds a reader to the newsletter. The code behind it is in newsletter/. */
 export const NEWSLETTER_URL = 'https://newsletter.techblueprint.org/';
 

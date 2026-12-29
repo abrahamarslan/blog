@@ -221,7 +221,7 @@ drafts.slice(1).forEach((draft, i) => {
 	}
 	.steps {
 		display: flex;
-		margin-top: 1.75rem;
+		margin-top: var(--s-8);
 		border-top: 1px solid var(--line);
 		&[hidden] {
 			display: none;
@@ -230,8 +230,8 @@ drafts.slice(1).forEach((draft, i) => {
 	button {
 		position: relative;
 		flex: 1;
-		min-height: 2.75rem;
-		padding-top: 0.25rem;
+		min-height: var(--control);
+		padding-top: var(--s-1);
 		color: var(--muted);
 		font: 400 0.8125rem/1.4 var(--font-code);
 		text-align: left;
