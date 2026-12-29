@@ -179,7 +179,7 @@ panel.setAttribute('aria-label', 'Plotter');
 panel.id = 'plotter';
 panel.innerHTML = `<div>
 	<div class="plot-head"><p></p><div>
-		<button type="button" data-close aria-label="Close the plotter">${Close}</button>
+		<button type="button" data-close aria-label="Close the plotter">${Close.replace('width="24"', 'width="20"')}</button>
 	</div></div>
 	<div class="plot-acts">
 		<button type="button" data-draw>${Pencil}Draw your own</button>

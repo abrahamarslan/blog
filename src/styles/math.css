@@ -32,7 +32,7 @@
 	}
 	& .no {
 		color: var(--muted);
-		font: 400 0.8125rem/1.4 var(--font-code);
+		font: 400 var(--t-fact)/1.4 var(--font-code);
 		text-decoration: none;
 		&:is(a):hover {
 			color: var(--link);

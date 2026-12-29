@@ -23,7 +23,7 @@
 		border: 1px solid var(--line);
 		color: var(--primary);
 		background: var(--surface);
-		font: 500 0.875rem/1 var(--font-code);
+		font: 600 var(--t-fact)/1 var(--font-code);
 		white-space: nowrap;
 		cursor: var(--cur-dart, pointer);
 		transition:
@@ -80,7 +80,7 @@
 			display: block;
 			padding-block: var(--s-2);
 			color: var(--link);
-			font: 400 0.8125rem/1.4 var(--font-code);
+			font: 400 var(--t-fact)/1.4 var(--font-code);
 			white-space: nowrap;
 			text-underline-offset: 0.3em;
 			cursor: var(--cur-dart, pointer);
@@ -118,7 +118,7 @@
 	& b {
 		min-width: 0;
 		color: var(--primary);
-		font: 500 1.0625rem/1.4 var(--font-code);
+		font: 600 var(--t-text)/1.4 var(--font-code);
 		overflow-wrap: anywhere;
 	}
 	& i {
@@ -130,7 +130,7 @@
 		flex: none;
 		max-width: 55%;
 		color: var(--muted);
-		font: 400 0.9375rem/1.4 var(--font-ui);
+		font: 400 var(--t-small)/1.4 var(--font-ui);
 	}
 	& a:hover {
 		& b {

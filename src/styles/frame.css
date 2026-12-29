@@ -8,7 +8,7 @@
 	border: 1px solid var(--line);
 	color: var(--text);
 	background: var(--surface);
-	font: 400 0.9375rem/1.4 var(--font-ui);
+	font: 400 var(--t-small)/1.4 var(--font-ui);
 	counter-increment: bp-fig;
 	scroll-margin-top: 6rem;
 	/* The one a link led to. */
@@ -42,7 +42,7 @@
 	}
 	& small {
 		color: var(--muted);
-		font: 400 0.75rem/1.45 var(--font-code);
+		font: 400 var(--t-fact)/1.45 var(--font-code);
 	}
 	& b {
 		color: var(--strong);
@@ -60,14 +60,14 @@
 		display: flex;
 		flex-wrap: wrap;
 		border-bottom: 1px solid var(--line);
-		font: 400 0.9375rem/1.5 var(--font-ui);
+		font: 400 var(--t-small)/1.5 var(--font-ui);
 		& .no {
 			flex: none;
 			align-content: center;
 			padding: var(--s-2) var(--s-4);
 			border-right: 1px solid var(--line);
 			color: var(--muted);
-			font: 400 0.8125rem/1.7 var(--font-code);
+			font: 400 var(--t-fact)/1.7 var(--font-code);
 			text-decoration: none;
 			cursor: var(--cur-dart, pointer);
 			&::before {

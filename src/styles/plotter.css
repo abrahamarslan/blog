@@ -27,7 +27,7 @@
 		min-height: var(--control);
 		padding: 0 var(--s-4);
 		color: var(--link);
-		font: 500 0.875rem/1.2 var(--font-ui);
+		font: 600 var(--t-small)/1.2 var(--font-ui);
 		white-space: nowrap;
 		cursor: var(--cur-dart, pointer);
 		-webkit-tap-highlight-color: transparent;
@@ -44,8 +44,6 @@
 			display: none;
 		}
 		& svg {
-			width: 1.125rem;
-			height: 1.125rem;
 			flex: none;
 		}
 	}
@@ -65,13 +63,13 @@
 		margin: 0;
 		padding-left: var(--s-4);
 		color: var(--text);
-		font: 600 0.9375rem/1.4 var(--font-ui);
+		font: 600 var(--t-small)/1.4 var(--font-ui);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		& span {
 			margin-left: var(--s-2);
 			color: var(--muted);
-			font: 400 0.75rem/1.4 var(--font-code);
+			font: 400 var(--t-fact)/1.4 var(--font-code);
 		}
 	}
 	& > div {

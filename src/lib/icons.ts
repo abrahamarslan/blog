@@ -39,8 +39,8 @@ import close from 'lucide-static/icons/x.svg?raw';
 const files = { back, on, out, saved, calendar, photo, left, right, up, split, diagram, broken, images, info, link, locate, place, map, enlarge, shrink, minus, screenshot, colors, pause, play, plus, walk, ruler, point, compare, light, tags, person, people, close };
 export type Icon = keyof typeof files;
 
-/** The icon's SVG, hidden from screen readers: the words beside it, or a label, say what it means. */
-export const icon = (name: Icon, size = 18) =>
+/** 16 beside a word, 20 alone in a button. The icon's SVG, hidden from screen readers: the words beside it, or a label, say what it means. */
+export const icon = (name: Icon, size: 16 | 20 = 16) =>
 	files[name]
 		.replace(/<!--[\s\S]*?-->\s*/, '')
 		.replace(/\sclass="[^"]*"/, '')

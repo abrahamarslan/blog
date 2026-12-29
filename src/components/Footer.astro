@@ -74,7 +74,7 @@ const sheet = FOOTER === 'sheet';
 												<li>
 													<a href={href} rel={rel} data-station={`${code} / ${label}`}>
 														{label}
-														<span aria-hidden="true">{tag ?? <Arrow direction="out" inline />}</span>
+														<span aria-hidden="true">{tag ?? <Arrow direction="out" />}</span>
 													</a>
 												</li>
 											))}
@@ -94,7 +94,7 @@ const sheet = FOOTER === 'sheet';
 									<div>
 										<SoundToggle />
 										<ThemeToggle />
-										<a class="up" href="#top" data-station="EL 00 / Top"><Arrow direction="up" inline />Top</a>
+										<a class="up" href="#top" data-station="EL 00 / Top"><Arrow direction="up" />Top</a>
 									</div>
 								</div>
 							)
@@ -265,7 +265,7 @@ const sheet = FOOTER === 'sheet';
 		display: block;
 		margin-top: var(--s-half);
 		color: var(--muted);
-		font: italic 400 1.0625rem/1.4 var(--font-body);
+		font: italic 400 var(--t-text)/1.4 var(--font-body);
 	}
 
 	/* ---------- The three stations ---------- */
@@ -297,13 +297,11 @@ const sheet = FOOTER === 'sheet';
 		padding-bottom: var(--s-2);
 		border-bottom: 1px solid var(--border);
 		color: var(--primary);
-		font: 500 0.75rem/1.3 var(--font-code);
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
+		font: 600 var(--t-small)/1.3 var(--font-ui);
 		white-space: nowrap;
 		& span {
 			color: var(--muted);
-			font-weight: 400;
+			font: 400 var(--t-fact)/1.3 var(--font-code);
 			transition: color 150ms ease;
 		}
 	}
@@ -319,13 +317,13 @@ const sheet = FOOTER === 'sheet';
 		min-height: 2.125rem;
 		padding: 0 var(--s-2) 0 var(--s-3);
 		color: var(--muted);
-		font-size: 0.9375rem;
+		font-size: var(--t-small);
 		line-height: 1.4;
 		transition:
 			color 140ms ease,
 			background-color 140ms ease;
 		& span {
-			font: 400 0.6875rem/1 var(--font-code);
+			font: 400 var(--t-fact)/1 var(--font-code);
 			transition: color 140ms ease;
 		}
 		/* A graduation on the left edge, as on the section navigator. */
@@ -362,7 +360,7 @@ const sheet = FOOTER === 'sheet';
 		gap: 0 var(--s-6);
 		padding-top: var(--s-2);
 		color: var(--muted);
-		font: 400 0.75rem/1.4 var(--font-code);
+		font: 400 var(--t-fact)/1.4 var(--font-code);
 		text-transform: uppercase;
 		& > * {
 			display: flex;

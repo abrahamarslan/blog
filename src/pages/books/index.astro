@@ -22,7 +22,7 @@ const verdicts = Object.entries(STATUS)
 const topics = [...new Set(books.map(({ data }) => data.topic))].sort().map((topic) => ({ topic, total: count(({ data }) => data.topic === topic) }));
 // Searching only helps once there's something to search.
 const many = books.length > 3;
-const icon = { width: 18, height: 18 } as const;
+const icon = { width: 20, height: 20 } as const;
 const key = [
 	['Thicker', 'more pages'],
 	['Taller', 'a higher score'],

@@ -28,6 +28,23 @@
 	--wash-strong: light-dark(rgb(255 181 46 / 0.46), rgb(255 181 46 / 0.3));
 	--ease-draft: cubic-bezier(0.23, 1, 0.32, 1);
 
+	/* ---------- Type ----------
+	   Six sizes, and three weights: 400 for text, 600 for what you press, 700 for headings.
+	   Bricolage is for words and for anything you press. JetBrains is for facts: dates, numbers, codes
+	   and hashtags. The serif is for reading. */
+	--t-fact: 0.8125rem; /* 13: facts and labels */
+	--t-small: 0.9375rem; /* 15: buttons and captions */
+	--t-text: 1.0625rem; /* 17: the page's own size */
+	--t-read: 1.1875rem; /* 19: articles, ledes and card titles */
+	--t-section: 1.5rem; /* 24: sections and pulled quotes */
+	--t-title: clamp(1.875rem, 1.6rem + 1.4vw, 2.375rem); /* 38, or 30 on a small phone */
+
+	/* ---------- Icons ----------
+	   Lucide, in two sizes with one line, 1.5px, which is also the line of a frame. An arrow goes to a
+	   page, an arrow up and out leaves the site, and a chevron slides or opens something here. */
+	--icon: 1rem; /* beside a word */
+	--icon-alone: 1.25rem; /* a button of its own */
+
 	/* ---------- Space ----------
 	   One scale for every margin, padding and gap. The number is how many times 4px, as in Tailwind,
 	   so --s-4 and `p-4` are the same 16px. Things that belong together are closer than things that

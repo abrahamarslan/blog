@@ -165,7 +165,7 @@ const trace = ({ points, count, seams, middle, reach, open }: Outline, { axes: [
 };
 
 /* ---------- The globe ---------- */
-const button = (act: string, sign: Parameters<typeof icon>[0], label: string) => `<button type="button" data-act="${act}" aria-label="${label}" title="${label}">${icon(sign)}</button>`;
+const button = (act: string, sign: Parameters<typeof icon>[0], label: string) => `<button type="button" data-act="${act}" aria-label="${label}" title="${label}">${icon(sign, 20)}</button>`;
 export const el = document.createElement('div');
 el.className = 'globe';
 el.innerHTML = `<canvas tabindex="0" role="img"></canvas><div class="here" aria-hidden="true"><i></i><b></b></div><div class="tip" hidden></div><div class="tools">${button('in', 'plus', 'Closer')}${button('out', 'minus', 'Farther')}${button('back', 'locate', 'Back to this place')}${button('full', 'enlarge', 'Large map')}</div><p class="source">Map: Natural Earth</p><button class="card" type="button" data-act="full"></button>`;
@@ -357,7 +357,7 @@ const draw = () => {
 
 	/* City names, the largest first, and never on top of each other. */
 	if (!moving || zoom > 2) {
-		pen.font = `500 11.5px ${face}`;
+		pen.font = `600 11.5px ${face}`;
 		pen.textBaseline = 'middle';
 		const least = Math.log2(zoom) * 2.1 + (full ? 0.3 : -0.3);
 		let count = 0;
@@ -413,7 +413,7 @@ const draw = () => {
 		const distance = power * (room >= power * 5 ? 5 : room >= power * 2 ? 2 : 1);
 		const long = distance / each;
 		const [left, bottom, text] = [10, height - 12, `${distance.toLocaleString('en')} km`];
-		pen.font = `500 11.5px ${face}`;
+		pen.font = `600 11.5px ${face}`;
 		pen.textBaseline = 'alphabetic';
 		pen.fillStyle = paint.sea;
 		pen.globalAlpha = 0.82;
@@ -500,7 +500,7 @@ export const expand = (on: boolean, quiet = false) => {
 	el.toggleAttribute('data-full', on);
 	label();
 	const toggle = $('.tools [data-act="full"]');
-	toggle.innerHTML = icon(on ? 'close' : 'enlarge');
+	toggle.innerHTML = icon(on ? 'close' : 'enlarge', 20);
 	toggle.ariaLabel = toggle.title = on ? 'Close the map' : 'Large map';
 	onFull(on);
 	resize();

@@ -131,7 +131,7 @@ body {
 	border: 1px solid var(--line);
 	color: var(--text);
 	background: var(--surface);
-	font: 400 0.9375rem/1.4 var(--font-ui);
+	font: 400 var(--t-small)/1.4 var(--font-ui);
 	translate: -50%;
 	pointer-events: none;
 	opacity: 0;

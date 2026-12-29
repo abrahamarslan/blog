@@ -19,7 +19,7 @@ import '../../styles/about-picture.css';
 
 const intro = 'Places I’ve stood, things I’ve drawn, and work by others worth keeping.';
 const pictures = await getPictures();
-const icon = { width: 18, height: 18 } as const;
+const icon = { width: 20, height: 20 } as const;
 const tally = (names: (string | undefined)[]) => {
 	const counts: Record<string, number> = {};
 	for (const name of names) if (name) counts[name] = (counts[name] ?? 0) + 1;
@@ -88,7 +88,7 @@ const many = pictures.length > 4;
 							<div role="group" aria-label="Hashtags">
 								{tags.map(([tag, total]) => (
 									<button type="button" aria-pressed="false" data-tag={tag} dir="auto">
-										<Hash width={14} height={14} aria-hidden="true" />
+										<Hash width={16} height={16} aria-hidden="true" />
 										{tag} <span data-n>{total}</span>
 									</button>
 								))}
@@ -116,7 +116,7 @@ const many = pictures.length > 4;
 						<div>
 							{IMAGES.globe && pictures.some(({ at }) => at) && (
 								<button type="button" class="wide" data-map>
-									<Map {...icon} aria-hidden="true" />
+									<Map width={16} height={16} aria-hidden="true" />
 									Map
 								</button>
 							)}

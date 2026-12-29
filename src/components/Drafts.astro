@@ -179,22 +179,22 @@ drafts.slice(1).forEach((draft, i) => {
 	}
 	/* Fewer words, larger type. The last draft is sized so its second line fits any screen. */
 	[data-draft='1'] {
-		font-size: clamp(1.1875rem, 1rem + 1.2vw, 1.6875rem);
+		font-size: clamp(1.1875rem, 1rem + 1.2vw, 1.6875rem); /* drawing */
 		line-height: 1.32;
 		letter-spacing: -0.015em;
 	}
 	[data-draft='2'] {
-		font-size: clamp(1.4375rem, 1.1rem + 2vw, 2.125rem);
+		font-size: clamp(1.4375rem, 1.1rem + 2vw, 2.125rem); /* drawing */
 		line-height: 1.22;
 		letter-spacing: -0.02em;
 	}
 	[data-draft='3'] {
-		font-size: clamp(1.75rem, 1.2rem + 3vw, 2.875rem);
+		font-size: clamp(1.75rem, 1.2rem + 3vw, 2.875rem); /* drawing */
 		line-height: 1.12;
 		letter-spacing: -0.03em;
 	}
 	[data-draft='4'] {
-		font-size: min(5.25rem, (100vw - 2.5rem) / 7.1);
+		font-size: min(5.25rem, (100vw - 2.5rem) / 7.1); /* drawing */
 		line-height: 1.02;
 		letter-spacing: -0.035em;
 	}
@@ -233,7 +233,7 @@ drafts.slice(1).forEach((draft, i) => {
 		min-height: var(--control);
 		padding-top: var(--s-1);
 		color: var(--muted);
-		font: 400 0.8125rem/1.4 var(--font-code);
+		font: 400 var(--t-small)/1.4 var(--font-ui);
 		text-align: left;
 		white-space: nowrap;
 		cursor: var(--cur-dart, pointer);

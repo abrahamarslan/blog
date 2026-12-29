@@ -1,7 +1,19 @@
-/* Lucide icons, for the places only CSS can reach. Components import the same files. */
+/* One line for every Lucide icon. The drawing is 24 units wide, so the smaller an icon is, the thicker its
+   line has to be to come out at 1.5px. */
+svg[viewBox='0 0 24 24'] {
+	width: var(--icon);
+	height: var(--icon);
+	stroke-width: 2.25;
+	&[width='20'] {
+		width: var(--icon-alone);
+		height: var(--icon-alone);
+		stroke-width: 1.8;
+	}
+}
+/* Lucide's own paths, for the places only CSS can reach. */
 :root {
-	--icon-check: url('../../node_modules/lucide-static/icons/check.svg');
-	--icon-out: url('../../node_modules/lucide-static/icons/arrow-up-right.svg');
-	--icon-return: url('../../node_modules/lucide-static/icons/corner-up-left.svg');
-	--icon-chevron: url('../../node_modules/lucide-static/icons/chevron-up.svg');
+	--icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+	--icon-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10'/%3E%3Cpath d='M7 17 17 7'/%3E%3C/svg%3E");
+	--icon-return: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20v-7a4 4 0 0 0-4-4H4'/%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3C/svg%3E");
+	--icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 15-6-6-6 6'/%3E%3C/svg%3E");
 }

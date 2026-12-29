@@ -31,7 +31,7 @@ const { look, stations } = Astro.props;
 				<ThemeToggle />
 				<button type="button" data-footer-toggle aria-expanded="false" aria-controls="footer-more">
 					<span data-word>More</span>
-					<Chevron class="chevron" width={18} height={18} aria-hidden="true" />
+					<Chevron class="chevron" width={16} height={16} aria-hidden="true" />
 				</button>
 			</div>
 		</div>
@@ -172,10 +172,6 @@ const { look, stations } = Astro.props;
 		& :global(button:hover) {
 			color: var(--link);
 		}
-		& :global(svg) {
-			width: 1.125rem;
-			height: 1.125rem;
-		}
 	}
 
 	/* ---------- One row ---------- */
@@ -193,7 +189,7 @@ const { look, stations } = Astro.props;
 		gap: var(--s-4);
 		min-height: var(--control);
 		color: var(--muted);
-		font: italic 400 1.0625rem/1.3 var(--font-body);
+		font: italic 400 var(--t-text)/1.3 var(--font-body);
 		white-space: nowrap;
 		transition: color 160ms ease;
 		&:hover {
@@ -227,7 +223,7 @@ const { look, stations } = Astro.props;
 			min-height: var(--control);
 			padding: 0 var(--s-4);
 			color: var(--primary);
-			font: 500 0.9375rem/1.3 var(--font-ui);
+			font: 600 var(--t-small)/1.3 var(--font-ui);
 			transition: color 140ms ease;
 			&:hover {
 				color: var(--link);
@@ -437,7 +433,7 @@ const { look, stations } = Astro.props;
 		}
 		& > div > span {
 			color: var(--muted);
-			font: italic 400 1.0625rem/1.3 var(--font-body);
+			font: italic 400 var(--t-text)/1.3 var(--font-body);
 			transition: color 160ms ease;
 		}
 		.strip:has(.all:hover) & > div > span {
@@ -446,7 +442,7 @@ const { look, stations } = Astro.props;
 		& > p {
 			gap: var(--s-2);
 			color: var(--muted);
-			font: 400 0.75rem/1.4 var(--font-code);
+			font: 400 var(--t-fact)/1.4 var(--font-code);
 			text-transform: uppercase;
 		}
 	}
@@ -473,7 +469,7 @@ const { look, stations } = Astro.props;
 		display: flex;
 		align-items: center;
 		color: var(--primary);
-		font: 500 0.9375rem/1.3 var(--font-ui);
+		font: 600 var(--t-small)/1.3 var(--font-ui);
 		& > .aside,
 		& > :global(:is(theme-toggle, sound-toggle)) {
 			position: relative;
@@ -533,7 +529,7 @@ const { look, stations } = Astro.props;
 			height: 4.5rem;
 			padding-top: calc(1.375rem - 5px); /* drawing */
 			color: var(--muted);
-			font: 400 0.75rem/1.4 var(--font-code);
+			font: 400 var(--t-small)/1.4 var(--font-ui);
 			translate: -50%;
 			&:hover {
 				color: var(--accent-ink);
@@ -597,9 +593,7 @@ const { look, stations } = Astro.props;
 			min-height: var(--bar);
 			padding: 0 var(--side);
 			color: var(--muted);
-			font: 500 0.75rem/1 var(--font-code);
-			letter-spacing: 0.04em;
-			text-transform: uppercase;
+			font: 600 var(--t-small)/1 var(--font-ui);
 			&:hover {
 				color: var(--primary);
 			}
@@ -614,7 +608,7 @@ const { look, stations } = Astro.props;
 		align-items: center;
 		gap: var(--s-1);
 		color: var(--muted);
-		font: 400 0.75rem/1 var(--font-code);
+		font: 400 var(--t-fact)/1 var(--font-code);
 	}
 	.drawer {
 		display: grid;
@@ -693,7 +687,7 @@ const { look, stations } = Astro.props;
 		}
 		.id {
 			gap: var(--s-3);
-			font-size: 1rem;
+			font-size: var(--t-text);
 		}
 		.headings {
 			--side: 0.6rem;
@@ -706,7 +700,7 @@ const { look, stations } = Astro.props;
 	@container (width < 27rem) {
 		.said {
 			& > div > span {
-				font-size: 1rem;
+				font-size: var(--t-text);
 			}
 			& .home {
 				padding-right: var(--s-3);
@@ -752,14 +746,14 @@ const { look, stations } = Astro.props;
 	@container (width < 20rem) {
 		.id {
 			gap: var(--s-2);
-			font-size: 0.875rem;
+			font-size: var(--t-small);
 		}
 		.do > button {
 			padding-left: var(--s-2);
 		}
 		.said {
 			& > div > span {
-				font-size: 0.8125rem;
+				font-size: var(--t-fact);
 			}
 			& .home {
 				padding-right: var(--s-2);

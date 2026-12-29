@@ -3,7 +3,7 @@ import Moon from 'lucide-static/icons/moon.svg';
 import Sun from 'lucide-static/icons/sun.svg';
 
 const icon =
-	'col-start-1 row-start-1 size-5 transition duration-300 ease-out';
+	'col-start-1 row-start-1 transition duration-300 ease-out';
 ---
 
 {/* Hidden until the script runs, because the button does nothing without it. */}
@@ -16,10 +16,14 @@ const icon =
 		{/* The icon shows the theme a click switches to: a moon in light, a sun in dark. */}
 		<Moon
 			class:list={[icon, 'group-data-dark:scale-50 group-data-dark:rotate-90 group-data-dark:opacity-0']}
+			width={20}
+			height={20}
 			aria-hidden="true"
 		/>
 		<Sun
 			class:list={[icon, 'not-group-data-dark:scale-50 not-group-data-dark:-rotate-90 not-group-data-dark:opacity-0']}
+			width={20}
+			height={20}
 			aria-hidden="true"
 		/>
 		</span>

@@ -1,41 +1,30 @@
 ---
-import Out from 'lucide-static/icons/arrow-up-right.svg';
+import Left from 'lucide-static/icons/arrow-left.svg';
 import Right from 'lucide-static/icons/arrow-right.svg';
 import Up from 'lucide-static/icons/arrow-up.svg';
+import Out from 'lucide-static/icons/arrow-up-right.svg';
 
 interface Props {
+	/** Right and left go to a page, up goes to the top, and out leaves the site. */
 	direction?: 'right' | 'left' | 'up' | 'out';
-	/** A whole arrow, sized to the text beside it. The fonts have no arrows of their own. */
-	inline?: boolean;
+	/** On its own at the end of a card. It moves a little when the nearest `group` is hovered. */
+	alone?: boolean;
 }
 
-const { direction = 'right', inline = false } = Astro.props;
-const Whole = { right: Right, left: Right, up: Up, out: Out }[direction];
-const turn = { right: '', left: 'rotate-180', up: '-rotate-90', out: '-rotate-45' }[direction];
+const { direction = 'right', alone = false } = Astro.props;
+const Icon = { right: Right, left: Left, up: Up, out: Out }[direction];
+const size = alone ? 20 : 16;
 ---
 
-{
-	inline ? (
-		<Whole
-			class:list={['inline-block size-[1.2em] shrink-0 align-[-0.2em]', direction === 'left' && turn]}
-			aria-hidden="true"
-		/>
-	) : (
-		/* Lucide's arrow-right as a chevron, which grows its shaft when the nearest `group` is
-		   hovered or focused. */
-		<svg
-			viewBox="0 0 24 24"
-			class:list={[
-				'size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]',
-				turn,
-			]}
-			aria-hidden="true"
-		>
-			<path
-				d="M5 12h14"
-				class="origin-right scale-x-0 transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:scale-x-100 group-focus-visible:scale-x-100"
-			/>
-			<path d="m12 5 7 7-7 7" />
-		</svg>
-	)
-}
+{/* The fonts have no arrows of their own. */}
+<Icon
+	width={size}
+	height={size}
+	class:list={[
+		'inline-block shrink-0',
+		alone
+			? 'transition-transform duration-200 ease-out group-hover:translate-x-[3px] motion-reduce:transition-none'
+			: 'align-[-0.15em]',
+	]}
+	aria-hidden="true"
+/>

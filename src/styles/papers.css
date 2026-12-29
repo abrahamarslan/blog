@@ -14,7 +14,7 @@
 	border: 1px solid var(--ink);
 	color: var(--ink);
 	background: color-mix(in srgb, var(--ink) 6%, var(--surface));
-	font: 500 0.75rem/1 var(--font-code);
+	font: 600 var(--t-fact)/1 var(--font-code);
 	white-space: nowrap;
 	/* The second line of a stamp. */
 	&::after {
@@ -49,7 +49,7 @@
 .bp-cite .ways {
 	display: flex;
 	flex-wrap: wrap;
-	font: 500 0.9375rem/1.3 var(--font-ui);
+	font: 600 var(--t-small)/1.3 var(--font-ui);
 	& :is(a, button, .none) {
 		display: flex;
 		align-items: center;
@@ -165,13 +165,13 @@
 	}
 	& dt {
 		color: var(--muted);
-		font: 400 0.75rem/1.4 var(--font-code);
+		font: 400 var(--t-fact)/1.4 var(--font-code);
 		white-space: nowrap;
 	}
 	& dd {
 		margin: 0;
 		color: var(--primary);
-		font: 700 1.375rem/1.3 var(--font-code);
+		font: 700 var(--t-section)/1.3 var(--font-code);
 	}
 	/* Just enough for all four to fit on most phones. */
 	@media (width < 36rem) {
@@ -205,14 +205,14 @@
 		border: 1px solid var(--line);
 		color: var(--muted);
 		background: var(--surface);
-		font: 500 0.9375rem/1.3 var(--font-ui);
+		font: 600 var(--t-small)/1.3 var(--font-ui);
 		white-space: nowrap;
 		cursor: var(--cur-dart, pointer);
 		transition:
 			color 140ms ease,
 			border-color 140ms ease;
 		& span {
-			font: 400 0.75rem/1 var(--font-code);
+			font: 400 var(--t-fact)/1 var(--font-code);
 			opacity: 0.8;
 		}
 		@media (hover: hover) {
@@ -237,7 +237,7 @@
 		color: var(--text);
 		background: var(--surface);
 		/* 16px, or iPhones zoom in when it's tapped. */
-		font: 400 1rem/1.4 var(--font-ui);
+		font: 400 var(--t-text)/1.4 var(--font-ui);
 		&::placeholder {
 			color: var(--muted);
 			opacity: 1;
@@ -281,7 +281,7 @@
 		gap: var(--s-1);
 		padding-top: var(--s-1);
 		color: var(--muted);
-		font: 400 0.8125rem/1.3 var(--font-code);
+		font: 400 var(--t-fact)/1.3 var(--font-code);
 		& b {
 			color: var(--primary);
 			font-weight: 700;
@@ -293,12 +293,12 @@
 		align-items: center;
 		gap: var(--s-2) var(--s-3);
 		color: var(--muted);
-		font-size: 0.9375rem;
+		font-size: var(--t-small);
 	}
 	& h2 {
 		margin: var(--s-3) 0 0;
 		color: var(--primary);
-		font: 700 1.25rem/1.3 var(--font-heading);
+		font: 700 var(--t-read)/1.3 var(--font-heading);
 		letter-spacing: -0.01em;
 		text-wrap: pretty;
 		& a {
@@ -318,7 +318,7 @@
 	}
 	& .who {
 		margin-top: var(--s-1);
-		font-size: 1rem;
+		font-size: var(--t-text);
 		& b {
 			font-weight: 600;
 		}
@@ -331,7 +331,7 @@
 	& details p {
 		padding: var(--s-half) 0 var(--s-2) var(--s-4);
 		border-left: 1.5px solid var(--link);
-		font-size: 1rem;
+		font-size: var(--t-text);
 	}
 	& .ways {
 		gap: var(--s-2);
@@ -374,7 +374,7 @@
 	width: fit-content;
 	min-height: var(--control);
 	color: var(--link);
-	font: 500 0.9375rem/1.3 var(--font-ui);
+	font: 600 var(--t-small)/1.3 var(--font-ui);
 	list-style: none;
 	cursor: var(--cur-dart, pointer);
 	-webkit-tap-highlight-color: transparent;
@@ -383,8 +383,8 @@
 	}
 	&::after {
 		content: '';
-		width: 1.125rem;
-		height: 1.125rem;
+		width: var(--icon);
+		height: var(--icon);
 		background: currentcolor;
 		mask: var(--icon-chevron) center / contain no-repeat;
 		transform: rotate(180deg);
@@ -411,7 +411,7 @@
 		padding-left: var(--s-4);
 		border-left: 1.5px solid var(--link);
 		color: var(--muted);
-		font-size: 1rem;
+		font-size: var(--t-text);
 	}
 	& p {
 		margin: 0;
@@ -423,28 +423,28 @@
 .bp-sheet {
 	/* An article is set in the reading serif; only its prose needs that here. */
 	font-family: var(--font-ui);
-	font-size: 1.0625rem;
+	font-size: var(--t-text);
 	& .prose {
 		max-width: none;
-		font: 400 1.1875rem/1.6 var(--font-body);
+		font: 400 var(--t-read)/1.6 var(--font-body);
 	}
 	/* A paper's title says everything, so it's set smaller than a post's. */
 	& h1.long {
-		font-size: clamp(1.5rem, 1.35rem + 0.9vw, 1.875rem);
+		font-size: clamp(1.5rem, 1.35rem + 0.9vw, 1.875rem); /* drawing */
 		line-height: 1.2;
 		text-wrap: pretty;
 	}
 	& sup {
 		margin-left: 0.1em;
 		color: var(--link);
-		font: 400 0.75rem/0 var(--font-code);
+		font: 400 0.75rem/0 var(--font-code); /* drawing */
 	}
 	& .people {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--s-half) var(--s-4);
 		margin: var(--s-4) 0 0;
-		font-weight: 500;
+		font-weight: 600;
 		& .me {
 			font-weight: 700;
 		}
@@ -455,7 +455,7 @@
 		gap: var(--s-half) var(--s-4);
 		margin: var(--s-1) 0 0;
 		color: var(--muted);
-		font-size: 0.9375rem;
+		font-size: var(--t-small);
 		& sup {
 			margin: 0 0.25em 0 0;
 		}
@@ -463,7 +463,7 @@
 	& .bp-sections > h2 {
 		margin: var(--s-12) 0 var(--s-4);
 		color: var(--primary);
-		font: 700 1.5rem/1.3 var(--font-heading);
+		font: 700 var(--t-section)/1.3 var(--font-heading);
 		letter-spacing: -0.01em;
 	}
 	& .bp-sections > h2:first-child {
@@ -471,11 +471,6 @@
 	}
 	& .bp-stages {
 		margin-block: var(--s-6);
-	}
-	@media (width <= 600px) {
-		& .prose {
-			font-size: 1.125rem;
-		}
 	}
 }
 .bp-replaced {
@@ -501,7 +496,7 @@
 		gap: var(--s-2) var(--s-4);
 		padding: var(--s-3) var(--s-4);
 		border-bottom: 1px solid var(--line);
-		font-size: 1rem;
+		font-size: var(--t-text);
 		line-height: 1.45;
 	}
 	& .foot {
@@ -511,7 +506,7 @@
 		padding: var(--s-3) var(--s-4);
 		border-top: 1px solid var(--line);
 		color: var(--muted);
-		font: 400 0.8125rem/1.6 var(--font-code);
+		font: 400 var(--t-fact)/1.6 var(--font-code);
 		overflow-wrap: anywhere;
 	}
 	& .doi {
@@ -526,7 +521,7 @@
 		border: 1px solid var(--line);
 		color: var(--link);
 		background: none;
-		font: inherit;
+		font: 600 var(--t-fact)/1.6 var(--font-ui);
 		text-align: center;
 		cursor: var(--cur-dart, pointer);
 		-webkit-tap-highlight-color: transparent;
@@ -567,11 +562,11 @@
 	}
 	& dt {
 		color: var(--muted);
-		font: 400 0.8125rem/1.5 var(--font-code);
+		font: 400 var(--t-fact)/1.5 var(--font-code);
 	}
 	& dd {
 		margin: var(--s-1) 0 0;
-		font-size: 1rem;
+		font-size: var(--t-text);
 		line-height: 1.5;
 		overflow-wrap: break-word;
 	}
@@ -628,7 +623,7 @@
 		border: 1px solid var(--line);
 		color: var(--text);
 		background: var(--surface);
-		font: 400 1rem/1.35 var(--font-ui);
+		font: 400 var(--t-text)/1.35 var(--font-ui);
 		text-align: left;
 		cursor: var(--cur-dart, pointer);
 		-webkit-tap-highlight-color: transparent;
@@ -637,7 +632,7 @@
 			background-color 140ms ease;
 		& .no {
 			color: var(--muted);
-			font: 400 0.75rem/1.6 var(--font-code);
+			font: 400 var(--t-fact)/1.6 var(--font-code);
 		}
 		& b {
 			color: var(--primary);
@@ -646,7 +641,7 @@
 		& small {
 			margin-top: var(--s-half);
 			color: var(--muted);
-			font-size: 0.875rem;
+			font-size: var(--t-small);
 		}
 		@media (hover: hover) {
 			&:hover {
@@ -678,7 +673,7 @@
 		padding: var(--s-3) var(--s-4);
 		border: 1px solid var(--line);
 		background: var(--surface);
-		font: 400 1.0625rem/1.55 var(--font-ui);
+		font: 400 var(--t-text)/1.55 var(--font-ui);
 		&[hidden] {
 			display: none;
 		}
@@ -713,8 +708,8 @@
 			&::after {
 				content: '';
 				grid-area: 1 / 3 / span 2;
-				width: 1.125rem;
-				height: 1.125rem;
+				width: var(--icon);
+				height: var(--icon);
 				background: var(--link);
 				mask: var(--icon-chevron) center / contain no-repeat;
 				transform: rotate(180deg);
@@ -748,7 +743,7 @@
 	border: 1px solid var(--line);
 	border-collapse: collapse;
 	background: var(--surface);
-	font-size: 1rem;
+	font-size: var(--t-text);
 	line-height: 1.5;
 	& :is(th, td) {
 		padding: var(--s-3) var(--s-4);
@@ -765,7 +760,7 @@
 	& thead th {
 		padding-block: var(--s-2);
 		color: var(--muted);
-		font: 400 0.8125rem/1.5 var(--font-code);
+		font: 400 var(--t-fact)/1.5 var(--font-code);
 	}
 	& tbody th {
 		width: 44%;
@@ -775,7 +770,7 @@
 	& td:first-child {
 		width: 3rem;
 		color: var(--primary);
-		font: 700 0.8125rem/1.85 var(--font-code);
+		font: 700 var(--t-fact)/1.85 var(--font-code);
 	}
 	/* Where to look, marked the way you'd mark it on paper. */
 	& .where {
@@ -785,7 +780,7 @@
 		padding: var(--s-half) var(--s-2);
 		border-bottom: 1.5px solid var(--accent-ink);
 		background: var(--wash);
-		font: 400 0.8125rem/1.5 var(--font-code);
+		font: 400 var(--t-fact)/1.5 var(--font-code);
 	}
 	@media (width < 40rem) {
 		display: block;
@@ -831,7 +826,7 @@
 	& table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 1rem;
+		font-size: var(--t-text);
 		line-height: 1.4;
 	}
 	& :is(th, td) {
@@ -846,14 +841,14 @@
 	}
 	& thead th {
 		color: var(--muted);
-		font: 400 0.8125rem/1.5 var(--font-code);
+		font: 400 var(--t-fact)/1.5 var(--font-code);
 	}
 	& tbody :is(th, td) {
 		border-top: 1px solid var(--border);
 		font-weight: 400;
 	}
 	& td {
-		font: 400 0.9375rem/1.4 var(--font-code);
+		font: 400 var(--t-small)/1.4 var(--font-code);
 		font-variant-numeric: tabular-nums;
 	}
 	& .ours :is(th, td) {
@@ -881,7 +876,7 @@
 .bp-results-note {
 	margin: var(--s-2) 0 0;
 	color: var(--muted);
-	font-size: 0.9375rem;
+	font-size: var(--t-small);
 }
 /* Hatched, like the part of a drawing that's outside the work. */
 .bp-limits {
@@ -894,14 +889,14 @@
 	& h3 {
 		margin: 0;
 		color: var(--primary);
-		font: 700 1.0625rem/1.4 var(--font-heading);
+		font: 700 var(--t-text)/1.4 var(--font-heading);
 	}
 	& ul {
 		display: grid;
 		gap: var(--s-2);
 		margin: var(--s-2) 0 0;
 		padding-left: var(--s-4);
-		font-size: 1rem;
+		font-size: var(--t-text);
 		line-height: 1.5;
 		list-style: square;
 		&::marker,
@@ -920,7 +915,7 @@
 		padding: var(--s-2) var(--s-4);
 		border-bottom: 1px solid var(--line);
 		background: var(--wash);
-		font-size: 1rem;
+		font-size: var(--t-text);
 	}
 	& .tabs {
 		display: flex;
@@ -935,7 +930,7 @@
 			border: 0;
 			color: var(--muted);
 			background: none;
-			font: 500 0.9375rem/1.3 var(--font-ui);
+			font: 600 var(--t-small)/1.3 var(--font-ui);
 			cursor: var(--cur-dart, pointer);
 			-webkit-tap-highlight-color: transparent;
 			& + button {
@@ -973,14 +968,14 @@
 		margin: 0;
 		padding: var(--s-3) var(--s-4) 0;
 		color: var(--muted);
-		font: 400 0.8125rem/1.5 var(--font-code);
+		font: 400 var(--t-fact)/1.5 var(--font-code);
 	}
 	& pre {
 		margin: 0;
 		padding: var(--s-4);
 		color: var(--text);
 		background: none;
-		font: 400 1rem/1.55 var(--font-ui);
+		font: 400 var(--t-text)/1.55 var(--font-ui);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 		&:focus-visible {
@@ -988,7 +983,7 @@
 		}
 	}
 	& [data-code] pre {
-		font: 400 0.8125rem/1.65 var(--font-code);
+		font: 400 var(--t-fact)/1.65 var(--font-code);
 		font-variant-ligatures: none;
 	}
 	& .ways {
@@ -1023,7 +1018,7 @@
 		display: block;
 		margin-bottom: var(--s-1);
 		color: var(--muted);
-		font: 400 0.8125rem/1.5 var(--font-code);
+		font: 400 var(--t-fact)/1.5 var(--font-code);
 	}
 	@media (width < 36rem) {
 		grid-template-columns: 1fr;

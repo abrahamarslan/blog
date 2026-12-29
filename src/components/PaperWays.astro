@@ -1,7 +1,6 @@
 ---
 import Out from 'lucide-static/icons/arrow-up-right.svg';
 import Down from 'lucide-static/icons/arrow-down-to-line.svg';
-import Mail from 'lucide-static/icons/mail.svg';
 import Right from 'lucide-static/icons/arrow-right.svg';
 import { type Paper, accessOf, findPaper, paperPath, pdfOf, requestCopy } from '../lib/papers';
 
@@ -16,7 +15,7 @@ const { paper, papers, compact = false } = Astro.props;
 const { data } = paper;
 const access = accessOf(paper);
 const pdf = pdfOf(paper);
-const icon = { width: 17, height: 17, 'aria-hidden': 'true' } as const;
+const icon = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 const current = data.supersededBy && findPaper(papers, data.supersededBy, paper);
 const outside = { target: '_blank', rel: 'noopener' };
 const pdfName = { open: 'Download PDF', both: 'Accepted PDF', superseded: 'Old PDF' }[access as string];
@@ -50,9 +49,6 @@ const pdfName = { open: 'Download PDF', both: 'Accepted PDF', superseded: 'Old P
 {!compact && access === 'open' && pdf?.href && <a href={pdf.href} {...outside}>Open in browser</a>}
 {
 	(access === 'publisher' || access === 'review') && (
-		<a href={requestCopy(paper)}>
-			Ask for a copy
-			<Mail {...icon} />
-		</a>
+		<a href={requestCopy(paper)}>Ask for a copy</a>
 	)
 }

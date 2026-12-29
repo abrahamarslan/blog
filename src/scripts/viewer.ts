@@ -37,7 +37,7 @@ const narrow = matchMedia('(width < 56rem) and (height >= 30rem)');
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n));
 const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
-const button = (act: string, sign: Icon, label: string, className = '') => `<button type="button" class="${className}" data-act="${act}" aria-label="${label}" title="${label}">${icon(sign)}</button>`;
+const button = (act: string, sign: Icon, label: string, className = '') => `<button type="button" class="${className}" data-act="${act}" aria-label="${label}" title="${label}">${icon(sign, 20)}</button>`;
 const d = document.createElement('dialog');
 d.className = 'viewer';
 d.ariaLabel = 'Picture';
@@ -205,7 +205,7 @@ const walkTo = (n: number) => {
 		panel(false);
 		drawMarks();
 		const last = n === picture.marks.length - 1;
-		walk.innerHTML = `<div role="status"><small>${n + 1} of ${picture.marks.length}</small><b dir="auto">${escape(mark.name)}</b>${mark.text ? `<p dir="auto">${mark.text}</p>` : ''}</div><div>${n > 0 ? `<button type="button" data-walk="${n - 1}" aria-label="Back">${icon('left')}</button>` : ''}<button type="button" class="main" data-walk="${n + 1}">${last ? 'Finish' : 'Next'}</button></div>`;
+		walk.innerHTML = `<div role="status"><small>${n + 1} of ${picture.marks.length}</small><b dir="auto">${escape(mark.name)}</b>${mark.text ? `<p dir="auto">${mark.text}</p>` : ''}</div><div>${n > 0 ? `<button type="button" data-walk="${n - 1}" aria-label="Back">${icon('left', 20)}</button>` : ''}<button type="button" class="main" data-walk="${n + 1}">${last ? 'Finish' : 'Next'}</button></div>`;
 		lookAt(n);
 		walk.querySelector<HTMLElement>('.main')!.focus({ preventScroll: true });
 	});
@@ -228,7 +228,7 @@ const drawTools = () => {
 		// Only while writing, on your own computer.
 		import.meta.env.DEV && Boolean(slug) && ['point', 'point', 'Copy a mark'],
 	];
-	tools.innerHTML = offers.map((offer) => (offer ? `<button type="button" data-tool="${offer[0]}"${offer[0] === 'walk' ? '' : ` aria-pressed="${mode[offer[0] as keyof typeof mode]}"`}>${icon(offer[1], 16)}${offer[2]}</button>` : '')).join('');
+	tools.innerHTML = offers.map((offer) => (offer ? `<button type="button" data-tool="${offer[0]}"${offer[0] === 'walk' ? '' : ` aria-pressed="${mode[offer[0] as keyof typeof mode]}"`}>${icon(offer[1])}${offer[2]}</button>` : '')).join('');
 	stage.toggleAttribute('data-ruling', mode.measure || mode.point);
 };
 const useTool = (tool: string) => {
@@ -291,7 +291,7 @@ const play = (on: boolean) => {
 	if (on === playing) return;
 	playing = on;
 	const its = $('[data-act="play"]');
-	its.innerHTML = icon(on ? 'pause' : 'play');
+	its.innerHTML = icon(on ? 'pause' : 'play', 20);
 	its.ariaLabel = its.title = on ? 'Pause' : 'Play as a slideshow';
 	rest();
 	if (!on) return;
@@ -426,7 +426,7 @@ const show = (n: number) =>
 			mode.compare = mode.marks = false;
 			tools.replaceChildren();
 			drawMarks();
-			stage.insertAdjacentHTML('beforeend', `<div class="lost">${icon('broken', 28)}<b>This picture didn’t load</b><span>${escape(picture.alt)}</span></div>`);
+			stage.insertAdjacentHTML('beforeend', `<div class="lost">${icon('broken', 20)}<b>This picture didn’t load</b><span>${escape(picture.alt)}</span></div>`);
 			wait();
 		};
 		drawTools();

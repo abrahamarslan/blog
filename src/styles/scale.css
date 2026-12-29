@@ -53,7 +53,7 @@
 		position: absolute;
 		inset: 0 calc(-1 * var(--side));
 		z-index: 5;
-		font: 500 calc(0.875 * var(--rem)) / 1.3 var(--font-ui);
+		font: 600 calc(0.875 * var(--rem)) / 1.3 var(--font-ui);
 		animation: scale-in 260ms ease 180ms backwards;
 		[data-scale='back'] & {
 			opacity: 0;
@@ -127,7 +127,7 @@
 		width: var(--w);
 		margin-left: calc(var(--w) / -2);
 		color: var(--muted);
-		font: 400 0.75rem/1.3 var(--font-code);
+		font: 400 var(--t-fact)/1.3 var(--font-code);
 		white-space: nowrap;
 		pointer-events: none;
 		animation: scale-in 260ms ease 220ms backwards;
@@ -246,7 +246,7 @@
 		width: max-content;
 		border: 1.5px solid var(--primary);
 		background: var(--surface);
-		font: 500 0.9375rem/1 var(--font-ui);
+		font: 600 var(--t-small)/1 var(--font-ui);
 		translate: -50%;
 		animation: scale-in 220ms ease backwards;
 		& button {
@@ -254,7 +254,7 @@
 			min-height: var(--control);
 			padding: 0 var(--s-3);
 			color: var(--link);
-			font: 500 0.875rem/1 var(--font-code);
+			font: 600 var(--t-fact)/1 var(--font-code);
 			cursor: var(--cur-dart, pointer);
 			-webkit-tap-highlight-color: transparent;
 			& + button {

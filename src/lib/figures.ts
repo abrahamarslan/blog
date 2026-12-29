@@ -68,7 +68,7 @@ function fromPage(tag: string): Figure {
 /** The picture itself, which opens the viewer. */
 const drawShot = ({ img, href, slug, mat }: Figure) =>
 	IMAGES.openInPosts || slug
-		? `<a class="shot" href="${href}" data-picture="${slug ?? ''}"${mat ? ` style="background:${escape(mat)}"` : ''}>${img}<i>${icon('enlarge', 16)}</i></a>`
+		? `<a class="shot" href="${href}" data-picture="${slug ?? ''}"${mat ? ` style="background:${escape(mat)}"` : ''}>${img}<i>${icon('enlarge')}</i></a>`
 		: `<span class="shot">${img}</span>`;
 
 const drawOne = (figure: Figure) => {
@@ -90,7 +90,7 @@ const drawSet = (figures: Figure[]) => {
 		const img = figure.img.replace(/ sizes="[^"]*"/, ` sizes="(min-width: 41.5rem) ${Math.min(39, shapes[i] * 24).toFixed(1)}rem, 88vw"`);
 		return `<figure style="--r:${shapes[i].toFixed(4)}"${figure.whole ? ' data-whole' : ''}>${drawShot({ ...figure, img })}${named ? `<figcaption><span>${figure.caption ?? ''}</span></figcaption>` : ''}</figure>`;
 	});
-	const button = (way: 'back' | 'on') => `<button class="${way}" type="button" tabindex="-1" aria-hidden="true">${icon(way === 'back' ? 'left' : 'right')}</button>`;
+	const button = (way: 'back' | 'on') => `<button class="${way}" type="button" tabindex="-1" aria-hidden="true">${icon(way === 'back' ? 'left' : 'right', 20)}</button>`;
 	return `<div class="bp-plate bp-picture bp-set" role="group" aria-label="${figures.length} pictures" style="--sum:${sum.toFixed(4)};--widest:${Math.max(...shapes).toFixed(4)}"><div class="track"><div>${cells.join('')}</div></div><div class="slide"><div aria-hidden="true"><i></i></div>${button('back')}${button('on')}</div></div>`;
 };
 export const drawFigures = (figures: Figure[]) => (figures.length === 1 ? drawOne(figures[0]) : drawSet(figures));
