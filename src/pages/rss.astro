@@ -1,13 +1,14 @@
 ---
 import PageHeader from '../components/PageHeader.astro';
 import Base from '../layouts/Base.astro';
+import { PAGES } from '../lib/pages';
 
-const intro = 'New posts, sent straight to a reader you choose.';
+const { title, intro } = PAGES['/rss/'];
 const feed = new URL('/rss.xml', Astro.site).href;
 ---
 
-<Base title="RSS" description={intro}>
-	<PageHeader title="RSS" intro={intro} />
+<Base title={title} description={intro}>
+	<PageHeader title={title} intro={intro} />
 	<div class="space-y-4">
 		<p>
 			A feed is an address that a feed reader checks for you. When I publish something, it shows up

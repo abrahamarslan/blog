@@ -1,5 +1,5 @@
 // Collects what's known about the pages this site links to, so a reader's browser never has to ask them.
-// It runs with the dev server and before a build, but only for links it hasn't seen. The results are kept
+// It runs with the dev server, and before and after a build, but only for links it hasn't seen. The results are kept
 // in src/data/links.json and assets/links/, to be committed with the post. `npm run links` tries the
 // failed ones again and forgets the ones no longer used.
 import { createHash } from 'node:crypto';
@@ -7,7 +7,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { type KeptLink, linkKey } from './link-key.ts';
+import { type KeptLink, linkKey, linksIn, unknownLinks } from './link-key.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const FILE = join(root, 'src/data/links.json');
@@ -122,15 +122,30 @@ async function look(key: string): Promise<KeptLink> {
 		html = body.toString('utf8');
 	}
 	const { image, ...page } = readPage(html, url);
-	if (!page.title || WALL.test(page.title)) return { failed: page.title ? `It says “${page.title}”` : 'It has no title' };
+	// "X" and "Facebook" say nothing about the page.
+	if (!page.title || WALL.test(page.title) || page.title.toLowerCase() === page.site?.toLowerCase().replace(/\.\w+$/, '')) return { failed: page.title ? `It says “${page.title}”` : 'It has no title' };
 	const picture = image && (await keepPicture(image, url, key).catch(() => undefined));
 	return { ...page, ...(picture && { picture }) };
 }
 
+/** The links on the finished pages. Some are only written there, such as a book's or the ones in src/consts.ts. */
+async function findBuilt() {
+	const dist = join(root, 'dist');
+	const found = new Set<string>();
+	for (const file of await readdir(dist, { recursive: true }).catch(() => [])) {
+		if (!file.endsWith('.html')) continue;
+		const html = await readFile(join(dist, file), 'utf8');
+		const start = html.indexOf('<main');
+		for (const address of linksIn(html.slice(start, html.indexOf('</main>', start)))) found.add(address);
+	}
+	return found;
+}
+
 /** Every address in the posts, papers, reviews and pictures, outside of code. */
 async function findLinks() {
-	const found = new Set<string>();
-	for (const [folder, kinds] of [['src/content', /\.mdx?$/], ['src/pages', /\.astro$/]] as const) {
+	const found = new Set([...unknownLinks, ...(await findBuilt())]);
+	unknownLinks.clear();
+	for (const [folder, kinds] of [['src/content', /\.mdx?$/], ['src/pages', /\.(astro|mdx?)$/]] as const) {
 		for (const file of await readdir(join(root, folder), { recursive: true })) {
 			if (!kinds.test(file)) continue;
 			const source = (await readFile(join(root, folder, file), 'utf8')).replace(/^(`{3,}|~{3,})[\s\S]*?^\1/gm, '').replace(/`[^`\n]*`/g, '');

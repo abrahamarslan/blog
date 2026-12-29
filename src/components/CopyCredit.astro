@@ -5,12 +5,14 @@ interface Props {
 	title: string;
 	/** The page's address. */
 	url: string;
+	/** In fine print: words, without a frame. */
+	quiet?: boolean;
 }
 
 const { text } = credit(Astro.props.title, Astro.props.url);
 ---
 
-<button type="button" data-credit={text} hidden>Copy credit</button>
+<button type="button" class:list={{ quiet: Astro.props.quiet }} data-credit={text} hidden>Copy credit</button>
 
 <script>
 	import { copy, report } from '../scripts/copy';
@@ -44,6 +46,30 @@ const { text } = credit(Astro.props.title, Astro.props.url);
 		}
 		&[hidden] {
 			display: none;
+		}
+		&.quiet {
+			position: relative;
+			min-height: 0;
+			padding: 0 var(--s-1);
+			margin-inline: calc(-1 * var(--s-1));
+			border: 0;
+			font-size: var(--t-fact);
+			line-height: 1.55;
+			/* Easier to hit than it looks. */
+			&::after {
+				content: '';
+				position: absolute;
+				inset: -0.75rem -0.5rem;
+			}
+			&:not([data-done]) {
+				color: var(--link);
+				background: none;
+			}
+			&:hover:not([data-done]) {
+				color: var(--primary);
+				text-decoration: underline;
+				text-underline-offset: 0.25em;
+			}
 		}
 	}
 	@media print {

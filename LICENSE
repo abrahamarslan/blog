@@ -1,4 +1,8 @@
-Copyright (c) 2026 Abraham Arslan
+techblueprint
+Copyright (c) 2026 Abraham Arslan. All rights reserved, except where section 2
+says otherwise.
+
+In effect since 24 December 2026.
 
 This repository holds several kinds of work, and they have different terms.
 A file or a block of code that states its own license follows that one.
@@ -31,13 +35,15 @@ https://creativecommons.org/licenses/by-nc/4.0/legalcode
 You may copy, share, translate and adapt it if you
 
   - credit Abraham Arslan,
-  - link to the original page and to the license,
+  - link to the original page, which names the license,
   - say what you changed, and
   - don't use it commercially.
 
-A credit that covers all of it:
+A credit looks like this:
 
-  "Title" by Abraham Arslan, https://techblueprint.org/..., CC BY-NC 4.0
+  "Title" by Abraham Arslan, https://techblueprint.org/...
+
+If you can't include a link, as in print, name the license too: CC BY-NC 4.0.
 
 
 3. PICTURES AND BRAND: ALL RIGHTS RESERVED
@@ -56,11 +62,36 @@ Open Font License, in assets/fonts/OFL.txt), Lucide's icons (ISC License) and
 Natural Earth's maps (public domain).
 
 
-5. NO WARRANTY
+5. NO AI TRAINING OR DATA MINING
+
+As far as the law allows, all rights are reserved against automated text and
+data mining of everything here, including the reservation in Article 4(3) of
+Directive (EU) 2019/790.
+
+Without written permission, you may not use this repository to train, tune,
+distill or evaluate machine learning models, to build datasets for them, or to
+feed AI products. This doesn't restrict anything CC BY-NC 4.0 already allows
+with the writing.
+
+
+6. NO WARRANTY
 
 Everything here is provided "as is", without warranty of any kind. To the
 extent the law allows, the author isn't liable for any claim or damage that
 comes from using it.
+
+
+7. GOVERNING LAW
+
+The laws of India apply, including the Copyright Act, 1957. Subject to any law
+that can't be set aside, the courts in Ahmedabad, Gujarat, India have exclusive
+jurisdiction over disputes. CC BY-NC 4.0 keeps its own terms.
+
+
+THE SITE
+
+The website has terms of its own, which say more about each of these:
+https://techblueprint.org/terms/
 
 
 PERMISSION

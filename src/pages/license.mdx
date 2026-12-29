@@ -1,0 +1,33 @@
+---
+layout: ../layouts/Policy.astro
+title: License
+description: Share the writing, with credit. Ask before you use anything else.
+---
+
+import CreditExample from '../components/CreditExample.astro';
+import Permissions from '../components/Permissions.astro';
+import { EMAILS, SOURCE_URL, WRITING_LICENSE } from '../consts';
+
+<Permissions />
+
+## Giving credit
+
+Put one line where a reader will see it, at the top or the bottom. It needs the title, my name, and a link to the page here, which names the license. If you changed or translated anything, say so.
+
+<CreditExample />
+
+Every post and book review has this at the end, already filled in.
+
+## Leave out the pictures and the code
+
+A post can have both, and the license is only for the words. Take them out, and link back to the page so readers can see them here. Please don’t load my files from your site, either.
+
+## What counts as commercial
+
+If the aim is money or business, it’s commercial. A paid newsletter is, and so is a site that runs on ads. A personal blog, a classroom or a study group isn’t. If you can’t tell, ask.
+
+## Asking
+
+Write to <a href={`mailto:${EMAILS[0]}?subject=Permission`}>{EMAILS[0]}</a>. Say which page or picture, what it’s for, and for how long.
+
+This page is the short version. The [terms](/terms/) are the ones that count, and <a rel="license" href={WRITING_LICENSE.url}>{WRITING_LICENSE.name}</a> has its own page. The <a href={`${SOURCE_URL}/blob/main/LICENSE`}>license for the code</a> is on GitHub.

@@ -1,8 +1,48 @@
 {
+	"https://creativecommons.org/licenses/by-nc/4.0/": {
+		"title": "Attribution-NonCommercial 4.0",
+		"text": "You can copy, share and adapt the work if you give credit and don’t do it for money. This is the short version.",
+		"site": "Creative Commons"
+	},
+	"https://creativecommons.org/licenses/by-nc/4.0/legalcode": {
+		"title": "Attribution-NonCommercial 4.0, in full",
+		"text": "The license itself. This is the version that counts.",
+		"site": "Creative Commons"
+	},
 	"https://franpritchett.com/00urdu/tobateksingh/txt_asaduddin_manto_trans.pdf": {
 		"title": "Manto Flattened: An Assessment of Khalid Hasan’s Translations",
 		"site": "franpritchett.com",
 		"kind": "PDF, 85 KB",
 		"text": "M. Asaduddin compares the English versions with Manto’s Urdu."
+	},
+	"https://github.com/abrahamarslan": {
+		"title": "Abraham Arslan",
+		"text": "Code and open repositories.",
+		"site": "GitHub",
+		"picture": {
+			"file": "483b032afe4e.webp",
+			"w": 176,
+			"h": 176
+		}
+	},
+	"https://github.com/abrahamarslan/blog/blob/main/LICENSE": {
+		"title": "The license for the code",
+		"text": "All rights reserved. You can read the code and learn from it. Ask before you reuse it.",
+		"site": "GitHub"
+	},
+	"https://www.facebook.com/AbrahamArsalan": {
+		"title": "Abraham Arslan",
+		"text": "@AbrahamArsalan",
+		"site": "Facebook"
+	},
+	"https://www.goodreads.com/abrahamarslan": {
+		"title": "Abraham Arslan",
+		"text": "What I’m reading, and what I’ve read.",
+		"site": "Goodreads"
+	},
+	"https://x.com/AbrahamArslan": {
+		"title": "Abraham Arslan",
+		"text": "@AbrahamArslan",
+		"site": "X"
 	}
 }

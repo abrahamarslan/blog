@@ -10,27 +10,24 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <div class="reuse">
-	<p>
+	<p class="bp-fine">
 		You can repost this with credit, but not commercially. That’s for the words only, under{' '}
 		<a class="bp-link" rel="license" href={WRITING_LICENSE.url}>{WRITING_LICENSE.name}</a>. <a class="bp-link" href="/license/"
 			>What that means</a
 		>.
 	</p>
-	<CopyCredit title={Astro.props.title} url={url} />
+	<CopyCredit title={Astro.props.title} url={url} quiet />
 </div>
 
 <style>
 	.reuse {
 		display: flex;
-		align-items: center;
+		align-items: baseline;
 		justify-content: space-between;
 		gap: var(--s-3) var(--s-6);
 		margin-top: var(--s-6);
 		& p {
 			margin: 0;
-			color: var(--muted);
-			font: 400 var(--t-small)/1.5 var(--font-ui);
-			text-wrap: pretty;
 		}
 	}
 	@media (width < 36rem) {

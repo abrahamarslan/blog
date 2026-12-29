@@ -19,7 +19,24 @@ export function linkKey(address: string) {
 		return;
 	}
 	if (!/^https?:$/.test(url.protocol) || /^(www\.)?techblueprint\.org$|^localhost$|\.example$|^example\./.test(url.hostname)) return;
+	// The buttons for sharing a page lead to a form, not to something to read.
+	if (/^wa\.me$/.test(url.hostname) || /^\/(intent|sharing)\//.test(url.pathname)) return;
 	url.hash = '';
 	for (const name of [...url.searchParams.keys()]) if (/^(utm_|fbclid|gclid|ref_src)/.test(name)) url.searchParams.delete(name);
 	return url.href;
 }
+
+/** The links in a page's words that can have a card. The same rule as LINKS in src/scripts/link-cards.ts. */
+export function* linksIn(html: string) {
+	const prose = html.search(/class="[^"]*\bprose\b/);
+	for (const { 1: attributes, index } of html.matchAll(/<a\b([^>]*)>/g)) {
+		const names = attributes.match(/\sclass="([^"]*)"/)?.[1];
+		if (names === undefined ? prose < 0 || index < prose : !/(^|\s)bp-link(\s|$)/.test(names)) continue;
+		const address = attributes.match(/\shref="([^"]+)"/)?.[1];
+		if (address && !address.startsWith('#')) yield address;
+	}
+}
+
+/** Outside pages that were linked to but aren't in links.json, noted while the dev server draws a page. */
+const shared = globalThis as { unknownLinks?: Set<string> };
+export const unknownLinks = (shared.unknownLinks ??= new Set());

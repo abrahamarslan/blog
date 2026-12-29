@@ -175,6 +175,15 @@ input[type='range'] {
 	}
 }
 
+/* ---------- Fine print ----------
+   For what has to be there but nobody comes to read. */
+.bp-fine,
+.prose .bp-fine {
+	color: var(--muted);
+	font: 400 var(--t-fact)/1.55 var(--font-ui);
+	text-wrap: pretty;
+}
+
 /* ---------- Highlights ----------
    The finished state is the default. The script sets data-draw="wait" on marks it is about to
    draw, then "go", then removes it. Backgrounds are sliced across lines, so a sweep finishes

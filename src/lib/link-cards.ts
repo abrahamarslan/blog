@@ -1,9 +1,10 @@
 import { getImage } from 'astro:assets';
 import { LINK_CARDS } from '../consts';
 import kept from '../data/links.json';
-import { STATUS, authorsOf, bookPath, getBooks, hasPage } from './books';
+import { STATUS, authorsOf, bookPath, getBooks, hasPage, plural } from './books';
 import { getPictures } from './images';
-import { type KeptLink, linkKey } from './link-key';
+import { type KeptLink, linkKey, linksIn, unknownLinks } from './link-key';
+import { PAGES } from './pages';
 import { describeKind, getPapers, paperPath } from './papers';
 import { KINDS, picturePath } from './picture';
 import { drawingNumber, getPosts, revisions } from './posts';
@@ -16,7 +17,7 @@ export interface LinkCard {
 	text?: string;
 	/** A few titles, for a hashtag. */
 	list?: string[];
-	/** Along the bottom, each in its own cell. */
+	/** Along the bottom, each in its own cell. It can be empty. */
 	facts: string[];
 	picture?: { src: string; w: number; h: number };
 	/** It's on another site. */
@@ -32,6 +33,8 @@ const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
 const short = (text = '', most = 200) => (text.length <= most ? text : `${text.slice(0, text.lastIndexOf(' ', most))}…`);
 /** Settings can hold a little Markdown. On a card it's only words. */
 const words = (text?: string) => short(text?.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<[^>]*>|[*_`\\]/g, ''));
+
+const policies = import.meta.glob<{ title: string; description: string; date?: string }>('../pages/*.mdx', { import: 'frontmatter' });
 
 async function readSite() {
 	const cards = new Map<string, SiteCard>();
@@ -60,6 +63,21 @@ async function readSite() {
 		const items = tagged.filter(({ tags }) => tags.includes(tag));
 		cards.set(tagPath(tag), { title: `#${tag}`, pages: items.slice(0, 4).map(({ title, href }) => ({ title, href })), facts: [describeCount(items)] });
 	}
+	const totals: Record<string, string> = {
+		'/blog/': plural((await getPosts()).length, 'post'),
+		'/papers/': plural((await getPapers()).length, 'paper'),
+		'/tags/': plural(countTags(tagged).length, 'hashtag'),
+		'/books/': plural((await getBooks()).length, 'book'),
+		'/images/': plural((await getPictures()).length, 'image'),
+	};
+	for (const [path, { title, intro }] of Object.entries(PAGES)) {
+		const total = totals[path];
+		cards.set(path, { title, text: intro, facts: total ? [total.startsWith('0 ') ? 'Nothing here yet' : total] : [] });
+	}
+	for (const [file, read] of Object.entries(policies)) {
+		const { title, description, date } = await read();
+		cards.set(file.replace('../pages', '').replace('.mdx', '/'), { title, text: description, facts: date ? [`Since ${day.format(new Date(date))}`] : [] });
+	}
 	return cards;
 }
 let site: Promise<Map<string, SiteCard>> | undefined;
@@ -67,6 +85,7 @@ let site: Promise<Map<string, SiteCard>> | undefined;
 function fromElsewhere(address: string): LinkCard | undefined {
 	const key = linkKey(address);
 	const link = key && (kept as Record<string, KeptLink | false>)[key];
+	if (key && link === undefined) unknownLinks.add(key);
 	if (!link || !link.title) return;
 	const { title, text, site: name, kind, picture } = link;
 	const src = LINK_CARDS.pictures && picture && files[`../../assets/links/${picture.file}`];
@@ -81,19 +100,12 @@ const without = (card: SiteCard, here: string): LinkCard | undefined => {
 	return others.length > 0 ? { ...rest, list: others.slice(0, 3).map(({ title }) => title) } : undefined;
 };
 
-/** Which links get a card. The same rule as LINKS in src/scripts/link-cards.ts. */
-const LINK = /<a\b([^>]*)>/g;
-
 /** The cards for the links on one page, by address. */
 export async function cardsFor(html: string, here: string) {
 	const cards: Record<string, LinkCard> = {};
 	const own = /^https?:\/\/(?:www\.)?techblueprint\.org(?=\/|$)/;
-	const prose = html.search(/class="[^"]*\bprose\b/);
-	for (const { 1: attributes, index } of html.matchAll(LINK)) {
-		const names = attributes.match(/\sclass="([^"]*)"/)?.[1];
-		if (names === undefined ? prose < 0 || index < prose : !/(^|\s)bp-link(\s|$)/.test(names)) continue;
-		const written = attributes.match(/\shref="([^"]+)"/)?.[1];
-		if (!written || written in cards || written.startsWith('#')) continue;
+	for (const written of linksIn(html)) {
+		if (written in cards) continue;
 		const path = written.replace(own, '').replace(/[?#].*$/, '');
 		let card: LinkCard | undefined;
 		if (path.startsWith('/')) {

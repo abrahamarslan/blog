@@ -11,13 +11,14 @@ import Base from '../../layouts/Base.astro';
 import { icon as draw } from '../../lib/icons';
 import { getPictures } from '../../lib/images';
 import { KINDS, type Kind } from '../../lib/picture';
+import { PAGES } from '../../lib/pages';
 import '../../styles/papers.css';
 import '../../styles/books.css';
 import '../../styles/pictures.css';
 import '../../styles/gallery.css';
 import '../../styles/about-picture.css';
 
-const intro = 'Places I’ve stood, things I’ve drawn, and work by others worth keeping.';
+const { title, intro } = PAGES['/images/'];
 const pictures = await getPictures();
 const icon = { width: 20, height: 20 } as const;
 const tally = (names: (string | undefined)[]) => {
@@ -32,9 +33,9 @@ const tags = tally(pictures.flatMap(({ tags }) => tags)).slice(0, 60);
 const many = pictures.length > 4;
 ---
 
-<Base title="Images" description={intro}>
+<Base title={title} description={intro}>
 	{pictures.length > 0 && <link slot="head" rel="preload" as="fetch" href="/images/index.json" crossorigin />}
-	<PageHeader title="Images" intro={intro} />
+	<PageHeader title={title} intro={intro} />
 	{pictures.length === 0 && <p>The wall is up. The first pictures are on their way.</p>}
 	{
 		pictures.length > 0 && (

@@ -8,7 +8,7 @@ import Base from './Base.astro';
 
 /** A long page of rules, written in Markdown: numbered sections, and the same navigator as posts. */
 interface Props {
-	frontmatter: { title: string; description: string; date: string };
+	frontmatter: { title: string; description: string; date?: string };
 }
 
 const { title, description, date } = Astro.props.frontmatter;
@@ -18,10 +18,14 @@ const { html, minutes, sections } = readSections(await Astro.slots.render('defau
 <Base title={title} description={description} writing>
 	<article class="bp-post">
 		<header>
-			<p class="bp-mono bp-facts">
-				<span>In effect since <FormattedDate date={new Date(date)} /></span>
-			</p>
-			<h1 class="type-title mt-2">{title}</h1>
+			{
+				date && (
+					<p class="bp-mono bp-facts mb-2">
+						<span>In effect since <FormattedDate date={new Date(date)} /></span>
+					</p>
+				)
+			}
+			<h1 class="type-title">{title}</h1>
 			<p class="type-lede mt-3">{description}</p>
 		</header>
 		<div class="relative mt-8 border-t border-border pt-8">

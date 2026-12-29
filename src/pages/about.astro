@@ -1,16 +1,17 @@
 ---
 import PageHeader from '../components/PageHeader.astro';
 import Portrait from '../components/Portrait.astro';
-import { AUTHOR, EMAILS, PROFILES } from '../consts';
+import { EMAILS, PROFILES } from '../consts';
 import Base from '../layouts/Base.astro';
 import { getBooks } from '../lib/books';
+import { PAGES } from '../lib/pages';
 
 const books = await getBooks();
-const intro = `I’m ${AUTHOR}, a strategist and tech architect.`;
+const { title, intro } = PAGES['/about/'];
 ---
 
-<Base title="About me" description={intro}>
-	<PageHeader title="About me" intro={intro} />
+<Base title={title} description={intro}>
+	<PageHeader title={title} intro={intro} />
 	<div class="space-y-6">
 		<p>
 			Those sound like two jobs. I think they’re one. A strategy is a guess about the future, and

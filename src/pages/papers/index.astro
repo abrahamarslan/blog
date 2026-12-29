@@ -5,9 +5,10 @@ import Slider from '../../components/Slider.astro';
 import { EMAILS } from '../../consts';
 import Base from '../../layouts/Base.astro';
 import { KIND_FILTERS, accessOf, getPapers } from '../../lib/papers';
+import { PAGES } from '../../lib/pages';
 import '../../styles/papers.css';
 
-const intro = 'My research, with the short version of each paper, the PDF, and how to cite it.';
+const { title, intro } = PAGES['/papers/'];
 const papers = await getPapers();
 const kinds = Object.entries(KIND_FILTERS)
 	.map(([kind, name]) => ({ kind, name, count: papers.filter(({ data }) => data.kind === kind).length }))
@@ -25,8 +26,8 @@ const ledger = [
 const many = papers.length > 3;
 ---
 
-<Base title="Papers" description={intro}>
-	<PageHeader title="Papers" intro={intro} />
+<Base title={title} description={intro}>
+	<PageHeader title={title} intro={intro} />
 	{papers.length === 0 && <p>The first paper is on its way.</p>}
 	{
 		many && (

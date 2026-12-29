@@ -153,11 +153,13 @@ The globe is drawn in the browser from [Natural Earth](https://www.naturalearthd
 
 Rest a mouse on a link in a post, a paper or a review, and a small card says where it goes. There's nothing to do for links inside the site.
 
-For other sites, the title, a sentence and a picture are collected while the dev server runs, or just before a build, and kept in `src/data/links.json` and `assets/links/`. Commit them with the post. A reader's browser never asks the other site for anything, and the cards load after everything else on the page.
+For other sites, the title, a sentence and a picture are collected while the dev server runs, or around a build, and kept in `src/data/links.json` and `assets/links/`. Commit them with the post. A reader's browser never asks the other site for anything, and the cards load after everything else on the page.
 
 - To change what a card says, edit it in `src/data/links.json`. It stays as you wrote it. `false` in place of an entry means no card.
+- Links in posts are read from the files. The rest, such as a profile in `src/consts.ts`, are read from the finished page, so open that page in the dev server once, or build twice.
+- The words for the site's own pages (Posts, Books, About and so on) are in `src/lib/pages.ts`, for the page and its card.
 - Some sites refuse. The dev server says which, and you can write that card yourself.
-- `npm run links` tries the failed ones again and forgets links you no longer use.
+- `npm run links`, after a build, tries the failed ones again and forgets links you no longer use.
 - `LINK_CARDS` in `src/consts.ts` turns the cards off, leaves out pictures, or changes how long the mouse has to rest.
 
 ## Design
@@ -193,7 +195,7 @@ For other sites, the title, a sentence and a picture are collected while the dev
 
 ## License and AI
 
-- `/license/` says in short what people can copy, and `/terms/` (`src/pages/terms.mdx`) is the full version. When the terms change, change the `date` at its top too, and keep `LICENSE` in step.
+- `/license/` says in short what people can copy, and `/terms/` (`src/pages/terms.mdx`) is the full version. When the terms change, change the `date` at its top too, and keep `LICENSE` in step. Both pages use `src/layouts/Policy.astro`, which adds the section navigator.
 - Every post and book review ends with a line about reposting and a button that copies the credit.
 - `NO_AI` in `src/consts.ts` asks AI companies to stay away: in `robots.txt`, `/.well-known/tdmrep.json`, `llms.txt` and every page's head. These are requests. They don't block anyone who ignores them.
 
@@ -221,4 +223,4 @@ The site expects to be served from the root of its domain.
 
 ## License
 
-You can read this code, but please don't copy it: it's all rights reserved. The writing is [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so you can share and adapt it with credit, but not commercially. Pictures and logos are all rights reserved. [LICENSE](LICENSE) has the details.
+You can read this code, but please don't copy it: it's all rights reserved. The writing is [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so you can share and adapt it with credit, but not commercially. Pictures and logos are all rights reserved. None of it is for training AI or building datasets without permission. [LICENSE](LICENSE) has the details, and the site has its own [terms](https://techblueprint.org/terms/).

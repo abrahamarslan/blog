@@ -114,7 +114,10 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	& .facts {
+	& .facts:empty {
+		display: none;
+	}
+	& .facts:not(:empty) {
 		display: flex;
 		min-width: 0;
 		border-top: 1px solid var(--line);
