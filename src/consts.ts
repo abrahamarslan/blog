@@ -33,7 +33,7 @@ export const NO_AI = true;
  * Counting visits with Cloudflare Web Analytics, which uses no cookies. Paste the token from
  * dash.cloudflare.com, Analytics & Logs, Web Analytics. It isn't a secret. Empty means nothing is counted.
  */
-export const ANALYTICS_TOKEN: string = '';
+export const ANALYTICS_TOKEN: string = '0cefecc909b0442b8136f29606701f55';
 
 /** Adds a reader to the newsletter. The code behind it is in newsletter/. */
 export const NEWSLETTER_URL = 'https://newsletter.techblueprint.org/';

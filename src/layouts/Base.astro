@@ -121,7 +121,7 @@ const nextPage = {
 			ANALYTICS_TOKEN && import.meta.env.PROD && (
 				<script is:inline define:vars={{ token: ANALYTICS_TOKEN }}>
 					const tag = document.createElement('script');
-					tag.defer = true;
+					tag.type = 'module';
 					tag.src = 'https://static.cloudflareinsights.com/beacon.min.js';
 					tag.dataset.cfBeacon = JSON.stringify({ token });
 					const start = () => document.head.append(tag);
