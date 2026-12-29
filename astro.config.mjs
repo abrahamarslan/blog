@@ -1,7 +1,6 @@
 // @ts-check
 import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
-import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 import { codeSheet } from './src/lib/code-sheet';
@@ -12,11 +11,12 @@ import { linkCards } from './src/lib/link-integration';
 import { hashtagPlugin } from './src/lib/hashtags';
 import { mathPlugin } from './src/lib/math';
 import { recipePlugin } from './src/lib/recipes';
+import { siteMap } from './src/lib/sitemap';
 
 export default defineConfig({
 	// Used for canonical URLs, RSS and the sitemap. Set SITE_URL when building for production.
 	site: process.env.SITE_URL ?? 'http://localhost:4321',
-	integrations: [...diagrams, mdx(), sitemap(), ...(LINK_CARDS.on ? [linkCards] : [])],
+	integrations: [...diagrams, mdx(), siteMap, ...(LINK_CARDS.on ? [linkCards] : [])],
 	// Pictures in Markdown come in several widths. figures.ts says how wide they're shown.
 	image: { layout: 'constrained' },
 	vite: { plugins: [tailwindcss()] },

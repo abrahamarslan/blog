@@ -33,7 +33,7 @@ const tags = tally(pictures.flatMap(({ tags }) => tags)).slice(0, 60);
 const many = pictures.length > 4;
 ---
 
-<Base title={title} description={intro}>
+<Base title={title} description={intro} index={pictures.length > 0}>
 	{pictures.length > 0 && <link slot="head" rel="preload" as="fetch" href="/images/index.json" crossorigin />}
 	<PageHeader title={title} intro={intro} />
 	{pictures.length === 0 && <p>The wall is up. The first pictures are on their way.</p>}

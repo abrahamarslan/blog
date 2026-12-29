@@ -7,12 +7,13 @@ import Framed from '../components/Framed.astro';
 import SectionNav from '../components/SectionNav.astro';
 import Reuse from '../components/Reuse.astro';
 import TitleBlock from '../components/TitleBlock.astro';
-import { AUTHOR, SECTION_NAV } from '../consts';
+import { SECTION_NAV } from '../consts';
 import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, hatchesOf, inline, plural, readSoFar } from '../lib/books';
 import { CARD } from '../lib/card';
 import { placeFigures } from '../lib/figures';
 import { checkMath } from '../lib/math';
 import { revisions } from '../lib/posts';
+import { me, trail } from '../lib/schema';
 import { readSections } from '../lib/sections';
 import { tagsOf } from '../lib/tags';
 import Base from './Base.astro';
@@ -33,7 +34,8 @@ const tags = await tagsOf(book);
 const history = revisions(entry);
 const url = new URL(bookPath(book), Astro.site).href;
 const hatch = hatchesOf(books)(data.topic);
-const description = data.take ?? `Notes on ${title} by ${authorsOf(book, 3)}.`;
+const kind = score === undefined ? 'notes' : 'review';
+const description = `${data.take ? `${data.take} ` : ''}My ${kind} of ${title}, by ${authorsOf(book, 3)}.`.replace('My notes of', 'My notes on');
 
 // Markdown puts footnotes straight after the text they belong to. Here they go after the last section.
 let source = await placeFigures(await Astro.slots.render('default'), book.id);
@@ -68,16 +70,15 @@ const schema = {
 	description,
 	datePublished: data.pubDate!.toISOString().slice(0, 10),
 	dateModified: history[0].date.toISOString().slice(0, 10),
-	author: { '@type': 'Person', name: AUTHOR },
+	author: me(Astro.site),
 	itemReviewed: { '@type': 'Book', name: title, isbn, numberOfPages: data.pages, author: authors.map((name) => ({ '@type': 'Person', name })) },
 	reviewRating: score === undefined ? undefined : { '@type': 'Rating', ratingValue: score, bestRating: 10, worstRating: 0 },
 };
 ---
 
-<Base title={title} description={description} image={{ src: `/og/books/${book.id}.png`, ...CARD }} type="article" writing>
+<Base title={`${title}: ${kind}`} description={description} image={{ src: `/og/books/${book.id}.png`, ...CARD }} type="article" dates={{ published: data.pubDate!, changed: history[0].date }} schema={[schema, trail(Astro.site, ['Books', '/books/'], [title, bookPath(book)])]} writing>
 	{checkMath(html + inline(update ?? ''), book.id) && <MathStyles slot="head" />}
 	<Framed slot="head" html={html} page={book.id} />
-	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
 	<Jump href="/books/" direction="left">All books</Jump>
 	<article class="bp-post bp-sheet bp-review mt-8">
 		<header class="top">

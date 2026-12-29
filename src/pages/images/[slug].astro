@@ -1,10 +1,10 @@
 ---
 import Jump from '../../components/Jump.astro';
 import ShareRow from '../../components/ShareRow.astro';
-import { AUTHOR } from '../../consts';
 import Base from '../../layouts/Base.astro';
 import { icon } from '../../lib/icons';
 import { cardOf, getPictures } from '../../lib/images';
+import { me } from '../../lib/schema';
 import { type Picture, describe, picturePath } from '../../lib/picture';
 import '../../styles/papers.css';
 import '../../styles/pictures.css';
@@ -38,7 +38,7 @@ const schema = {
 	image: new URL(src, Astro.site).href,
 	dateCreated: date,
 	contentLocation: place && { '@type': 'Place', name: place },
-	author: { '@type': 'Person', name: credit?.name ?? AUTHOR, url: credit?.url },
+	author: credit?.name ? { '@type': 'Person', name: credit.name, url: credit.url } : me(Astro.site),
 	license: credit?.license?.startsWith('http') ? credit.license : undefined,
 };
 const neighbours = [
@@ -47,8 +47,7 @@ const neighbours = [
 ].filter((neighbour): neighbour is { picture: Picture; way: string } => Boolean(neighbour.picture));
 ---
 
-<Base title={title} description={alt} image={await cardOf(slug)} type="article">
-	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+<Base title={title} description={alt} image={await cardOf(slug)} type="article" schema={[schema]}>
 	<Jump href="/images/" direction="left">All images</Jump>
 	<article class="bp-one mt-6">
 		<figure class="bleed" style={`--ratio:${w / h}`}>

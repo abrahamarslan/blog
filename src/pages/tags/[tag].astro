@@ -28,7 +28,7 @@ const nearby = countTags(items)
 const count = describeCount(items);
 ---
 
-<Base title={`#${tag}`} description={`Everything here about #${tag}: ${count}.`}>
+<Base title={`#${tag}`} description={`Everything here about #${tag}: ${count}.`} index={items.length > 1}>
 	<Jump href="/tags/" direction="left">All hashtags</Jump>
 	<div class="bp-tagged mt-8">
 		<PageHeader title={`#${tag}`} intro={`${count}, newest first.`} />

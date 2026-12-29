@@ -199,6 +199,13 @@ For other sites, the title, a sentence and a picture are collected while the dev
 - Every post and book review ends with a line about reposting and a button that copies the credit.
 - `NO_AI` in `src/consts.ts` asks AI companies to stay away: in `robots.txt`, `/.well-known/tdmrep.json`, `llms.txt` and every page's head. These are requests. They don't block anyone who ignores them.
 
+## Search and visitors
+
+- Every page needs its own title and description. A post's come from its front matter, so write the `description` as the line you'd want under it in search results.
+- `src/lib/schema.ts` tells search engines what each page is: the site, a post, a review, a paper or the author.
+- Pages with nothing to find ask search engines to skip them, with `index={false}` on `Base`: an empty Papers or Images page, a hashtag with one entry, and the 404 page. They leave the sitemap too, and come back by themselves.
+- To count visits, paste a Cloudflare Web Analytics token into `ANALYTICS_TOKEN` in `src/consts.ts`. It uses no cookies. If Cloudflare is already set to add its script by itself, leave this empty, or visits count twice.
+
 ## Newsletter
 
 The box in the footer sends an address to `newsletter/worker.ts`, a small Cloudflare Worker at `newsletter.techblueprint.org`. It adds the reader to a segment in [Resend](https://resend.com), which sends the emails and handles unsubscribes and bounces. The Resend key is a secret on the Worker, never in this repo.

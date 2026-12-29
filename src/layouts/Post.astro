@@ -14,6 +14,7 @@ import { placeFigures } from '../lib/figures';
 import { checkMath } from '../lib/math';
 import { type Post, drawingNumber, revisions } from '../lib/posts';
 import { getPapers, paperPath } from '../lib/papers';
+import { article, trail } from '../lib/schema';
 import { readSections } from '../lib/sections';
 import { tagsOf } from '../lib/tags';
 import Base from './Base.astro';
@@ -28,12 +29,19 @@ const { title, description, heroImage, draft } = post.data;
 const [latest] = revisions(post);
 const tags = await tagsOf(post);
 const look = post.data.sectionNav ?? SECTION_NAV;
+const image = heroImage ?? { src: `/og/${post.id}.png`, ...CARD };
+const dates = { published: post.data.pubDate, changed: latest.date };
+const path = `/blog/${post.id}/`;
+const schema = [
+	article(Astro.site, { title, description, path, image: image.src, tags, ...dates }),
+	trail(Astro.site, ['Posts', '/blog/'], [title, path]),
+];
 const { html, minutes, sections } = readSections(await placeFigures(await Astro.slots.render('default'), post.id));
 const facts = [drawingNumber(post), `Rev ${latest.letter}`].filter(Boolean);
 const paper = (await getPapers()).find(({ data }) => data.post === post.id && !data.supersededBy);
 ---
 
-<Base title={title} description={description} image={heroImage ?? { src: `/og/${post.id}.png`, ...CARD }} type="article" writing>
+<Base title={title} description={description} image={image} type="article" dates={dates} schema={schema} writing>
 	{checkMath(html, post.id) && <MathStyles slot="head" />}
 	<Framed slot="head" html={html} page={post.id} />
 	<Jump href="/blog/" direction="left">All posts</Jump>

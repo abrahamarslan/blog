@@ -4,12 +4,13 @@ import PostCard from '../components/PostCard.astro';
 import { AUTHOR, SITE_DESCRIPTION } from '../consts';
 import Base from '../layouts/Base.astro';
 import { getPosts } from '../lib/posts';
+import { website } from '../lib/schema';
 
 const LATEST = 5;
 const posts = (await getPosts()).slice(0, LATEST);
 ---
 
-<Base>
+<Base schema={[website(Astro.site)]}>
 	<Drafts />
 	<p class="rise mt-6 text-muted" style="--i: 1">
 		{SITE_DESCRIPTION}<br />

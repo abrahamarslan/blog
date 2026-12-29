@@ -5,6 +5,9 @@ export const SITE_TITLE = 'techblueprint';
 export const TAGLINE = 'Simple is the last draft.';
 /** For search results, link previews and RSS, where the motto alone would say too little. */
 export const SITE_DESCRIPTION = 'Strategy, architecture, and the few decisions that last.';
+/** The home page in search results. Everywhere else, a page's own title comes first. */
+export const HOME_TITLE = 'techblueprint: strategy and architecture by Abraham Arslan';
+export const HOME_DESCRIPTION = 'Essays on strategy, software architecture and the few decisions that last, with notes on the books behind them. Written by Abraham Arslan.';
 export const AUTHOR = 'Abraham Arslan';
 export const EMAILS = ['hey@techblueprint.org', 'arslan@techblueprint.org'];
 export const GITHUB_URL = 'https://github.com/abrahamarslan';
@@ -25,6 +28,12 @@ export const PROFILES = [
 export const WRITING_LICENSE = { name: 'CC BY-NC 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/' };
 /** Asks AI companies not to use the site: in robots.txt, llms.txt, tdmrep.json and every page's head. */
 export const NO_AI = true;
+
+/**
+ * Counting visits with Cloudflare Web Analytics, which uses no cookies. Paste the token from
+ * dash.cloudflare.com, Analytics & Logs, Web Analytics. It isn't a secret. Empty means nothing is counted.
+ */
+export const ANALYTICS_TOKEN: string = '';
 
 /** Adds a reader to the newsletter. The code behind it is in newsletter/. */
 export const NEWSLETTER_URL = 'https://newsletter.techblueprint.org/';
