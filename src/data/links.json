@@ -30,6 +30,26 @@
 		"text": "All rights reserved. You can read the code and learn from it. Ask before you reuse it.",
 		"site": "GitHub"
 	},
+	"https://resend.com/legal/privacy-policy": {
+		"title": "Privacy Policy",
+		"text": "Learn how we handle, store, and protect your personal information.",
+		"site": "resend.com",
+		"picture": {
+			"file": "7388bc294769.webp",
+			"w": 672,
+			"h": 352
+		}
+	},
+	"https://www.cloudflare.com/web-analytics/": {
+		"title": "Cloudflare Web Analytics",
+		"text": "Privacy-first, accurate, essential web analytics - for free. Cloudflare Web Analytics allows you to view and track essential stats on the usage of your website.",
+		"site": "Cloudflare",
+		"picture": {
+			"file": "ed8214cda749.webp",
+			"w": 512,
+			"h": 269
+		}
+	},
 	"https://www.facebook.com/AbrahamArsalan": {
 		"title": "Abraham Arslan",
 		"text": "@AbrahamArsalan",
