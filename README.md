@@ -212,3 +212,7 @@ SITE_URL=https://your-domain.example npm run build
 ```
 
 The site expects to be served from the root of its domain.
+
+## License
+
+You can read this code, but please don't copy it: it's all rights reserved. The writing is [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so you can share and adapt it with credit, but not commercially. Pictures and logos are all rights reserved. [LICENSE](LICENSE) has the details.

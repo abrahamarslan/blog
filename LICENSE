@@ -1,0 +1,69 @@
+Copyright (c) 2026 Abraham Arslan
+
+This repository holds several kinds of work, and they have different terms.
+A file or a block of code that states its own license follows that one.
+
+
+1. SOURCE CODE: ALL RIGHTS RESERVED
+
+This covers the code, styles, components, layouts, scripts, configuration and
+build tools in this repository, the design of the site, and the code samples
+in its articles.
+
+You may read it and learn from it. You may not copy, modify, publish,
+distribute, sublicense, sell or use it, in whole or in part, without written
+permission.
+
+The repository is public so that people can read it. That isn't permission to
+reuse it. GitHub's Terms of Service let other GitHub users view and fork a
+public repository on GitHub. Nothing beyond that is granted.
+
+
+2. WRITING: CC BY-NC 4.0
+
+This covers the original prose in the articles, notes and book reviews in
+src/content/, and on the site's pages.
+
+It is licensed under the Creative Commons Attribution-NonCommercial 4.0
+International License:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+You may copy, share, translate and adapt it if you
+
+  - credit Abraham Arslan,
+  - link to the original page and to the license,
+  - say what you changed, and
+  - don't use it commercially.
+
+A credit that covers all of it:
+
+  "Title" by Abraham Arslan, https://techblueprint.org/..., CC BY-NC 4.0
+
+
+3. PICTURES AND BRAND: ALL RIGHTS RESERVED
+
+This covers the photographs, portraits, illustrations, diagrams, animations,
+sounds, the techblueprint name, and the logos. They aren't part of the license
+for the writing, even when they appear beside it.
+
+
+4. OTHER PEOPLE'S WORK
+
+This keeps its own terms, and nothing here changes them. It includes
+quotations, book covers, link previews, research papers with a publisher's
+notice, the packages listed in package.json, the fonts in assets/fonts/ (SIL
+Open Font License, in assets/fonts/OFL.txt), Lucide's icons (ISC License) and
+Natural Earth's maps (public domain).
+
+
+5. NO WARRANTY
+
+Everything here is provided "as is", without warranty of any kind. To the
+extent the law allows, the author isn't liable for any claim or damage that
+comes from using it.
+
+
+PERMISSION
+
+To use something in a way this doesn't allow, write to hey@techblueprint.org
+and say what you'd like to use, and where.
