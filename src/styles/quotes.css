@@ -1,0 +1,281 @@
+/* Quotes from a book, a paper, a talk or a page. src/lib/quotes.ts writes them, inside the same frame as
+   recipe tables and charts. Several are a stack of sheets: the top one slides off to the left, and the next
+   has been under it all along. */
+.bp-quotes {
+	--in: var(--s-6);
+	--mine: var(--in);
+	counter-increment: none;
+	& > figcaption {
+		& .no {
+			display: grid;
+			place-items: center;
+			color: var(--link);
+			&::before {
+				content: none;
+			}
+			&[data-done] {
+				color: var(--on-accent);
+				background: var(--accent);
+			}
+		}
+		& b {
+			display: grid;
+			align-content: center;
+			line-height: 1.35;
+			overflow-wrap: anywhere;
+		}
+		& small {
+			font: 400 var(--t-small)/1.35 var(--font-ui);
+		}
+	}
+
+	/* A thin line between two facts. */
+	& :is(.place, figcaption small) > span + span::before {
+		content: '';
+		display: inline-block;
+		width: 1px;
+		height: 0.8em;
+		margin-inline: var(--s-2);
+		background: var(--line);
+	}
+
+	/* ---------- One quote ---------- */
+	& li {
+		display: flex;
+		flex-direction: column;
+		scroll-margin-top: 9rem;
+		background: var(--surface);
+	}
+	& .said {
+		/* Every sheet is as tall as the longest, so a short one sits in the middle of it. */
+		flex: 1;
+		align-content: center;
+		margin: 0;
+		padding: var(--s-6) var(--in) var(--s-4);
+		border: 0;
+		color: var(--text);
+		font: 400 var(--t-read)/1.6 var(--font-body);
+		quotes: none;
+		overflow-wrap: anywhere;
+		text-wrap: pretty;
+		& p + p {
+			margin-top: var(--s-4);
+		}
+		& code {
+			overflow-wrap: anywhere;
+		}
+	}
+	/* The words the note is about. */
+	& .about {
+		box-decoration-break: clone;
+		-webkit-box-decoration-break: clone;
+		text-decoration: underline dotted var(--link) 1.5px;
+		text-underline-offset: 0.22em;
+		cursor: var(--cur-dart, pointer);
+		transition: background-color 160ms ease;
+	}
+	& li:is(:has(details[open]), :has(summary:hover)) .about {
+		background: var(--tint);
+	}
+	/* A bar, like the one at the top of a code block, so its buttons sit the same way. */
+	& .from {
+		display: flex;
+		align-items: stretch;
+		min-height: var(--control);
+		margin-top: auto;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font: 400 var(--t-small)/1.4 var(--font-ui);
+		& .place {
+			flex: 1;
+			min-width: 0;
+			align-content: center;
+			padding: var(--s-2) var(--s-4);
+			overflow-wrap: anywhere;
+			&:first-child {
+				padding-left: var(--in);
+			}
+		}
+		& cite {
+			display: block;
+			color: var(--text);
+			font-style: italic;
+		}
+		& a {
+			display: grid;
+			flex: none;
+			place-items: center;
+			color: var(--link);
+			-webkit-tap-highlight-color: transparent;
+			touch-action: manipulation;
+			transition: background-color 160ms ease;
+			&:active {
+				background: var(--press);
+			}
+			@media (hover: hover) {
+				&:hover:not(:active, [data-done]) {
+					background: var(--tint);
+				}
+			}
+			&:focus-visible {
+				outline: 2px solid var(--link);
+				outline-offset: -3px;
+			}
+		}
+		& .no {
+			padding-inline: var(--in) var(--s-4);
+			border-right: 1px solid var(--line);
+			font: 400 var(--t-fact)/1.7 var(--font-code);
+			text-decoration: none;
+			cursor: var(--cur-dart, pointer);
+			&[data-done] {
+				color: var(--on-accent);
+				background: var(--accent);
+			}
+		}
+		& .out {
+			width: var(--control);
+			border-left: 1px solid var(--line);
+			cursor: var(--cur-sight, pointer);
+		}
+	}
+
+	/* A key was pressed: no waiting. The others open along with it. */
+	&:has(summary:focus-visible) details::details-content {
+		transition: none;
+	}
+
+	/* ---------- As a list ---------- */
+	& li + li {
+		border-top: 1px solid var(--line);
+	}
+	& .stops,
+	& .bp-along {
+		display: none;
+	}
+	/* The one a link led to. */
+	&[data-look] li:target {
+		box-shadow: inset 3px 0 var(--accent);
+	}
+}
+
+/* ---------- As a stack ---------- */
+@media screen and (scripting: enabled) {
+	.bp-quotes[data-look='cards'] {
+		/* A sheet's edge for each quote still to come, up to two. */
+		--sheet: var(--bg);
+		margin-bottom: calc(var(--s-8) + 10px);
+		transition: box-shadow 200ms var(--ease-draft);
+		box-shadow:
+			0 0 0 -1px var(--sheet),
+			0 0 0 0 transparent,
+			0 0 0 -1px var(--sheet),
+			0 0 0 0 transparent;
+		&[data-left='1'] {
+			box-shadow:
+				5px 5px 0 -1px var(--sheet),
+				5px 5px 0 0 var(--line),
+				5px 5px 0 -1px var(--sheet),
+				5px 5px 0 0 var(--line);
+		}
+		&[data-left='2'] {
+			box-shadow:
+				5px 5px 0 -1px var(--sheet),
+				5px 5px 0 0 var(--line),
+				10px 10px 0 -1px var(--sheet),
+				10px 10px 0 0 var(--line);
+		}
+		/* The ticks would run into the sheets behind. */
+		&::before {
+			content: none;
+		}
+		& .deck {
+			display: grid;
+			grid-template-columns: 100%;
+			overflow: auto hidden;
+			overscroll-behavior-x: contain;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+			&::-webkit-scrollbar {
+				display: none;
+			}
+		}
+		/* Side by side, but each is held at the right edge until it's reached, which puts it under the one before. */
+		& ol,
+		& .stops {
+			display: flex;
+			grid-area: 1 / 1;
+			width: calc(var(--n) * 100%);
+		}
+		& li {
+			position: sticky;
+			right: 0;
+			z-index: var(--i);
+			flex: 0 0 calc(100% / var(--n));
+			box-sizing: border-box;
+			min-width: 0;
+			border: 0;
+			box-shadow: 1px 0 var(--line);
+			&:target {
+				box-shadow:
+					1px 0 var(--line),
+					inset 3px 0 var(--accent);
+			}
+		}
+		/* Where it stops. The sheets can't say, because they move. */
+		& .stops {
+			visibility: hidden;
+			pointer-events: none;
+			& i {
+				flex: 1;
+				scroll-snap-align: start;
+				scroll-snap-stop: always;
+			}
+		}
+		& .bp-along {
+			display: flex;
+			border-top: 1px solid var(--line);
+		}
+	}
+}
+
+@media (width < 36rem) {
+	.bp-quotes {
+		--in: var(--s-4);
+		& .said {
+			padding-top: var(--s-4);
+		}
+		/* The name of a work gets the whole line, and the rest goes under it. */
+		& .from:has(cite) {
+			flex-wrap: wrap;
+			& .place {
+				flex: 1 0 100%;
+				order: -1;
+				padding-inline: var(--in);
+				border-bottom: 1px solid var(--line);
+			}
+			& .no {
+				min-height: var(--control);
+			}
+			& :nth-child(2 of :not(.place)) {
+				margin-left: auto;
+			}
+		}
+	}
+}
+@media (scripting: none) {
+	.bp-quotes .bp-action {
+		display: none;
+	}
+}
+@media print {
+	.bp-quotes {
+		box-shadow: none !important;
+		& li {
+			break-inside: avoid;
+		}
+		& :is(.bp-action, .out) {
+			display: none !important;
+		}
+	}
+}

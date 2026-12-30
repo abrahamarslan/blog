@@ -28,15 +28,23 @@ const cut = () => {
 	delete root.dataset.lamp;
 };
 
+/** The sun over the street, when that's what was pressed. The light comes and goes at its rim. */
+interface Sun {
+	button: HTMLElement;
+	rim: number;
+}
+let sun: Sun | undefined;
+/** The moon takes this long to leave one bead of sun. The page waits, and then goes dark into it. */
+const COVER = 330;
 /** The switch that's showing. The footer can hold several. */
-const findLamp = () => [...document.querySelectorAll<HTMLElement>('theme-toggle button')].find((el) => el.getClientRects().length > 0);
+const findLamp = () => sun?.button ?? [...document.querySelectorAll<HTMLElement>('theme-toggle button')].find((el) => el.getClientRects().length > 0);
 /** The middle of the switch, or the edge of the screen nearest to it. */
-const lampAt = () => {
+const lampAt = (on: boolean) => {
 	const lamp = findLamp();
 	if (!lamp) return [innerWidth / 2, innerHeight];
 	const { left, top, width, height } = lamp.getBoundingClientRect();
 	const within = (n: number, most: number) => Math.max(0, Math.min(most, n));
-	return [within(left + width / 2, innerWidth), within(top + height / 2, innerHeight)];
+	return [within(left + width / 2 + (sun?.rim ?? 0) * (on ? 1 : -1), innerWidth), within(top + height / 2, innerHeight)];
 };
 
 /** How much of the light is full strength. The rest is its soft edge, set in sheet.css too. */
@@ -53,7 +61,16 @@ const shine = async () => {
 	if (!document.startViewTransition || calm.matches || !CSS.supports('mask-size', '1px')) return cut();
 	moving = true;
 	const on = theme === 'light';
-	const [x, y] = lampAt();
+	if (sun && !on) {
+		await new Promise((done) => setTimeout(done, COVER));
+		// Pressed again while the moon was on its way.
+		if ((theme as Theme) === 'light') {
+			moving = false;
+			if (painted() !== theme) cut();
+			return;
+		}
+	}
+	const [x, y] = lampAt(on);
 	root.dataset.lamp = on ? 'on' : 'off';
 	const change = document.startViewTransition(paint);
 	try {
@@ -94,9 +111,11 @@ addEventListener('click', (e) => {
 	if (e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY <= bottom) lamp!.click();
 });
 
-export const setTheme = (next: Theme) => {
+export const setTheme = (next: Theme, by?: Sun) => {
 	if (next === theme) return;
 	theme = next;
+	if (!moving) sun = by;
+	document.dispatchEvent(new Event('themeturn'));
 	play(next === 'dark' ? 'turnedDark' : 'turnedLight');
 	try {
 		if (next === systemTheme()) localStorage.removeItem('theme');

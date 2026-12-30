@@ -165,8 +165,26 @@ export const LINK_CARDS = {
 	wait: 280,
 };
 
+/** Posts from X, kept in src/data/x.json. src/lib/x.ts has how to write one. */
+export const X_POSTS = {
+	/** Posts that were deleted on X: 'mine' keeps showing only yours, with a note. Or 'all', or 'none'. */
+	keepGone: 'mine' as 'mine' | 'all' | 'none',
+	/** A thread shows this many posts, and folds the rest when there are two or more of them. */
+	unfolded: 2,
+	/** Whether your notes start out open. */
+	notes: 'folded' as 'folded' | 'open',
+};
+
 /** Gets the next page ready while the mouse is on its link, so it opens at once. */
 export const NEXT_PAGE_READY = true;
+
+/** Quotes from a book, a paper, a talk or a page. One block can differ, with look=list or notes=open. */
+export const QUOTES = {
+	/** 'cards' is a stack you go through, and 'list' shows them all. Readers can switch. */
+	look: 'cards' as 'cards' | 'list',
+	/** Whether your notes start out open. */
+	notes: 'folded' as 'folded' | 'open',
+};
 
 /** Recipe tables: what goes in, and each step beside what it uses. */
 export const RECIPES = {

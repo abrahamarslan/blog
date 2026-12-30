@@ -9,6 +9,7 @@ import { describeKind, getPapers, paperPath } from './papers';
 import { KINDS, picturePath } from './picture';
 import { drawingNumber, getPosts, revisions } from './posts';
 import { tagPath } from './tag-path';
+import { xCard } from './x';
 import { countTags, describeCount, getTagged } from './tags';
 
 /** What a card says about a link. link-cards.ts in src/scripts draws it. */
@@ -83,6 +84,8 @@ async function readSite() {
 let site: Promise<Map<string, SiteCard>> | undefined;
 
 function fromElsewhere(address: string): LinkCard | undefined {
+	const post = xCard(address);
+	if (post) return post;
 	const key = linkKey(address);
 	const link = key && (kept as Record<string, KeptLink | false>)[key];
 	if (key && link === undefined) unknownLinks.add(key);

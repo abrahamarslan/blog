@@ -1,0 +1,1164 @@
+/* Posts from X, drawn as parts of the sheet. src/lib/x.ts writes them.
+   A post hangs on a center line, dash and dot, with the person at the top as a bubble on a plan. */
+.bp-x {
+	--pad: var(--s-4);
+	--face: 2.5rem;
+	/* The middle of the face, and where the words start. */
+	--axis: calc(var(--pad) + var(--face) / 2);
+	--in: calc(var(--pad) + var(--face) + var(--s-3));
+	--mine: var(--pad);
+	--k: 6px;
+	--ink: linear-gradient(var(--link) 0 0);
+	--center-line: repeating-linear-gradient(var(--line) 0 12px, transparent 0 16px, var(--line) 0 18px, transparent 0 22px);
+	position: relative;
+	margin: var(--s-8) 0;
+	color: var(--text);
+	font: 400 var(--t-small)/1.4 var(--font-ui);
+	text-align: start;
+	container-type: inline-size;
+	& a {
+		color: inherit;
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+		cursor: var(--cur-sight, pointer);
+	}
+	& :is(a, summary):focus-visible {
+		outline: 2px solid var(--link);
+		outline-offset: 2px;
+	}
+	& :is(figure, ol, li, p, blockquote) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* ---------- Who ---------- */
+	& header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--s-3);
+	}
+	& .who {
+		display: flex;
+		align-items: center;
+		gap: var(--s-3);
+		min-width: 0;
+		& > span:last-child {
+			display: grid;
+			min-width: 0;
+		}
+	}
+	& .face {
+		position: relative;
+		display: grid;
+		place-items: center;
+		flex: none;
+		box-sizing: border-box;
+		width: var(--face);
+		height: var(--face);
+		border: 1px solid var(--link);
+		border-radius: 50%;
+		color: var(--link);
+		background: var(--surface);
+		font: 700 var(--t-text)/1 var(--font-ui);
+		& img {
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			border-radius: 50%;
+			object-fit: cover;
+		}
+		/* Center marks, as on anything round in a drawing. */
+		&::after {
+			content: '';
+			position: absolute;
+			inset: -7px;
+			pointer-events: none;
+			background:
+				var(--ink) 50% 0 / 1px var(--k),
+				var(--ink) 50% 100% / 1px var(--k),
+				var(--ink) 0 50% / var(--k) 1px,
+				var(--ink) 100% 50% / var(--k) 1px;
+			background-repeat: no-repeat;
+		}
+	}
+	& .name {
+		overflow: hidden;
+		color: var(--primary);
+		font: 700 var(--t-text)/1.35 var(--font-ui);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	& .at {
+		overflow: hidden;
+		color: var(--muted);
+		font: 400 var(--t-fact)/1.4 var(--font-code);
+		text-overflow: ellipsis;
+		direction: ltr;
+		unicode-bidi: isolate;
+		text-align: start;
+	}
+	&[dir='rtl'] .at {
+		text-align: right;
+	}
+	& .logo {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: var(--control);
+		height: var(--control);
+		color: var(--text);
+		transition: color 160ms ease;
+		& svg {
+			width: 18px;
+			height: 18px;
+		}
+	}
+
+	/* ---------- What they said ---------- */
+	& .words {
+		border: 0;
+		color: var(--text);
+		background: none;
+		font: 400 var(--t-read)/1.55 var(--font-body);
+		quotes: none;
+		& p {
+			overflow-wrap: anywhere;
+			text-wrap: pretty;
+			/* Some people line up their words with spaces. */
+			white-space: pre-wrap;
+			/* The browser's own Urdu and Arabic letters are taller. */
+			&:is(:lang(ur), :lang(fa), :lang(ps), :lang(ks)) {
+				line-height: 2;
+			}
+		}
+		& .to {
+			color: var(--link);
+			text-decoration: underline 1px var(--line);
+			text-underline-offset: 0.2em;
+			transition: text-decoration-color 160ms ease;
+		}
+	}
+	& .when {
+		display: block;
+		color: var(--muted);
+		font: 400 var(--t-fact)/1.5 var(--font-code);
+	}
+	/* Dates and counts are in English, whichever way the post reads. */
+	& :is(time, .says b) {
+		direction: ltr;
+		unicode-bidi: isolate;
+		white-space: nowrap;
+	}
+
+	/* ---------- Along the bottom, as in a title block ---------- */
+	& .cells {
+		display: flex;
+		margin: 0;
+		border-top: 1px solid var(--line);
+		& > * {
+			display: grid;
+			align-content: center;
+			min-width: 0;
+			min-height: var(--control);
+			padding: var(--s-2) var(--pad);
+			border-inline-start: 1px solid var(--line);
+			color: var(--text);
+			font: 400 var(--t-fact)/1.4 var(--font-code);
+			&:first-child {
+				border: 0;
+			}
+			& > span {
+				color: var(--muted);
+			}
+		}
+		& b {
+			overflow: hidden;
+			font-weight: 400;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		& .gone {
+			color: var(--accent-ink);
+		}
+		& .view {
+			display: flex;
+			flex: none;
+			align-items: center;
+			gap: var(--s-1);
+			color: var(--link);
+			font: 600 var(--t-small)/1.3 var(--font-ui);
+			white-space: nowrap;
+			transition: background-color 160ms ease;
+			& svg {
+				transition: translate 160ms var(--ease-draft);
+			}
+			&:active {
+				background: var(--press);
+			}
+			&:focus-visible {
+				outline-offset: -3px;
+			}
+		}
+	}
+	/* As on a code block: a cell of its own, the full height of the bar. */
+	& .copies {
+		margin-inline-start: auto;
+		padding-inline: var(--s-4);
+		color: var(--link);
+		font: 600 var(--t-small)/1.3 var(--font-ui);
+		white-space: nowrap;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		cursor: var(--cur-dart, pointer);
+		&:active {
+			background: var(--press);
+		}
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: -3px;
+		}
+	}
+	&[dir='rtl'] .view svg {
+		scale: -1 1;
+	}
+
+	/* ---------- Pictures ---------- */
+	& .pics {
+		display: grid;
+		gap: 1px;
+		margin-top: var(--s-4);
+		border: 1px solid var(--line);
+		background: var(--line);
+		&:is([data-count='2'], [data-count='3'], [data-count='4']) {
+			grid-template-columns: 1fr 1fr;
+			& :is(.pic, img) {
+				height: 100%;
+			}
+			& figure {
+				aspect-ratio: 1;
+				min-height: 0;
+				overflow: hidden;
+			}
+			& [data-whole] img {
+				object-fit: contain;
+			}
+		}
+		&[data-count='3'] figure:first-child {
+			grid-column: 1 / -1;
+			aspect-ratio: 2;
+		}
+		& .pic {
+			display: block;
+			background: var(--bg);
+			cursor: var(--cur-sight, zoom-in);
+		}
+		& img {
+			display: block;
+			width: 100%;
+			height: auto;
+			max-height: 34rem;
+			margin: 0;
+			object-fit: cover;
+		}
+	}
+	/* A crossed box: how a plan marks an opening, something that isn't there. */
+	& .void {
+		display: grid;
+		place-items: center;
+		min-height: 5rem;
+		margin-top: var(--s-4);
+		border: 1px solid var(--line);
+		color: var(--link);
+		background:
+			linear-gradient(to top right, transparent calc(50% - 0.5px), var(--line) 0 calc(50% + 0.5px), transparent 0),
+			linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--line) 0 calc(50% + 0.5px), transparent 0);
+		font: 600 var(--t-small)/1.3 var(--font-ui);
+		& span {
+			display: flex;
+			align-items: center;
+			gap: var(--s-2);
+			padding: var(--s-2) var(--s-3);
+			background: var(--surface);
+		}
+	}
+
+	/* ---------- Another post inside: what it answers, or quotes ---------- */
+	& .other {
+		--face: 1.75rem;
+		padding: var(--s-3);
+		border: 1px solid var(--line);
+		& .face {
+			font-size: var(--t-fact);
+			&::after {
+				display: none;
+			}
+		}
+		& .who > span:last-child {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 0 var(--s-2);
+		}
+		& .name {
+			max-width: 100%;
+			font-size: var(--t-small);
+		}
+		& .words {
+			margin-top: var(--s-2);
+			font-size: var(--t-text);
+			line-height: 1.5;
+		}
+	}
+	& :is(.words, .means) + .other {
+		margin-top: var(--s-4);
+	}
+	& .deeper {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s-1);
+		margin-top: var(--s-2);
+		color: var(--link);
+		font: 600 var(--t-small)/1.4 var(--font-ui);
+	}
+	& .lost {
+		color: var(--muted);
+		& .to {
+			color: var(--link);
+			text-decoration: underline 1px var(--line);
+			text-underline-offset: 0.2em;
+		}
+	}
+	/* The same thing in English: theirs is above, and stays the bigger of the two. */
+	& .means {
+		margin-top: var(--s-3);
+		color: var(--text);
+		font: 400 var(--t-text)/1.5 var(--font-body);
+		overflow-wrap: anywhere;
+		text-align: start;
+		& > span {
+			display: block;
+			color: var(--muted);
+			font: 400 var(--t-fact)/1.6 var(--font-code);
+		}
+	}
+	/* Under words that aren't on a sheet, the note has its own two lines. */
+	&:is(.bp-x-quiet, .bp-x-margin) > .bp-mine,
+	& li .bp-mine {
+		--mine: 0px;
+	}
+	& li .bp-mine {
+		margin-top: var(--s-3);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		& .who:hover .name {
+			text-decoration: underline 2px var(--accent);
+			text-underline-offset: 0.25em;
+		}
+		& .logo:hover {
+			color: var(--link);
+		}
+		& .words .to:hover {
+			text-decoration-color: var(--link);
+		}
+		& .view:hover {
+			background: var(--tint);
+			& svg {
+				translate: 2px -2px;
+			}
+		}
+		& .void:hover span {
+			background: linear-gradient(var(--tint) 0 0), var(--surface);
+		}
+	}
+}
+
+/* ---------- Card and thread: a sheet with registration ticks ---------- */
+:is(.bp-x-card, .bp-x-thread, .bp-x-tape) {
+	border: 1px solid var(--line);
+	background: var(--surface);
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -7px;
+		pointer-events: none;
+		background:
+			var(--ink) 6px 0 / 1px var(--k),
+			var(--ink) 0 6px / var(--k) 1px,
+			var(--ink) calc(100% - 6px) 0 / 1px var(--k),
+			var(--ink) 100% 6px / var(--k) 1px,
+			var(--ink) 6px 100% / 1px var(--k),
+			var(--ink) 0 calc(100% - 6px) / var(--k) 1px,
+			var(--ink) calc(100% - 6px) 100% / 1px var(--k),
+			var(--ink) 100% calc(100% - 6px) / var(--k) 1px;
+		background-repeat: no-repeat;
+	}
+	& > header {
+		padding: var(--pad) var(--pad) 0;
+	}
+	& > header .logo {
+		margin-block-start: calc(var(--s-3) * -1);
+		margin-inline-end: calc(var(--s-3) * -1);
+	}
+}
+.bp-x-card .body {
+	position: relative;
+	padding: var(--s-2) var(--pad) var(--s-6);
+	padding-inline-start: var(--in);
+	/* The center line, from the face to the date. */
+	&::before {
+		content: '';
+		position: absolute;
+		inset-block: 7px 0;
+		inset-inline-start: calc(var(--axis) - 0.5px);
+		width: 1px;
+		background: var(--center-line);
+	}
+	& > .other + .words {
+		margin-top: var(--s-4);
+	}
+}
+/* On a phone the words need the width more than the line does. */
+@container (width < 27rem) {
+	.bp-x-card .body {
+		padding: var(--s-4) var(--pad);
+		&::before {
+			display: none;
+		}
+	}
+}
+@container (width < 21rem) {
+	.bp-x .cells > * {
+		padding-inline: var(--s-3);
+	}
+}
+/* The buttons get a line of their own when the facts need the first one. */
+@container (width < 27rem) {
+	.bp-x .cells:has(> div + div:not(.says)) {
+		flex-wrap: wrap;
+		& > div {
+			flex: 1 0 40%;
+		}
+		& > :is(.copies, .view) {
+			flex: 1 0 40%;
+			justify-content: center;
+			margin: 0;
+			border-top: 1px solid var(--line);
+		}
+		& > .copies {
+			border-inline-start: 0;
+		}
+	}
+}
+@container (width < 19rem) {
+	.bp-x .cells {
+		flex-wrap: wrap;
+		& > div {
+			flex: 1 0 40%;
+		}
+		& > :is(.copies, .view) {
+			flex: 1 0 40%;
+			justify-content: center;
+			margin: 0;
+			border-top: 1px solid var(--line);
+		}
+		& > .copies {
+			border-inline-start: 0;
+		}
+	}
+}
+
+/* ---------- Thread: numbered lines, as the columns are on a plan ---------- */
+.bp-x-thread {
+	--no: 1.75rem;
+	& ol {
+		counter-reset: none;
+	}
+	& li {
+		position: relative;
+		padding: var(--s-6) var(--pad) 0;
+		padding-inline-start: var(--in);
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: calc(var(--axis) - 0.5px);
+			width: 1px;
+			background: var(--center-line);
+		}
+	}
+	& > header + ol > li:first-child {
+		&::before {
+			top: 7px;
+		}
+	}
+	/* The last one is where the line ends. */
+	& > ol:nth-last-child(2) > li:last-child,
+	& > details li:last-child {
+		padding-bottom: var(--s-6);
+	}
+	& .no {
+		position: absolute;
+		z-index: 1;
+		inset-inline-start: calc(var(--axis) - var(--no) / 2);
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: var(--no);
+		height: var(--no);
+		border: 1px solid var(--link);
+		border-radius: 50%;
+		color: var(--link);
+		background: var(--surface);
+		font: 600 var(--t-fact)/1 var(--font-code);
+		transition:
+			color 160ms ease,
+			background-color 160ms ease;
+		/* A finger-sized target. */
+		&::after {
+			content: '';
+			position: absolute;
+			inset: -0.5rem;
+			border-radius: 50%;
+		}
+		&:active {
+			color: var(--on-primary);
+			background: var(--primary);
+		}
+		@media (hover: hover) and (pointer: fine) {
+			&:hover {
+				color: var(--surface);
+				background: var(--link);
+			}
+		}
+	}
+	/* Which number goes with what you're reading. */
+	@media (hover: hover) and (pointer: fine) {
+		& li:has(> div:hover) > .no {
+			background: linear-gradient(var(--tint) 0 0), var(--surface);
+		}
+	}
+	/* Somebody else's post in the middle of it. */
+	& .by {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 var(--s-2);
+		& .name {
+			max-width: 100%;
+			font-size: var(--t-small);
+		}
+	}
+	& li .when {
+		margin-top: var(--s-2);
+	}
+
+	/* The break: a zigzag says that part of something long was left out. Opening pulls it apart. */
+	& > details {
+		interpolate-size: allow-keywords;
+		&::details-content {
+			block-size: 0;
+			overflow: clip;
+			opacity: 0;
+			transition:
+				block-size 180ms var(--ease-draft),
+				opacity 120ms ease,
+				content-visibility 180ms allow-discrete;
+		}
+		&[open]::details-content {
+			block-size: auto;
+			opacity: 1;
+			transition-duration: 280ms, 200ms, 280ms;
+		}
+		/* A key was pressed: no waiting. */
+		&:has(> summary:focus-visible)::details-content {
+			transition: none;
+		}
+	}
+	& > details > summary {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: var(--s-3);
+		min-height: var(--control);
+		margin-top: var(--s-4);
+		color: var(--link);
+		font: 600 var(--t-small)/1.3 var(--font-ui);
+		list-style: none;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+		cursor: var(--cur-dart, pointer);
+		&::-webkit-details-marker {
+			display: none;
+		}
+		& > span {
+			transition: scale 120ms var(--ease-draft);
+		}
+		&:active > span {
+			scale: 0.97;
+		}
+		& i {
+			position: relative;
+			display: flex;
+			flex: 1;
+			align-items: center;
+			height: 20px;
+			transition: translate 200ms var(--ease-draft);
+			&::before {
+				content: '';
+				flex: 1;
+				height: 1px;
+				background: var(--link);
+			}
+			&:last-child {
+				flex-direction: row-reverse;
+			}
+			& svg {
+				flex: none;
+				width: 22px;
+				height: 20px;
+				fill: none;
+				stroke: var(--link);
+				stroke-width: 1;
+			}
+		}
+		@media (hover: hover) and (pointer: fine) {
+			&:hover i:first-child {
+				translate: -4px;
+			}
+			&:hover i:last-child {
+				translate: 4px;
+			}
+			&:hover {
+				background: linear-gradient(var(--tint) 0 0) center / 100% 1px no-repeat;
+			}
+		}
+	}
+	& .less,
+	& > [open] .more {
+		display: none;
+	}
+	& > [open] .less {
+		display: inline;
+	}
+	& > [open] > summary i {
+		opacity: 0.45;
+	}
+	& > details:not([open]) {
+		padding-bottom: var(--s-4);
+	}
+	/* Nothing sticks out of the sheet when the halves move. */
+	& > details {
+		overflow-x: clip;
+	}
+}
+
+/* ---------- Quiet: measured, and the ruler leads to the person ---------- */
+.bp-x-quiet {
+	padding-inline-start: var(--s-8);
+	--face: 2rem;
+	& .words {
+		position: relative;
+		padding: var(--s-1) 0;
+		line-height: 1.6;
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: calc(var(--s-8) * -1);
+			width: 13px;
+			background:
+				var(--ink) 0 0 / 13px 1px,
+				var(--ink) 0 100% / 13px 1px,
+				var(--ink) 0 0 / 1px 100%,
+				repeating-linear-gradient(var(--link) 0 1px, transparent 1px 30px) 0 0 / 9px 100%,
+				repeating-linear-gradient(var(--line) 0 1px, transparent 1px 6px) 0 0 / 5px 100%;
+			background-repeat: no-repeat;
+		}
+	}
+	&[dir='rtl'] .words::before {
+		scale: -1 1;
+	}
+	& figcaption {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		align-items: center;
+		gap: 0 var(--s-3);
+		margin: var(--s-3) 0 0;
+		color: inherit;
+		font: inherit;
+		/* The leader: down from the ruler, then across to the face. */
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: calc(var(--s-3) * -1) 50%;
+			inset-inline: calc(var(--s-8) * -1) calc(100% + 7px);
+			border: solid var(--link);
+			border-width: 0 0 1px;
+			border-inline-start-width: 1px;
+		}
+	}
+	& .name {
+		font-size: var(--t-small);
+	}
+	& .face {
+		font-size: var(--t-small);
+		&::after {
+			display: none;
+		}
+	}
+	& .when {
+		text-align: end;
+	}
+	& .logo {
+		margin-inline: calc(var(--s-3) * -1);
+	}
+}
+@container (width < 27rem) {
+	.bp-x-quiet figcaption {
+		grid-template-columns: minmax(0, 1fr) auto;
+		& .when {
+			grid-row: 2;
+			padding-inline-start: calc(var(--s-8) + var(--s-3));
+			text-align: start;
+		}
+		/* The face is in the first of two rows now. */
+		&::before {
+			bottom: auto;
+			height: calc(var(--s-3) + var(--control) / 2);
+		}
+	}
+}
+
+/* ---------- Big: lettering, with the guide lines left in ---------- */
+.bp-x-big {
+	--k: 14px;
+	--size: clamp(1.75rem, 10cqi, 3.5rem);
+	--guide: color-mix(in srgb, var(--link) 38%, transparent);
+	margin-block: var(--s-12);
+	background:
+		var(--ink) 0 0 / var(--k) 1px,
+		var(--ink) 0 0 / 1px var(--k),
+		var(--ink) 100% 0 / var(--k) 1px,
+		var(--ink) 100% 0 / 1px var(--k),
+		var(--ink) 0 100% / var(--k) 1px,
+		var(--ink) 0 100% / 1px var(--k),
+		var(--ink) 100% 100% / var(--k) 1px,
+		var(--ink) 100% 100% / 1px var(--k);
+	background-repeat: no-repeat;
+	& > header {
+		padding: var(--s-6) var(--s-6) 0;
+		& .face {
+			--k: 6px;
+		}
+		& .logo {
+			margin-block-start: calc(var(--s-3) * -1);
+			margin-inline-end: calc(var(--s-3) * -1);
+		}
+	}
+	& .words {
+		padding: var(--s-6) 0;
+		& p {
+			position: relative;
+			padding-inline: var(--s-6);
+			color: var(--primary);
+			font: 700 var(--size) / 1.15 var(--font-ui);
+			letter-spacing: -0.035em;
+			text-wrap: balance;
+			/* On every line: the top of a capital, the top of an x, and what the letters stand on. */
+			&::before {
+				content: '';
+				position: absolute;
+				z-index: -1;
+				inset: 0;
+				background:
+					linear-gradient(
+							transparent 0.233em,
+							var(--guide) 0 calc(0.233em + 1px),
+							transparent 0 0.373em,
+							var(--guide) 0 calc(0.373em + 1px),
+							transparent 0 0.905em,
+							var(--guide) 0 calc(0.905em + 1px),
+							transparent 0
+						)
+						0 0 / 100% 1.15em;
+			}
+		}
+	}
+	& > .bp-mine {
+		--mine: 0px;
+		margin-inline: var(--s-6);
+		border-block: 1px solid var(--line);
+	}
+	& .cells {
+		margin-inline: var(--s-6);
+		border: 0;
+		padding-bottom: var(--s-4);
+		& > :first-child {
+			padding-inline-start: 0;
+		}
+		& .view {
+			margin-inline-end: calc(var(--pad) * -1);
+		}
+		& :is(.view, .copies) {
+			border: 0;
+		}
+	}
+}
+
+/* ---------- Row: several people, side by side ---------- */
+.bp-x-row {
+	/* The ticks stick out of a card, and what slides would cut them off. */
+	--out: 7px;
+	margin: var(--s-8) 0;
+	& > ol {
+		position: relative;
+		display: flex;
+		gap: var(--s-6);
+		margin: calc(var(--out) * -1);
+		padding: var(--out);
+		list-style: none;
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: var(--out);
+		scrollbar-width: none;
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+	& li {
+		flex: 0 0 min(88%, 26rem);
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		scroll-snap-align: start;
+	}
+	/* Each is as tall as the longest, with the date at the bottom. */
+	& .bp-x {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		box-sizing: border-box;
+		margin: 0;
+		& .body {
+			flex: 1;
+		}
+	}
+	& .bp-along {
+		--mine: var(--s-4);
+		margin-top: var(--s-4);
+		border: 1px solid var(--line);
+		background: var(--surface);
+	}
+}
+
+/* ---------- Tape: each column is a letter, eight holes across ---------- */
+.bp-x-tape {
+	& .strip {
+		--torn: polygon(6px 0, calc(100% - 6px) 0, 100% 12%, calc(100% - 6px) 25%, 100% 37%, calc(100% - 6px) 50%, 100% 62%, calc(100% - 6px) 75%, 100% 88%, calc(100% - 6px) 100%, 6px 100%, 0 88%, 6px 75%, 0 62%, 6px 50%, 0 37%, 6px 25%, 0 12%);
+		position: relative;
+		margin: var(--pad) var(--pad) 0;
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		background: linear-gradient(var(--tint) 0 0), var(--bg);
+		clip-path: var(--torn);
+		&::-webkit-scrollbar {
+			display: none;
+		}
+		/* It goes on: there's more to slide to. */
+		mask: linear-gradient(90deg, transparent, #000 var(--before, 0px) calc(100% - var(--after, 0px)), transparent);
+		&[data-before] {
+			--before: 2.5rem;
+		}
+		&[data-after] {
+			--after: 2.5rem;
+		}
+		& > div {
+			position: relative;
+			min-width: 100%;
+			border-block: 1px solid var(--line);
+		}
+		& svg {
+			position: relative;
+			display: block;
+			height: 83px;
+			margin: 0;
+			fill: none;
+			stroke-linecap: round;
+		}
+		& .holes {
+			stroke: var(--link);
+			stroke-width: 5.5;
+		}
+		& .feed {
+			stroke: var(--line);
+			stroke-width: 2.4;
+			stroke-dasharray: 0 10;
+		}
+		& i {
+			position: absolute;
+			inset-block: 0;
+			left: 0;
+			background: var(--accent);
+			opacity: 0.55;
+		}
+	}
+	& .words {
+		padding: var(--s-3) var(--pad) var(--s-4);
+		& p {
+			white-space: normal;
+		}
+		& .w {
+			white-space: nowrap;
+		}
+		& .lit {
+			background: var(--wash-strong);
+		}
+	}
+	& .says {
+		flex: 1 1 0;
+	}
+}
+@container (width < 27rem) {
+	/* The letter under your finger gets a line of its own. */
+	.bp-x-tape .cells {
+		flex-wrap: wrap;
+		& .says {
+			display: flex;
+			justify-content: space-between;
+			flex: 1 0 100%;
+			order: -1;
+			border: 0;
+			border-bottom: 1px solid var(--line);
+		}
+	}
+	/* A word longer than the line has to break somewhere. */
+	.bp-x-tape .words .w {
+		white-space: normal;
+	}
+}
+
+/* ---------- Margin: a note with a leader ---------- */
+.bp-x-margin {
+	--face: 2rem;
+	--pad: 0px;
+	& header {
+		align-items: center;
+	}
+	& .face {
+		font-size: var(--t-small);
+		&::after {
+			display: none;
+		}
+	}
+	& .name {
+		font-size: var(--t-small);
+	}
+	& .logo {
+		margin-inline-end: calc(var(--s-3) * -1);
+	}
+	& .words {
+		margin: var(--s-1) 0 var(--s-2);
+		font-size: var(--t-text);
+		line-height: 1.5;
+	}
+	@media (width < 72rem) {
+		padding-block: var(--s-3);
+		border-block: 1px solid var(--line);
+	}
+	/* Outside the column, so the words beside it keep their full width. Two in a row stack. */
+	@media (width >= 72rem) {
+		--away: 3.9rem;
+		--wide: min(15rem, calc(50vw - 19.5rem - var(--away) - var(--s-6)));
+		float: right;
+		clear: right;
+		width: var(--wide);
+		margin: var(--s-2) calc((var(--wide) + var(--away)) * -1) var(--s-6) 0;
+		padding-top: var(--s-1);
+		border-top: 1px solid var(--link);
+		&::before {
+			content: '';
+			position: absolute;
+			top: -1px;
+			right: 100%;
+			width: calc(var(--away) - var(--s-3));
+			height: 1px;
+			background: var(--link);
+		}
+		/* The end of the leader, on the words it belongs to. */
+		&::after {
+			content: '';
+			position: absolute;
+			top: -3px;
+			right: calc(100% + var(--away) - var(--s-3));
+			width: 5px;
+			height: 5px;
+			border-radius: 50%;
+			background: var(--link);
+		}
+	}
+}
+
+.bp-x-missing {
+	margin: var(--s-6) 0;
+	padding: var(--s-3) var(--s-4);
+	border: 1px dashed var(--line);
+	color: var(--muted);
+	font: 400 var(--t-small)/1.5 var(--font-ui);
+	& small {
+		font: 400 var(--t-fact)/1.5 var(--font-code);
+	}
+}
+
+/* ---------- Drawn once, the first time it's on the screen ----------
+   Only the lines move. The words are there from the start, because someone may already be reading. */
+.bp-x[data-draw='wait'] {
+	& > header .face::after {
+		opacity: 0;
+		scale: 1.3;
+	}
+	& .body::before,
+	& > ol li::before,
+	& .words::before {
+		clip-path: inset(0 0 100%);
+	}
+	& figcaption::before {
+		clip-path: inset(0 100% 100% 0);
+	}
+	&.bp-x-big .words p::before {
+		clip-path: inset(0 100% 0 0);
+	}
+	&.bp-x-tape .strip svg {
+		clip-path: inset(0 100% 0 0);
+	}
+	&.bp-x-margin::before {
+		scale: 0 1;
+	}
+}
+.bp-x[data-draw='go'] {
+	& > header .face::after {
+		transition:
+			opacity 200ms ease-out,
+			scale 280ms var(--ease-draft);
+	}
+	& .body::before,
+	& .words::before {
+		clip-path: inset(0);
+		transition: clip-path 500ms var(--ease-draft) 80ms;
+	}
+	& > ol li::before {
+		clip-path: inset(0);
+		transition: clip-path 400ms var(--ease-draft) 80ms;
+	}
+	& > ol li + li::before {
+		transition-delay: 200ms;
+	}
+	& figcaption::before {
+		clip-path: inset(0);
+		transition: clip-path 260ms var(--ease-draft) 320ms;
+	}
+	&.bp-x-big .words p::before {
+		clip-path: inset(0);
+		transition: clip-path 600ms var(--ease-draft);
+	}
+	/* Punched a column at a time. */
+	&.bp-x-tape .strip svg {
+		clip-path: inset(0);
+		transition: clip-path 1100ms steps(48);
+	}
+	&.bp-x-margin::before {
+		transform-origin: 100% 0;
+		transition: scale 280ms var(--ease-draft);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bp-x *,
+	.bp-x ::before,
+	.bp-x ::after,
+	.bp-x details::details-content {
+		transition-property: opacity, color, background-color !important;
+	}
+	.bp-x summary i,
+	.bp-x .view svg {
+		translate: none !important;
+	}
+}
+@media (scripting: none) {
+	.bp-x .copies {
+		display: none !important;
+	}
+	.bp-x .view {
+		margin-inline-start: auto;
+	}
+}
+@media (forced-colors: active) {
+	.bp-x-tape .holes {
+		stroke: CanvasText;
+	}
+	.bp-x-tape .lit {
+		outline: 1px solid Highlight;
+	}
+}
+@media print {
+	.bp-x {
+		break-inside: avoid;
+		&[data-draw] {
+			border-color: var(--line) !important;
+			& *,
+			& ::before,
+			& ::after {
+				clip-path: none !important;
+				opacity: 1 !important;
+				scale: none !important;
+			}
+		}
+		& .logo {
+			color: #000;
+		}
+		& .strip {
+			overflow: hidden;
+			mask: none;
+		}
+		/* Paper can't be unfolded. */
+		& > details::details-content {
+			display: block;
+			block-size: auto;
+			opacity: 1;
+			content-visibility: visible;
+		}
+		& > details:not(.bp-mine) > summary {
+			display: none;
+		}
+	}
+	.bp-x-thread {
+		break-inside: auto;
+	}
+	.bp-x .view {
+		margin-inline-start: auto;
+	}
+	.bp-x-row > ol {
+		display: block;
+		overflow: visible;
+		& li + li {
+			margin-top: var(--s-6);
+		}
+	}
+	.bp-x-margin {
+		float: none;
+		width: auto;
+		margin: var(--s-6) 0;
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+}

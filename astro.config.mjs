@@ -5,23 +5,23 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 import { codeSheet } from './src/lib/code-sheet';
 import { chartPlugin } from './src/lib/charts';
-import { LINK_CARDS } from './src/consts';
 import { askForDiagrams, diagrams } from './src/lib/diagrams';
 import { linkCards } from './src/lib/link-integration';
 import { hashtagPlugin } from './src/lib/hashtags';
 import { mathPlugin } from './src/lib/math';
+import { quotePlugin } from './src/lib/quote-block';
 import { recipePlugin } from './src/lib/recipes';
 import { siteMap } from './src/lib/sitemap';
 
 export default defineConfig({
 	// Used for canonical URLs, RSS and the sitemap. Set SITE_URL when building for production.
 	site: process.env.SITE_URL ?? 'http://localhost:4321',
-	integrations: [...diagrams, mdx(), siteMap, ...(LINK_CARDS.on ? [linkCards] : [])],
+	integrations: [...diagrams, mdx(), siteMap, linkCards],
 	// Pictures in Markdown come in several widths. figures.ts says how wide they're shown.
 	image: { layout: 'constrained' },
 	vite: { plugins: [tailwindcss()] },
 	markdown: {
-		processor: satteri({ features: { math: true }, mdastPlugins: [recipePlugin, chartPlugin, askForDiagrams, mathPlugin, hashtagPlugin] }),
+		processor: satteri({ features: { math: true }, mdastPlugins: [recipePlugin, quotePlugin, chartPlugin, askForDiagrams, mathPlugin, hashtagPlugin] }),
 		shikiConfig: {
 			themes: { light: 'github-light', dark: 'github-dark' },
 			// Emit both palettes as CSS variables; global.css picks one with light-dark().

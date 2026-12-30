@@ -1,9 +1,433 @@
 ---
-import PageHeader from '../components/PageHeader.astro';
+import { EMAILS } from '../consts';
 import Base from '../layouts/Base.astro';
+import { bookPath, getBooks, hasPage } from '../lib/books';
+import { getPictures } from '../lib/images';
+import { getPapers, paperPath } from '../lib/papers';
+import { picturePath } from '../lib/picture';
+import { getPosts } from '../lib/posts';
+import { tagPath } from '../lib/tag-path';
+import { countTags, getTagged } from '../lib/tags';
+import type { Place } from '../scripts/closest';
+
+/** Every address that is there. The script finds the ones nearest to the one that isn't. */
+const places: Place[] = [
+	{ title: 'All posts', href: '/blog/', also: ['posts', 'post', 'articles', 'writing', 'archive'] },
+	{ title: 'All papers', href: '/papers/', also: ['paper', 'research', 'publications'] },
+	{ title: 'All books', href: '/books/', also: ['book', 'reading', 'library', 'reviews'] },
+	{ title: 'All images', href: '/images/', also: ['image', 'pictures', 'photos', 'gallery'] },
+	{ title: 'All tags', href: '/tags/', also: ['tag', 'topics', 'categories'] },
+	{ title: 'About', href: '/about/', also: ['me', 'contact', 'author', 'bio'] },
+	{ title: 'The RSS feed', href: '/rss/', also: ['feed', 'atom', 'subscribe'] },
+	...(await getPosts()).map(({ id, data }) => ({ title: data.title, href: `/blog/${id}/` })),
+	...(await getPapers()).map((paper) => ({ title: paper.data.title, href: paperPath(paper) })),
+	...(await getBooks()).filter(hasPage).map((book) => ({ title: book.data.title, href: bookPath(book) })),
+	...(await getPictures()).map(({ title, slug }) => ({ title, href: picturePath(slug) })),
+	...countTags(await getTagged()).map(([tag]) => ({ title: `#${tag}`, href: tagPath(tag) })),
+];
+
+/** The parts of the page that would be here. */
+const parts = ['heading', 'introduction', 'picture', 'words'];
 ---
 
-<Base title="Page not found" index={false}>
-	<PageHeader title="Page not found" intro="There is nothing at this address." />
-	<p><a class="bp-link" href="/blog/">See all posts</a></p>
+<Base title="Page not found" description="There’s no page at this address." index={false}>
+	<h1 class="type-poster">Still a draft.</h1>
+	<p class="type-lede mt-4 text-balance">There’s no page at this address. It may have moved, or the link has a typo in it.</p>
+
+	<div class="ways">
+		<section class="near" hidden>
+			<h2 class="type-card">Did you mean</h2>
+			<ul></ul>
+		</section>
+		<p>
+			<a class="bp-link" href="/">Go to the home page</a><span data-posts>, or <a class="bp-link" href="/blog/">see all posts</a></span>.
+		</p>
+		<p class="own" hidden>
+			A link on this site sent you here, so the mistake is mine. <a class="bp-link" href={`mailto:${EMAILS[0]}`}>Tell me about it</a> and I’ll fix it.
+		</p>
+	</div>
+
+	<draft-sheet class="sheet">
+		<div class="page" role="group" aria-label="An outline of the page that isn’t here">
+			{
+				parts.map((part) => (
+					<button class={`part ${part}`} type="button" aria-pressed="false" aria-label={`The ${part}, in ink`}>
+						{['pencil', 'ink'].map((tool) => (
+							<span class={tool} aria-hidden="true">
+								{part === 'heading' ? <b data-name>This page</b> : part === 'picture' ? <i class="box" /> : Array.from({ length: part === 'words' ? 6 : 2 }, () => <i />)}
+							</span>
+						))}
+					</button>
+				))
+			}
+			<p class="stamp" aria-hidden="true">
+				<b>Draft</b>
+				<span>Not for reading yet</span>
+			</p>
+		</div>
+		<dl>
+			<div><dt>Sheet</dt><dd data-address>Not found</dd></div>
+			<div><dt>In ink</dt><dd data-inked>0 of {parts.length}</dd></div>
+			<div><dt>Drawing</dt><dd>TB-404</dd></div>
+		</dl>
+	</draft-sheet>
+	<p class="type-meta needs-script mt-3" role="status" data-said>Press a part of the page to ink it in.</p>
+	<script is:inline type="application/json" id="places" set:html={JSON.stringify(places).replaceAll('<', '\\u003c')} />
 </Base>
+
+<script>
+	import { type Place, closest, fit, nameOf } from '../scripts/closest';
+	import { play } from '../scripts/sound';
+
+	let address = location.pathname;
+	try {
+		address = decodeURIComponent(address);
+	} catch {
+		// Badly written, which may be why it isn't here. It's shown as it came.
+	}
+	document.querySelector('[data-address]')!.textContent = fit(address, 72);
+	// The heading this page would have had.
+	const name = nameOf(address);
+	if (name) for (const el of document.querySelectorAll('[data-name]')) el.textContent = name;
+
+	const places = JSON.parse(document.getElementById('places')!.textContent!) as Place[];
+	const found = closest(address, places);
+	const near = document.querySelector<HTMLElement>('.near')!;
+	for (const { title, href } of found) {
+		const link = Object.assign(document.createElement('a'), { href, className: 'bp-link', textContent: title });
+		const path = Object.assign(document.createElement('span'), { textContent: href });
+		const line = document.createElement('li');
+		line.append(link, ' ', path);
+		near.querySelector('ul')!.append(line);
+	}
+	near.hidden = found.length === 0;
+	// Not twice.
+	document.querySelector<HTMLElement>('[data-posts]')!.hidden = found.some(({ href }) => href === '/blog/');
+
+	// Only our own pages can be blamed on us, and a page that was reloaded sends itself.
+	const own = document.querySelector<HTMLElement>('.own')!;
+	if (document.referrer.startsWith(`${location.origin}/`) && document.referrer !== location.href) {
+		const mail = own.querySelector('a')!;
+		const from = new URL(document.referrer).pathname;
+		mail.href += `?subject=${encodeURIComponent('A broken link')}&body=${encodeURIComponent(`The link to ${location.pathname} on ${from} doesn’t work.`)}`;
+		own.hidden = false;
+	}
+
+	/* Every part starts in pencil. Pressing one inks it, and pressing it again rubs it out. */
+	const sheet = document.querySelector<HTMLElement>('draft-sheet')!;
+	const parts = [...sheet.querySelectorAll<HTMLButtonElement>('.part')];
+	const stamp = sheet.querySelector<HTMLElement>('.stamp')!;
+	const said = document.querySelector<HTMLElement>('[data-said]')!;
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	let last = false;
+	const count = () => {
+		const inked = parts.filter((part) => part.ariaPressed === 'true').length;
+		sheet.querySelector('[data-inked]')!.textContent = `${inked} of ${parts.length}`;
+		const done = inked === parts.length;
+		if (done === last) return;
+		last = done;
+		stamp.querySelector('b')!.textContent = done ? 'Last draft' : 'Draft';
+		stamp.querySelector('span')!.textContent = done ? 'Simple, isn’t it' : 'Not for reading yet';
+		said.textContent = done ? 'That’s the last draft. There’s still no page here, though.' : 'Press a part of the page to ink it in.';
+		if (done) play('drawingDone');
+		if (!calm.matches) stamp.animate({ opacity: [0, 1], scale: ['1.12', '1'] }, { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+	};
+	for (const part of parts) {
+		part.addEventListener('click', () => {
+			part.ariaPressed = String(part.ariaPressed !== 'true');
+			count();
+		});
+	}
+</script>
+
+<style>
+	.ways {
+		display: grid;
+		gap: var(--s-3);
+		margin-top: var(--s-6);
+	}
+	.near {
+		margin-bottom: var(--s-2);
+		& ul {
+			margin-top: var(--s-2);
+		}
+		& :global(li) {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 0 var(--s-6);
+			padding: var(--s-2) 0;
+			border-top: 1px solid var(--border);
+		}
+		& :global(li span) {
+			color: var(--muted);
+			font: 400 var(--t-fact)/1.6 var(--font-code);
+			overflow-wrap: anywhere;
+		}
+	}
+
+	/* ---------- The sheet ---------- */
+	.sheet {
+		--k: 6px;
+		--tick: linear-gradient(var(--link) 0 0);
+		position: relative;
+		display: block;
+		margin-top: var(--s-8);
+		border: 1.5px solid var(--primary);
+		background: var(--surface);
+		container-type: inline-size;
+		&::before {
+			content: '';
+			position: absolute;
+			inset: -8px;
+			pointer-events: none;
+			background:
+				var(--tick) 7px 0 / 1px var(--k),
+				var(--tick) 0 7px / var(--k) 1px,
+				var(--tick) calc(100% - 7px) 0 / 1px var(--k),
+				var(--tick) 100% 7px / var(--k) 1px,
+				var(--tick) 7px 100% / 1px var(--k),
+				var(--tick) 0 calc(100% - 7px) / var(--k) 1px,
+				var(--tick) calc(100% - 7px) 100% / 1px var(--k),
+				var(--tick) 100% calc(100% - 7px) / var(--k) 1px;
+			background-repeat: no-repeat;
+		}
+	}
+	.page {
+		position: relative;
+		display: grid;
+		grid-template-columns: 2fr 3fr;
+		gap: var(--s-6);
+		padding: var(--s-8);
+		overflow: clip;
+	}
+	.heading,
+	.introduction {
+		grid-column: 1 / -1;
+	}
+	.part {
+		--pencil: color-mix(in srgb, var(--muted) 62%, var(--surface));
+		position: relative;
+		display: grid;
+		padding: var(--s-2) 0;
+		color: inherit;
+		text-align: left;
+		cursor: var(--cur-dart, pointer);
+		touch-action: manipulation;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-tap-highlight-color: transparent;
+		& > span {
+			display: grid;
+			align-content: start;
+			gap: var(--s-3);
+			grid-area: 1 / 1;
+			min-width: 0;
+		}
+		/* The setting-out lines run past the corners, as they do when someone draws by hand. */
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 -14px;
+			pointer-events: none;
+			--l: linear-gradient(var(--pencil) 0 0);
+			background:
+				var(--l) 0 0 / 100% 1px,
+				var(--l) 0 100% / 100% 1px;
+			background-repeat: no-repeat;
+			opacity: 0.45;
+			transition: opacity 160ms ease;
+		}
+		&::after {
+			content: '';
+			position: absolute;
+			inset: -10px 0;
+			pointer-events: none;
+			border-inline: 1px solid var(--pencil);
+			opacity: 0.45;
+			transition: opacity 160ms ease;
+		}
+		&:active > span {
+			scale: 0.99;
+		}
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: 6px;
+		}
+		@media (hover: hover) and (pointer: fine) {
+			&:hover::before,
+			&:hover::after {
+				opacity: 1;
+			}
+		}
+	}
+	.pencil,
+	.ink {
+		transition:
+			clip-path 180ms var(--ease-draft),
+			scale 120ms var(--ease-draft);
+	}
+	.pencil i {
+		border: 1px dashed var(--pencil);
+	}
+	.ink {
+		clip-path: inset(-0.2em 100% -0.2em 0);
+		background: var(--surface);
+		& i {
+			background: var(--primary);
+		}
+	}
+	/* Inking is slow and steady. Rubbing out is quick. */
+	[aria-pressed='true'] .ink {
+		clip-path: inset(-0.2em 0 -0.2em 0);
+		transition-duration: 520ms, 120ms;
+	}
+	.part i {
+		display: block;
+		height: 9px;
+		&:last-child:not(.box) {
+			width: 62%;
+		}
+	}
+	.introduction i {
+		height: 12px;
+	}
+	.part .box {
+		height: 100%;
+		min-height: 9.5rem;
+		--cross: var(--pencil);
+		background:
+			linear-gradient(to top right, transparent calc(50% - 0.6px), var(--cross) 0 calc(50% + 0.6px), transparent 0),
+			linear-gradient(to bottom right, transparent calc(50% - 0.6px), var(--cross) 0 calc(50% + 0.6px), transparent 0),
+			var(--surface);
+	}
+	.ink .box {
+		--cross: var(--primary);
+		border: 1.5px solid var(--primary);
+	}
+	.part.picture > span {
+		align-content: stretch;
+	}
+	.part.words > span {
+		align-content: space-between;
+	}
+	.heading b {
+		display: -webkit-box;
+		overflow: hidden;
+		color: var(--primary);
+		font: 700 clamp(1.75rem, 9cqi, 3.25rem) / 1.1 var(--font-heading); /* drawing */
+		letter-spacing: -0.03em;
+		overflow-wrap: anywhere;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+	}
+	/* Only the outline. The fill goes over the inner half of it, where the letters' own parts overlap. */
+	.heading .pencil b {
+		color: var(--surface);
+		-webkit-text-stroke: 2px var(--pencil);
+		paint-order: stroke fill;
+	}
+
+	.stamp {
+		position: absolute;
+		right: 7%;
+		bottom: 11%;
+		padding: var(--s-2) var(--s-4);
+		border: 3px double var(--accent-ink);
+		color: var(--accent-ink);
+		background: color-mix(in srgb, var(--surface) 84%, transparent);
+		text-align: center;
+		rotate: -7deg;
+		pointer-events: none;
+		& b {
+			display: block;
+			font: 700 var(--t-title) / 1.1 var(--font-heading);
+			letter-spacing: -0.02em;
+		}
+		& span {
+			font: 400 var(--t-fact)/1.5 var(--font-code);
+		}
+	}
+	dl {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		border-top: 1px solid var(--line);
+		font: 400 var(--t-fact)/1.5 var(--font-code);
+		& > div {
+			padding: var(--s-2) var(--s-4);
+			&:not(:first-child) {
+				border-left: 1px solid var(--line);
+			}
+		}
+		& dt {
+			color: var(--muted);
+		}
+		& dd {
+			overflow-wrap: anywhere;
+		}
+	}
+	@container (width < 30rem) {
+		.page {
+			gap: var(--s-6) var(--s-4);
+			padding: var(--s-6) var(--s-6) var(--s-8);
+		}
+		dl {
+			grid-template-columns: 1fr 1fr;
+			& > :first-child {
+				grid-column: 1 / -1;
+				border-bottom: 1px solid var(--line);
+			}
+			& > div:nth-child(2):not(:first-child) {
+				border-left: 0;
+			}
+		}
+	}
+
+	/* It's sketched as the page opens, and then stamped. */
+	@media (prefers-reduced-motion: no-preference) {
+		.pencil {
+			animation: sketch 420ms var(--ease-draft) backwards;
+		}
+		.introduction .pencil {
+			animation-delay: 60ms;
+		}
+		.picture .pencil {
+			animation-delay: 120ms;
+		}
+		.words .pencil {
+			animation-delay: 180ms;
+		}
+		.stamp {
+			animation: stamp 200ms var(--ease-draft) 520ms backwards;
+		}
+	}
+	@keyframes sketch {
+		from {
+			clip-path: inset(-0.2em 100% -0.2em 0);
+		}
+		to {
+			clip-path: inset(-0.2em 0 -0.2em 0);
+		}
+	}
+	@keyframes stamp {
+		from {
+			opacity: 0;
+			scale: 1.12;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pencil,
+		.ink {
+			transition: none;
+		}
+	}
+	@media (scripting: none) {
+		.needs-script {
+			display: none;
+		}
+		.part {
+			pointer-events: none;
+		}
+	}
+</style>

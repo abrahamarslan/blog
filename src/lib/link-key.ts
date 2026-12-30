@@ -1,3 +1,5 @@
+import { postId } from './x-key.ts';
+
 /** What's kept about a page on another site, in src/data/links.json. */
 export interface KeptLink {
 	title?: string;
@@ -19,6 +21,8 @@ export function linkKey(address: string) {
 		return;
 	}
 	if (!/^https?:$/.test(url.protocol) || /^(www\.)?techblueprint\.org$|^localhost$|\.example$|^example\./.test(url.hostname)) return;
+	// Posts on X are looked up by fetch-posts.ts.
+	if (postId(url.href)) return;
 	// The buttons for sharing a page lead to a form, not to something to read.
 	if (/^wa\.me$/.test(url.hostname) || /^\/(intent|sharing)\//.test(url.pathname)) return;
 	url.hash = '';

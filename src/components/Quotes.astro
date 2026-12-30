@@ -1,0 +1,11 @@
+---
+import sheets from '../styles/sheets.css?url';
+import url from '../styles/quotes.css?url';
+---
+
+{/* Framed.astro adds this to the pages with quotes from a source. */}
+<link rel="stylesheet" href={sheets} />
+<link rel="stylesheet" href={url} />
+<script>
+	import '../scripts/quotes';
+</script>

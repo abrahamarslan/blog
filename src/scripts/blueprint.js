@@ -3,7 +3,7 @@
 {
 	const SVG = 'http://www.w3.org/2000/svg';
 	const DRAWN =
-		'.bp-mark, .bp-mark-chisel, .bp-mark-hatch, .bp-bold, .bp-term, .bp-lead, .bp-quote-drawn, .prose mark:not([class])';
+		'.bp-mark, .bp-mark-chisel, .bp-mark-hatch, .bp-bold, .bp-term, .bp-lead, .bp-quote-drawn, .bp-x, .prose mark:not([class])';
 	const still = matchMedia('(prefers-reduced-motion: reduce)');
 	const wide = matchMedia('(width >= 72rem)');
 
@@ -167,6 +167,8 @@
 		const place = () => {
 			// One running total for the whole post, so notes on neighbouring paragraphs can't overlap.
 			let free = -Infinity;
+			// Posts from X can be in the margin too, and they don't move.
+			const taken = wide.matches ? [...post.querySelectorAll('.bp-x-margin')].map((el) => el.getBoundingClientRect()) : [];
 			for (const { block, term, note, ref, run, elbow } of items) {
 				if (!wide.matches) {
 					ref.setAttribute('aria-expanded', String(!('closed' in note.dataset)));
@@ -175,7 +177,10 @@
 				ref.removeAttribute('aria-expanded');
 				const box = block.getBoundingClientRect();
 				const r = ref.getBoundingClientRect();
-				const top = Math.max(r.top + scrollY, free);
+				let top = Math.max(r.top + scrollY, free);
+				for (const { top: from, bottom } of taken) {
+					if (top < bottom + scrollY + 16 && top + note.offsetHeight + 16 > from + scrollY) top = bottom + scrollY + 16;
+				}
 				note.style.setProperty('--y', `${top - box.top - scrollY}px`);
 				free = top + note.offsetHeight + 16;
 

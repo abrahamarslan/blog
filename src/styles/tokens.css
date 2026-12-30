@@ -39,6 +39,11 @@
 	--t-section: 1.5rem; /* 24: sections and pulled quotes */
 	--t-title: clamp(1.875rem, 1.6rem + 1.4vw, 2.375rem); /* 38, or 30 on a small phone */
 
+	/* One sentence on a page that has little else to say: the 404, and under construction. */
+	--t-poster: min(3.5rem, (100vw - 2.5rem) / 6.6); /* 56, or as wide as a phone */
+	/* The typed street. The lot and a building on each side always fit. */
+	--t-street: min(0.75rem, (100vw - 2px) / 41);
+
 	/* ---------- Icons ----------
 	   Lucide, in two sizes with one line, 1.5px, which is also the line of a frame. An arrow goes to a
 	   page, an arrow up and out leaves the site, and a chevron slides or opens something here. */

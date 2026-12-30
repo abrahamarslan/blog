@@ -162,6 +162,46 @@ For other sites, the title, a sentence and a picture are collected while the dev
 - `npm run links`, after a build, tries the failed ones again and forgets links you no longer use.
 - `LINK_CARDS` in `src/consts.ts` turns the cards off, leaves out pictures, or changes how long the mouse has to rest.
 
+## Quotes from a source
+
+For a book, a paper, a talk or a page. One quote is a single sheet, and several are a stack to go through, with a ruler that's drawn to the length of the book:
+
+````md
+```quotes title="Walden" by="Henry David Thoreau" edition="First edition, 1854" pages=357
+p. 35 | Economy
+> The cost of a thing is ==the amount of what I will call life== which is required to be exchanged for it.
++ Swap *life* for *attention* and this is about adding a feature.
+
+p. 110 | Reading
+> Books must be read as deliberately and reservedly as they were written.
+```
+````
+
+- The line above a quote says where it's from, in any order, with ` | ` between: a page (`p. 35`, `pp. 154–155`, `p. 6 of 14`), a time (`34:18`), `*the work*`, `by somebody`, a link, and anything else is the chapter.
+- `>` is what they said, `+` is your note, and `==these words==` are what the note is about. An empty line starts the next quote.
+- `book=mottled-dawn` takes the title, author, edition and pages from that file in `src/content/books`, and links to the review.
+- Swipe the stack, drag it with a mouse, press the arrows, or drag along the ruler. With a mouse, words are still for selecting, and a quick flick across them turns the sheet.
+- `look=list` and `notes=open` change one block. `QUOTES` in `src/consts.ts` changes all of them.
+- A mistake shows on the page while you write, and stops the build.
+
+## Posts from X
+
+Paste a post's address on a line of its own, and it becomes a card. A word in place of the address picks another look:
+
+```md
+https://x.com/CIA/status/474971393852182528
+
+[quiet](https://x.com/MarsCuriosity/status/232348380431544320)
+```
+
+The looks are `card`, `quiet`, `big`, `tape`, `margin`, `thread` and `row`. A `thread` is one person's posts down a line, and a `row` is several people's side by side, to slide through. For both, write one line for each post, with no empty line between them. `[answering](…)` on the line above a post shows what it was a reply to, and `![What's in it](./photo.jpg)` on the line below adds a picture. In a sentence, a post stays an ordinary link. In `.astro` pages, use `<XPost url="…" look="quiet" />`.
+
+- Under a post, a line that starts with `Translation:` gives its words in English, and one that starts with `Note:` is what you make of it. Notes are folded, unless `X_POSTS` says otherwise.
+- The dev server asks X once for the words, name and date, and keeps them in `src/data/x.json`. Commit it with the post. A reader's browser never asks X for anything.
+- X doesn't give out faces or pictures. Save a face as `assets/x/theirname.jpg`, named after their @name, or it's a letter.
+- `npm run links` asks if the posts are still there. A deleted one of yours stays with a note, and someone else's is taken off the page. `X_POSTS` in `src/consts.ts` changes that.
+- The looks are in `src/lib/x.ts` and `src/styles/x.css`. The ruler and the notes are shared with quotes, in `src/lib/sheets.ts`, `src/styles/sheets.css` and `src/scripts/along.ts`.
+
 ## Design
 
 - Colors and fonts are theme tokens in `src/styles/tokens.css`. Use them through Tailwind (`text-muted`, `bg-surface`, `font-body`): each color already handles light and dark.
@@ -192,6 +232,20 @@ For other sites, the title, a sentence and a picture are collected while the dev
 - Every post gets its own 1200×630 card for shared links, drawn when the site is built by `src/lib/card.ts`. A post with a `heroImage` uses that instead, and all other pages share one card.
 - The title block's last row shares a post, and selecting words in a post offers a link that opens at those words. Both are in `src/scripts/share.ts`. They're plain links, with no scripts from other sites.
 - `/rss.xml` is the feed. `/rss/` explains it to people, and `public/rss.css` tidies the feed itself for anyone who opens it in a browser. It isn't an XSL stylesheet because browsers are dropping XSLT.
+
+## Pages that aren't there
+
+The 404 page is the missing page as a draft: its outline in pencil, with a heading made from the address, and parts that can be inked in. `src/scripts/closest.ts` finds the nearest real addresses, which are above the drawing.
+
+For a page that isn't ready, there's a street with an empty lot and a building going up on it. Every section is a building, everything in it lights a window, and the sun is a theme switch. The buildings are in `src/lib/street.ts`.
+
+```astro
+<Base title="Projects" index={false}>
+	<UnderConstruction name="projects" stage="frame">Things I've made, with the drawings.</UnderConstruction>
+</Base>
+```
+
+`stage` is `survey`, `frame`, `walls` or `open`. `name` is on the sign, and up to 17 letters fit. `/under-construction/` is a sample. `index={false}` keeps it out of search results and the sitemap.
 
 ## License and AI
 

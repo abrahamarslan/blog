@@ -1,0 +1,44 @@
+---
+import '../styles/sheets.css';
+import '../styles/x.css';
+import { escape } from '../lib/frame';
+import { type Look, drawPosts } from '../lib/x';
+import { postId } from '../lib/x-key';
+
+/** A post from X on an .astro page. In Markdown, paste its address on a line of its own instead. */
+interface Props {
+	/** Its address, or several for a thread. With look="row", several to slide through. */
+	url: string | string[];
+	look?: Look;
+	/** The address of the post it was a reply to. */
+	answering?: string;
+	/** What you make of it. */
+	note?: string;
+	/** The same words in English. */
+	translation?: string;
+}
+
+const { url, look, answering, note, translation } = Astro.props;
+const urls = [url].flat();
+const asked = urls.map((address, i) => {
+	const id = postId(address);
+	if (!id) throw new Error(`${address} isn't the address of a post on X.`);
+	const last = i === urls.length - 1;
+	return {
+		id,
+		address,
+		look: look ?? (urls.length > 1 ? 'thread' : 'card'),
+		pictures: '',
+		answering: answering && postId(answering),
+		note: last && note ? escape(note) : undefined,
+		translation: last && translation ? escape(translation) : undefined,
+	};
+});
+const html = await drawPosts(asked, Astro.url.pathname);
+---
+
+<Fragment set:html={html} />
+<script>
+	import '../scripts/posts';
+	import '../scripts/x-tape.js';
+</script>

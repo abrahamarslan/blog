@@ -1,8 +1,8 @@
 import { slugOf } from './hashtags';
 
-/** What recipe tables, charts and diagrams share: their words, their buttons, and what happens when one is wrong. */
+/** What recipe tables, charts, diagrams and quotes share: their words, their buttons, and what happens when one is wrong. */
 
-export type Framed = 'recipe' | 'chart' | 'diagram';
+export type Framed = 'recipe' | 'chart' | 'diagram' | 'quotes';
 
 /** Something the writer can put right. It shows on the page while writing, and stops the build. */
 export class Mistake extends Error {}
@@ -55,5 +55,5 @@ export function framedOn(html: string, page: string) {
 		throw new Error(`${page} has a ${kind} that doesn't work. ${plain}`);
 	}
 	const has = (kind: Framed) => html.includes(`class="bp-frame bp-${kind}"`);
-	return { any: html.includes('class="bp-frame'), recipe: has('recipe'), chart: has('chart'), diagram: has('diagram') };
+	return { any: html.includes('class="bp-frame'), recipe: has('recipe'), chart: has('chart'), diagram: has('diagram'), quotes: has('quotes') };
 }

@@ -82,6 +82,7 @@ export const found = (egg: string) => {
    done its work by the time it gets here. */
 if (SOUND.button) {
 	document.addEventListener('copied', () => play('copied'));
+	document.addEventListener('cardturned', () => play('pageTurned'));
 	document.addEventListener('click', ({ target }) => {
 		const hit = (target as Element).closest?.<HTMLElement>('a, button');
 		if (!hit) return;

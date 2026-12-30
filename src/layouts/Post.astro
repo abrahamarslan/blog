@@ -5,12 +5,15 @@ import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
 import Framed from '../components/Framed.astro';
+import XParts from '../components/XParts.astro';
 import SectionNav from '../components/SectionNav.astro';
 import Reuse from '../components/Reuse.astro';
 import TitleBlock from '../components/TitleBlock.astro';
 import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
 import { placeFigures } from '../lib/figures';
+import { placeQuotes } from '../lib/quotes';
+import { placePosts } from '../lib/x';
 import { checkMath } from '../lib/math';
 import { type Post, drawingNumber, revisions } from '../lib/posts';
 import { getPapers, paperPath } from '../lib/papers';
@@ -36,7 +39,7 @@ const schema = [
 	article(Astro.site, { title, description, path, image: image.src, tags, ...dates }),
 	trail(Astro.site, ['Posts', '/blog/'], [title, path]),
 ];
-const { html, minutes, sections } = readSections(await placeFigures(await Astro.slots.render('default'), post.id));
+const { html, minutes, sections } = readSections(await placeFigures(await placePosts(await placeQuotes(await Astro.slots.render('default'), post.id), post.id), post.id));
 const facts = [drawingNumber(post), `Rev ${latest.letter}`].filter(Boolean);
 const paper = (await getPapers()).find(({ data }) => data.post === post.id && !data.supersededBy);
 ---
@@ -44,6 +47,7 @@ const paper = (await getPapers()).find(({ data }) => data.post === post.id && !d
 <Base title={title} description={description} image={image} type="article" dates={dates} schema={schema} writing>
 	{checkMath(html, post.id) && <MathStyles slot="head" />}
 	<Framed slot="head" html={html} page={post.id} />
+	<XParts slot="head" html={html} />
 	<Jump href="/blog/" direction="left">All posts</Jump>
 	<article class="bp-post mt-8">
 		<header>

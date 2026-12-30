@@ -1,0 +1,252 @@
+/* What quotes from a source and posts from X share. src/lib/sheets.ts writes both parts. */
+
+/* ---------- How far along a row that slides ---------- */
+.bp-along {
+	/* It needs the script. */
+	display: none;
+	box-sizing: content-box;
+	align-items: stretch;
+	height: var(--control);
+	& .scale {
+		flex: 1;
+		min-width: 0;
+		padding-inline: var(--mine, var(--s-6)) var(--s-4);
+		cursor: var(--cur-dart, pointer);
+		touch-action: pan-y;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-tap-highlight-color: transparent;
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: -3px;
+		}
+		& > span {
+			position: relative;
+			display: block;
+			height: 100%;
+			/* The whole book, with a mark at each end. */
+			background:
+				linear-gradient(var(--line) 0 0) 0 50% / 100% 1px,
+				linear-gradient(var(--line) 0 0) 0 50% / 1px 9px,
+				linear-gradient(var(--line) 0 0) 100% 50% / 1px 9px;
+			background-repeat: no-repeat;
+		}
+		& :is(i, b) {
+			position: absolute;
+			top: 50%;
+			left: calc(var(--at) * 1%);
+		}
+		& i {
+			width: 1px;
+			height: 15px;
+			background: var(--link);
+			translate: -50% -50%;
+		}
+		& b {
+			width: 9px;
+			height: 9px;
+			background: var(--accent);
+			/* So it's seen on white, too. */
+			outline: 1px solid var(--accent-ink);
+			translate: -50% -50%;
+			rotate: 45deg;
+		}
+	}
+	& .count {
+		align-self: center;
+		padding-inline: var(--s-2) var(--s-4);
+		color: var(--muted);
+		font: 400 var(--t-fact)/1 var(--font-code);
+		white-space: nowrap;
+	}
+	& button {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: var(--control);
+		padding: 0;
+		border: 0;
+		border-left: 1px solid var(--line);
+		color: var(--link);
+		background: none;
+		cursor: var(--cur-dart, pointer);
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		transition: background-color 160ms ease;
+		& svg {
+			transition: scale 120ms var(--ease-draft);
+		}
+		&[aria-disabled='true'] {
+			color: var(--line);
+			cursor: default;
+		}
+		&:not([aria-disabled='true']):active {
+			background: var(--press);
+			& svg {
+				scale: 0.92;
+			}
+		}
+		@media (hover: hover) {
+			&:not([aria-disabled='true'], :active):hover {
+				background: var(--tint);
+			}
+		}
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: -3px;
+		}
+	}
+}
+@media (scripting: enabled) {
+	.bp-x-row .bp-along {
+		display: flex;
+	}
+}
+/* A mouse can drag it, like a finger. Words are still for selecting. */
+@media (hover: hover) and (pointer: fine) {
+	:is(.bp-quotes[data-look='cards'] .deck, .bp-x-row > ol) {
+		&,
+		& :is(li, blockquote, .body, .from, .cells, .cells > div, header) {
+			cursor: grab;
+		}
+		& :is(p, cite, .place) {
+			cursor: var(--cur-beam, text);
+		}
+	}
+}
+[data-dragging]:is(.deck, .bp-x-row > ol) {
+	cursor: grabbing;
+	user-select: none;
+	-webkit-user-select: none;
+	& * {
+		cursor: grabbing !important;
+	}
+}
+:is(.deck, .bp-x-row > ol):is([data-dragging], [data-landing]) {
+	scroll-snap-type: none !important;
+}
+
+/* ---------- What I make of it ---------- */
+.bp-mine {
+	--in: var(--mine, var(--s-6));
+	border-top: 1px solid var(--line);
+	interpolate-size: allow-keywords;
+	&::details-content {
+		block-size: 0;
+		overflow: clip;
+		opacity: 0;
+		transition:
+			block-size 180ms var(--ease-draft),
+			opacity 120ms ease,
+			content-visibility 180ms allow-discrete;
+	}
+	&[open]::details-content {
+		block-size: auto;
+		opacity: 1;
+		transition-duration: 260ms, 200ms, 260ms;
+	}
+	&:has(> summary:focus-visible)::details-content {
+		transition: none;
+	}
+	& summary {
+		display: flex;
+		align-items: center;
+		gap: var(--s-2);
+		min-height: var(--control);
+		padding-inline: var(--in) var(--s-4);
+		color: var(--link);
+		font: 400 var(--t-small)/1.4 var(--font-ui);
+		list-style: none;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+		cursor: var(--cur-dart, pointer);
+		transition: background-color 160ms ease;
+		&::-webkit-details-marker {
+			display: none;
+		}
+		& b {
+			color: inherit;
+		}
+		& svg {
+			flex: none;
+			&:last-child {
+				transition: rotate 200ms var(--ease-draft);
+			}
+		}
+		&:active {
+			background: var(--press);
+		}
+		@media (hover: hover) {
+			&:hover:not(:active) {
+				background: var(--tint);
+			}
+		}
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: -3px;
+		}
+	}
+	& .peek {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		color: var(--muted);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		transition: opacity 160ms ease;
+	}
+	&[open] > summary {
+		& svg:last-child {
+			rotate: 180deg;
+		}
+		& .peek {
+			opacity: 0;
+		}
+	}
+	/* My voice, not theirs: the site's own letters, and under the word Note. */
+	& .note {
+		padding: var(--s-2) var(--in) var(--s-4) calc(var(--in) + var(--icon) + var(--s-2));
+		font: 400 var(--t-text)/1.55 var(--font-ui);
+		overflow-wrap: anywhere;
+		text-wrap: pretty;
+		& p + p {
+			margin-top: var(--s-3);
+		}
+	}
+}
+@media (width < 36rem) {
+	.bp-mine {
+		--in: var(--mine, var(--s-4));
+		& .note {
+			padding-left: var(--in);
+		}
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.bp-mine,
+	.bp-mine *,
+	.bp-mine::details-content,
+	.bp-along * {
+		transition: none !important;
+	}
+}
+@media (forced-colors: active) {
+	.bp-along .scale :is(i, b) {
+		forced-color-adjust: none;
+		background: Highlight !important;
+	}
+}
+@media print {
+	.bp-along,
+	.bp-mine :is(.peek, summary svg:last-child) {
+		display: none !important;
+	}
+	.bp-mine::details-content {
+		display: block;
+		block-size: auto;
+		opacity: 1;
+		content-visibility: visible;
+	}
+}

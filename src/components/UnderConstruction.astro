@@ -1,0 +1,321 @@
+---
+import { CRANE, STAGES, type Stage, drawCrane, drawStages, veilOf } from '../lib/plans';
+import Street from './Street.astro';
+
+interface Props {
+	/** What's being built, for the sign on it. Up to 17 letters. */
+	name?: string;
+	/** How far it has got: 'survey', 'frame', 'walls' or 'open'. */
+	stage?: Stage;
+	title?: string;
+}
+
+const { name = 'a new page', stage = 'frame', title = 'Under construction.' } = Astro.props;
+const now = STAGES.findIndex(({ id }) => id === stage);
+const drawings = drawStages(name);
+---
+
+{/* An empty lot on the street, with something going up on it. The drawing is finished without the
+script. With it, the crane brings the last stage in, and you can look ahead at the others. */}
+<under-construction class="block" data-now={now}>
+	<h1 class="type-poster">{title}</h1>
+	<p class="type-lede mt-4 text-balance"><slot>This part of the site is still being built.</slot></p>
+
+	<div class="mt-8">
+		<Street sun="high">
+			<div class="site" aria-hidden="true">
+				<div class="crane" data-gone={stage === 'open' ? '' : undefined}>
+					<pre class="veil" set:html={veilOf(drawCrane(CRANE.rest).replace(/\S/g, 'x'))} />
+					<pre>{drawCrane(CRANE.rest)}</pre>
+				</div>
+				{
+					drawings.map(({ veil, lines, dark, lit }, i) => (
+						<div class:list={['house', i === now && 'is-now', i === Math.max(0, now - 1) && 'is-before']}>
+							<pre class="veil" data-rows={veil} set:html={veilOf(veil)} />
+							<pre>{lines}</pre>
+							<pre class="dark">{dark}</pre>
+							<pre class="lit">{lit}</pre>
+						</div>
+					))
+				}
+				<pre class="load"></pre>
+			</div>
+		</Street>
+	</div>
+
+	<div class="steps" role="group" aria-label="Stages of the work">
+		{
+			STAGES.map(({ name: step }, i) => (
+				<button type="button" aria-pressed={i === now ? 'true' : 'false'}>
+					{step}
+				</button>
+			))
+		}
+	</div>
+	<p class="mt-3" role="status" data-said>
+		<b>Now.</b> <span>{STAGES[now].text}</span>
+	</p>
+	<p class="mt-8">
+		Meanwhile, <a class="bp-link" href="/blog/">see all posts</a><span class="needs-script">{' '}or <button class="bp-link" type="button" data-join>get new ones by email</button></span>.
+	</p>
+</under-construction>
+
+<script>
+	import { CRANE, STAGES, drawCrane, veilOf } from '../lib/plans';
+
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	/** One row of the building, from the arm to its place, in milliseconds. */
+	const LIFT = 125;
+	type Rows = Record<'veil' | 'lines' | 'dark' | 'lit', string[]>;
+	const KINDS = ['veil', 'lines', 'dark', 'lit'] as const;
+
+	class UnderConstruction extends HTMLElement {
+		houses = [...this.querySelectorAll<HTMLElement>('.house')];
+		buttons = [...this.querySelectorAll<HTMLButtonElement>('.steps button')];
+		crane = this.querySelector<HTMLElement>('.crane')!;
+		load = this.querySelector<HTMLElement>('.load')!;
+		drawings = this.houses.map(
+			(house) => Object.fromEntries([...house.querySelectorAll('pre')].map((pre, i) => [KINDS[i], (pre.dataset.rows ?? pre.textContent!).split('\n')])) as Rows,
+		);
+		now = Number(this.dataset.now);
+		/** What stands there at the moment, which can be half of one stage and half of another. */
+		standing!: Rows;
+		run = 0;
+
+		connectedCallback() {
+			const first = calm.matches ? this.now : Math.max(0, this.now - 1);
+			this.standing = structuredClone(this.drawings[first]);
+			for (const house of this.houses.slice(1)) house.remove();
+			this.paint();
+			this.setAttribute('data-live', '');
+			this.buttons.forEach((button, i) => button.addEventListener('click', () => this.show(i)));
+			this.querySelector('[data-join]')!.addEventListener('click', () => document.querySelector<HTMLElement>('footer [data-footer-join]')?.click());
+			if (first === this.now) return;
+			// Opened in a background tab, it waits to be looked at.
+			const begin = () => setTimeout(() => this.run === 0 && this.build(this.now), 700);
+			if (document.hidden) document.addEventListener('visibilitychange', begin, { once: true });
+			else begin();
+		}
+
+		show(to: number) {
+			this.buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === to)));
+			const said = this.querySelector('[data-said]')!;
+			said.querySelector('b')!.textContent = to === this.now ? 'Now.' : to < this.now ? 'Done.' : 'Still to come.';
+			said.querySelector('span')!.textContent = STAGES[to].text;
+			this.build(to);
+		}
+
+		paint() {
+			this.houses[0].querySelectorAll('pre').forEach((pre, i) => {
+				const text = this.standing[KINDS[i]].join('\n');
+				if (i === 0) pre.innerHTML = veilOf(text);
+				else pre.textContent = text;
+			});
+		}
+		hang(at: number, down: number) {
+			const drawing = drawCrane({ at: Math.round(at), down: Math.max(1, Math.round(down)) });
+			const [veil, lines] = this.crane.querySelectorAll('pre');
+			veil.innerHTML = veilOf(drawing.replace(/\S/g, 'x'));
+			lines.textContent = drawing;
+		}
+		/** Calls back with 0 to 1 until the time is up, or something else has started. */
+		over(ms: number, id: number, each: (part: number) => void) {
+			return new Promise<boolean>((done) => {
+				const start = performance.now();
+				const step = (time: number) => {
+					if (id !== this.run) return done(false);
+					const part = Math.min(1, Math.max(0, (time - start) / ms));
+					each(part);
+					if (part < 1) requestAnimationFrame(step);
+					else done(true);
+				};
+				requestAnimationFrame(step);
+			});
+		}
+
+		/** From the ground up, or down again from the top. */
+		async build(to: number) {
+			const id = ++this.run;
+			const goal = this.drawings[to];
+			const open = to === STAGES.length - 1;
+			const total = goal.lines.length;
+			const whole = (rows: Rows, y: number) => KINDS.map((kind) => rows[kind][y]).join('');
+			const inked = (rows: Rows) => rows.lines.join('').replace(/\s/g, '').length;
+			const up = inked(goal) >= inked(this.standing);
+			const place = (y: number) => {
+				for (const kind of KINDS) this.standing[kind][y] = goal[kind][y];
+			};
+			this.load.textContent = '';
+			if (calm.matches) {
+				for (let y = 0; y < total; y++) place(y);
+				this.paint();
+				this.crane.toggleAttribute('data-gone', open);
+				return;
+			}
+			this.crane.removeAttribute('data-gone');
+			const changed = Array.from({ length: total }, (_, y) => y).filter((y) => whole(goal, y) !== whole(this.standing, y));
+			if (up) changed.reverse();
+
+			const { arm, middle, rest, rows } = CRANE;
+			// The row of the building that's level with the crane's own.
+			const lowOf = (y: number) => rows - total + y - arm - 1;
+			if (changed.length > 0 && !(await this.over(260, id, (part) => this.hang(rest.at + (middle - rest.at) * part, rest.down + (1 - rest.down) * part)))) return;
+			for (const y of changed) {
+				const carried = (up ? goal : this.standing).lines[y];
+				const low = lowOf(y);
+				if (!up) {
+					place(y);
+					this.paint();
+				}
+				const there = await this.over(LIFT, id, (part) => {
+					const down = Math.max(1, Math.round((up ? part : 1 - part) * low));
+					this.hang(middle, down);
+					// It hangs just under the hook.
+					this.load.style.setProperty('--row', String(arm + down + 1));
+					this.load.textContent = carried;
+				});
+				this.load.textContent = '';
+				if (!there) return;
+				if (up) {
+					place(y);
+					this.paint();
+				}
+			}
+			this.hang(middle, 1);
+			if (open) this.crane.setAttribute('data-gone', '');
+			await this.over(320, id, (part) => this.hang(middle + (rest.at - middle) * part, 1 + (rest.down - 1) * part));
+		}
+	}
+	customElements.define('under-construction', UnderConstruction);
+</script>
+
+<style>
+	.site {
+		position: relative;
+		height: calc(22 * var(--line-height));
+	}
+	.site > * {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+	}
+	.site pre {
+		grid-area: 1 / 1;
+	}
+	.crane {
+		display: grid;
+		color: var(--muted);
+		transition: opacity 500ms ease;
+		&[data-gone] {
+			opacity: 0;
+		}
+	}
+	.house {
+		display: grid;
+		left: 3ch !important;
+		color: var(--link);
+	}
+	.veil :global(i) {
+		background: var(--bg);
+	}
+	.dark {
+		color: var(--line);
+	}
+	.lit {
+		color: var(--accent-ink);
+	}
+	.load {
+		top: calc(var(--row, 0) * var(--line-height));
+		bottom: auto !important;
+		left: 3ch !important;
+		color: var(--accent-ink);
+		background: var(--bg);
+	}
+	/* Until the script takes over, only one of the four shows: where the work is now, or the stage
+	   before it when there's a script to bring in the rest. */
+	.house:not(.is-now) {
+		display: none;
+	}
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		.house:not(.is-before) {
+			display: none;
+		}
+		.house.is-before {
+			display: grid;
+		}
+	}
+	[data-live] .house {
+		display: grid !important;
+	}
+
+	/* The same line as the drafts on the home page. */
+	.steps {
+		display: flex;
+		margin-top: var(--s-8);
+		border-top: 1px solid var(--line);
+		& button {
+			position: relative;
+			flex: 1;
+			min-height: var(--control);
+			padding-top: var(--s-1);
+			color: var(--muted);
+			font: 400 var(--t-fact)/1.4 var(--font-code);
+			text-align: left;
+			white-space: nowrap;
+			cursor: var(--cur-dart, pointer);
+			-webkit-tap-highlight-color: transparent;
+			&:last-child {
+				flex: none;
+			}
+			&::before {
+				content: '';
+				position: absolute;
+				top: -5px;
+				left: 0;
+				width: 1px;
+				height: 9px;
+				background: var(--link);
+			}
+			&[aria-pressed='true'] {
+				color: var(--primary);
+				font-weight: 700;
+				&::before {
+					top: -4px;
+					left: -3px;
+					box-sizing: border-box;
+					width: 7px;
+					height: 7px;
+					border: 1px solid var(--accent-ink);
+					background: var(--accent);
+					rotate: 45deg;
+				}
+			}
+			@media (hover: hover) {
+				&:hover {
+					color: var(--link);
+				}
+			}
+		}
+	}
+	[data-join] {
+		line-height: 1.2;
+	}
+	[data-said] b {
+		color: var(--primary);
+	}
+	@media (scripting: none) {
+		.needs-script {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.crane {
+			transition: none;
+		}
+	}
+	@media print {
+		.steps {
+			display: none;
+		}
+	}
+</style>

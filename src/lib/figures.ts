@@ -113,6 +113,19 @@ export async function placeFigures(html: string, page: string) {
 	return placed;
 }
 
+/** The pictures in a piece of HTML, ready to go inside something else. */
+export async function shotsIn(html: string, page: string) {
+	const pictures = html.includes('![[') ? await getPictures() : [];
+	return [...html.matchAll(new RegExp(`${EMBED.source}|<img\\b[^>]*>`, 'g'))].map(([whole, name]) => {
+		const { img, href, slug, mat, whole: drawing } = name ? fromGallery(find(pictures, name, page)) : fromPage(whole);
+		const inside = img.replace(/ sizes="[^"]*"/, ' sizes="(min-width: 41.5rem) 34rem, 88vw"');
+		const crop = drawing ? ' data-whole' : '';
+		return IMAGES.openInPosts || slug
+			? `<figure${crop}><a class="pic" href="${href}" data-picture="${slug ?? ''}"${mat ? ` style="background:${escape(mat)}"` : ''}>${inside}</a></figure>`
+			: `<figure${crop}><span class="pic">${inside}</span></figure>`;
+	});
+}
+
 /** For .astro pages: pictures from the gallery, by name. */
 export async function figuresOf(names: string[], page: string, caption?: string) {
 	const pictures = await getPictures();

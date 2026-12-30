@@ -11,6 +11,7 @@ import right from 'lucide-static/icons/chevron-right.svg?raw';
 import up from 'lucide-static/icons/chevron-up.svg?raw';
 import split from 'lucide-static/icons/chevrons-left-right.svg?raw';
 import diagram from 'lucide-static/icons/drafting-compass.svg?raw';
+import down from 'lucide-static/icons/chevron-down.svg?raw';
 import broken from 'lucide-static/icons/image-off.svg?raw';
 import images from 'lucide-static/icons/images.svg?raw';
 import info from 'lucide-static/icons/info.svg?raw';
@@ -21,6 +22,8 @@ import map from 'lucide-static/icons/map.svg?raw';
 import enlarge from 'lucide-static/icons/maximize-2.svg?raw';
 import shrink from 'lucide-static/icons/minimize-2.svg?raw';
 import minus from 'lucide-static/icons/minus.svg?raw';
+import note from 'lucide-static/icons/pencil-line.svg?raw';
+import quote from 'lucide-static/icons/quote.svg?raw';
 import screenshot from 'lucide-static/icons/monitor.svg?raw';
 import colors from 'lucide-static/icons/palette.svg?raw';
 import pause from 'lucide-static/icons/pause.svg?raw';
@@ -36,7 +39,7 @@ import person from 'lucide-static/icons/user.svg?raw';
 import people from 'lucide-static/icons/users.svg?raw';
 import close from 'lucide-static/icons/x.svg?raw';
 
-const files = { back, on, out, saved, calendar, photo, left, right, up, split, diagram, broken, images, info, link, locate, place, map, enlarge, shrink, minus, screenshot, colors, pause, play, plus, walk, ruler, point, compare, light, tags, person, people, close };
+const files = { back, on, out, saved, calendar, photo, left, right, up, down, note, quote, split, diagram, broken, images, info, link, locate, place, map, enlarge, shrink, minus, screenshot, colors, pause, play, plus, walk, ruler, point, compare, light, tags, person, people, close };
 export type Icon = keyof typeof files;
 
 /** 16 beside a word, 20 alone in a button. The icon's SVG, hidden from screen readers: the words beside it, or a label, say what it means. */

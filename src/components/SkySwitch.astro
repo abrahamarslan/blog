@@ -1,0 +1,225 @@
+---
+import { DAY, NIGHT, type Grid, drawSky } from '../lib/eclipse';
+
+const grid: Grid = { cols: 41, rows: 23, radius: 6.6 };
+---
+
+{/* The sun over the street, which is a second theme switch. The moon covers it, and at the last bead of
+light the page goes dark into it. On the blue sheet a ring is left. The one in the footer still works, and
+this one follows it. */}
+<sky-switch data-grid={JSON.stringify(grid)}>
+	{
+		[DAY, NIGHT].map((sky, i) => (
+			<span class:list={['sky', i ? 'by-night' : 'by-day']} data-still aria-hidden="true">
+				{drawSky(sky, grid).map((layer) => (
+					<pre>{layer}</pre>
+				))}
+			</span>
+		))
+	}
+	<button type="button" hidden>
+		<span class="sky" aria-hidden="true"><pre></pre><pre></pre><pre></pre></span>
+	</button>
+</sky-switch>
+
+<script>
+	import { AWAY, DAY, type Grid, NIGHT, RING, type Sky, drawSky } from '../lib/eclipse';
+	import { isBlue, setBlue } from '../scripts/blue-sheet';
+	import { getTheme, setTheme } from '../scripts/theme';
+
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	const BEAD = 0.08;
+	const atRest = () => (isBlue() ? RING : getTheme() === 'dark' ? NIGHT : DAY);
+
+	class SkySwitch extends HTMLElement {
+		button = this.querySelector('button')!;
+		layers = [...this.button.querySelectorAll('pre')];
+		grid = JSON.parse(this.dataset.grid!) as Grid;
+		sky: Sky = { ...atRest() };
+		move?: { from: Sky; to: Sky; start: number; ms: number };
+		near = false;
+		/** The moon holds at the last bead of sun until the page has begun to go dark. */
+		waiting = false;
+		frame = 0;
+		last = 0;
+		/** The large sun simmers for a few seconds when something happens to it, then rests. */
+		until = 0;
+
+		connectedCallback() {
+			for (const still of this.querySelectorAll('[data-still]')) still.remove();
+			this.button.hidden = false;
+			this.sync();
+			this.draw();
+			this.simmer();
+			this.button.addEventListener('click', () => this.toggle());
+			// The moon leans in a little, as a hint of what a click does.
+			const lean = (near: boolean) => () => {
+				if (near === this.near) return;
+				this.near = near;
+				if (!this.move || this.move.ms < 400) this.go(320);
+			};
+			this.button.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && lean(true)());
+			this.button.addEventListener('pointerleave', lean(false));
+			this.button.addEventListener('focus', () => this.button.matches(':focus-visible') && lean(true)());
+			this.button.addEventListener('blur', lean(false));
+
+			// Someone turned it, here or in the footer or with the key.
+			document.addEventListener('themeturn', () => {
+				this.sync();
+				this.near = false;
+				this.waiting = getTheme() === 'dark';
+				this.go(this.waiting ? 310 : 1000);
+			});
+			// Or it changed by itself: another tab, or the system. Then it's simply so.
+			document.addEventListener('themechange', () => {
+				this.sync();
+				if (this.waiting) {
+					this.waiting = false;
+					this.go(320);
+				} else if (!this.move) this.settle();
+			});
+			document.addEventListener('sheetchange', () => {
+				this.sync();
+				this.near = false;
+				this.go(700);
+			});
+		}
+
+		toggle() {
+			// On the blue sheet, the button leads back to the theme underneath.
+			if (isBlue()) {
+				const { left, top, width, height } = this.button.getBoundingClientRect();
+				setBlue(false, left + width / 2, top + height / 2);
+				return;
+			}
+			// The light comes from the sun's rim, not its middle.
+			const rim = (this.layers[0].getBoundingClientRect().height / this.grid.rows) * this.grid.radius;
+			setTheme(getTheme() === 'dark' ? 'light' : 'dark', { button: this.button, rim });
+		}
+
+		sync() {
+			const next = isBlue() ? getTheme() : getTheme() === 'dark' ? 'light' : 'dark';
+			this.button.setAttribute('aria-label', `Switch to ${next} theme`);
+		}
+
+		settle() {
+			this.move = undefined;
+			this.sky = { ...atRest() };
+			this.draw();
+		}
+		go(ms: number) {
+			if (calm.matches) return this.settle();
+			const to = { ...atRest() };
+			if (to.moon) {
+				// It comes from the right and leaves to the left, as it does in the sky.
+				if (this.near) to.moon = 1.5;
+				else if (this.sky.moon <= 0.2) to.moon = -AWAY;
+			} else if (this.waiting) to.moon = BEAD;
+			else if (this.near) to.moon = -BEAD;
+			this.move = { from: { ...this.sky }, to, start: performance.now(), ms };
+			this.simmer();
+			this.wake();
+		}
+		simmer() {
+			if (calm.matches) return;
+			this.until = performance.now() + 5000;
+			this.wake();
+		}
+		wake() {
+			this.frame ||= requestAnimationFrame((now) => this.tick(now));
+		}
+		tick(now: number) {
+			this.frame = 0;
+			const gap = now - this.last;
+			// Every frame while the moon moves, and about twelve a second while it only simmers.
+			if (gap >= (this.move ? 0 : 80)) {
+				this.last = now;
+				if (this.move) {
+					const { from, to, start, ms } = this.move;
+					const part = Math.max(0, Math.min(1, (now - start) / ms));
+					const eased = part < 0.5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2;
+					this.sky.moon = from.moon + (to.moon - from.moon) * eased;
+					this.sky.size = from.size + (to.size - from.size) * eased;
+					if (part === 1) this.move = undefined;
+				}
+				// The corona only shows once the sun is gone, and takes a moment.
+				const hidden = this.sky.size < 1 ? 0 : 1 - Math.max(0, Math.min(1, (Math.abs(this.sky.moon) - 0.03) / 0.37));
+				this.sky.glow += (hidden - this.sky.glow) * (1 - Math.exp(-Math.min(gap, 100) / 130));
+				if (Math.abs(hidden - this.sky.glow) < 0.01) this.sky.glow = hidden;
+				else this.until = Math.max(this.until, now + 100);
+				if (!this.move && this.sky.moon <= -AWAY) this.sky.moon = AWAY;
+				this.draw(now / 1000);
+			}
+			if (this.move || now < this.until) this.wake();
+		}
+		draw(time = 0) {
+			drawSky(this.sky, this.grid, time).forEach((drawing, i) => {
+				if (this.layers[i].textContent !== drawing) this.layers[i].textContent = drawing;
+			});
+		}
+	}
+	customElements.define('sky-switch', SkySwitch);
+</script>
+
+<style>
+	sky-switch {
+		position: relative;
+		display: grid;
+		& > * {
+			grid-area: 1 / 1;
+		}
+	}
+	/* Only the disc can be pressed. What's round it is light. */
+	button {
+		display: grid;
+		place-content: center;
+		place-self: center;
+		width: var(--disc);
+		height: var(--disc);
+		border-radius: 50%;
+		cursor: var(--cur-dart, pointer);
+		-webkit-tap-highlight-color: transparent;
+		&[hidden] {
+			display: none;
+		}
+	}
+	.sky {
+		--corona: light-dark(var(--link), #c3d0ff);
+		--flare: light-dark(#b87300, #ffd68a);
+		display: grid;
+		place-content: center;
+		pointer-events: none;
+		user-select: none;
+	}
+	pre {
+		grid-area: 1 / 1;
+		font: 400 1em/1 var(--font-code);
+		font-variant-ligatures: none;
+		&:nth-child(1) {
+			color: var(--accent-ink);
+		}
+		&:nth-child(2) {
+			color: var(--corona);
+		}
+		&:nth-child(3) {
+			color: var(--flare);
+		}
+	}
+	/* Before the script, or without it. */
+	.by-day pre:nth-child(n) {
+		color: light-dark(var(--accent-ink), transparent);
+	}
+	.by-night {
+		& pre:nth-child(n) {
+			color: light-dark(transparent, #c3d0ff);
+		}
+		& pre:nth-child(3) {
+			color: light-dark(transparent, #ffd68a);
+		}
+	}
+	@media print {
+		sky-switch {
+			display: none;
+		}
+	}
+</style>

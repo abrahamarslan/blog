@@ -1,0 +1,19 @@
+---
+import sheets from '../styles/sheets.css?url';
+import url from '../styles/x.css?url';
+
+interface Props {
+	/** The finished page. */
+	html: string;
+}
+
+const { html } = Astro.props;
+const has = html.includes('class="bp-x');
+---
+
+{/* Posts from X. A page only loads this if there's one on it. */}
+{/* Quotes bring the sheets with them. */}
+{has && !html.includes('class="bp-frame bp-quotes"') && <link rel="stylesheet" href={sheets} />}
+{has && <link rel="stylesheet" href={url} />}
+{has && <script>import "../scripts/posts";</script>}
+{html.includes("bp-x-tape") && <script>import "../scripts/x-tape.js";</script>}

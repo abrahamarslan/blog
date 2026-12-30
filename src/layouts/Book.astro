@@ -4,6 +4,7 @@ import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
 import Framed from '../components/Framed.astro';
+import XParts from '../components/XParts.astro';
 import SectionNav from '../components/SectionNav.astro';
 import Reuse from '../components/Reuse.astro';
 import TitleBlock from '../components/TitleBlock.astro';
@@ -11,6 +12,8 @@ import { SECTION_NAV } from '../consts';
 import { type Book, STATUS, authorsOf, bookPath, finishedOn, hasPage, hatchesOf, inline, plural, readSoFar } from '../lib/books';
 import { CARD } from '../lib/card';
 import { placeFigures } from '../lib/figures';
+import { placeQuotes } from '../lib/quotes';
+import { placePosts } from '../lib/x';
 import { checkMath } from '../lib/math';
 import { revisions } from '../lib/posts';
 import { me, trail } from '../lib/schema';
@@ -38,7 +41,7 @@ const kind = score === undefined ? 'notes' : 'review';
 const description = `${data.take ? `${data.take} ` : ''}My ${kind} of ${title}, by ${authorsOf(book, 3)}.`.replace('My notes of', 'My notes on');
 
 // Markdown puts footnotes straight after the text they belong to. Here they go after the last section.
-let source = await placeFigures(await Astro.slots.render('default'), book.id);
+let source = await placeFigures(await placePosts(await placeQuotes(await Astro.slots.render('default'), book.id), book.id), book.id);
 const footnotes = source.match(/<section\b[^>]*data-footnotes[\s\S]*?<\/section>/)?.[0];
 if (footnotes) source = `${source.replace(footnotes, '')}<div class="prose">${footnotes}</div>`;
 const { html, minutes, sections } = readSections(source);
@@ -79,6 +82,7 @@ const schema = {
 <Base title={`${title}: ${kind}`} description={description} image={{ src: `/og/books/${book.id}.png`, ...CARD }} type="article" dates={{ published: data.pubDate!, changed: history[0].date }} schema={[schema, trail(Astro.site, ['Books', '/books/'], [title, bookPath(book)])]} writing>
 	{checkMath(html + inline(update ?? ''), book.id) && <MathStyles slot="head" />}
 	<Framed slot="head" html={html} page={book.id} />
+	<XParts slot="head" html={html} />
 	<Jump href="/books/" direction="left">All books</Jump>
 	<article class="bp-post bp-sheet bp-review mt-8">
 		<header class="top">

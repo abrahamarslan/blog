@@ -1,0 +1,190 @@
+---
+import { LOT, veilOf } from '../lib/plans';
+import { TREES, getStreet, sowStars } from '../lib/street';
+import SkySwitch from './SkySwitch.astro';
+
+interface Props {
+	/** Where the sun is: low in the gap, or high and to the left of what's being built. */
+	sun?: 'low' | 'high';
+}
+
+const { sun = 'low' } = Astro.props;
+const [before, after] = await getStreet();
+const trees = TREES.join('\n');
+---
+
+{/* Everything is typed on one grid of characters. What's on the lot goes in the slot, and stands on
+the ground line. The sun is the theme switch, so at night the windows light up. */}
+<div class="street" data-sun={sun}>
+	<pre class="stars" aria-hidden="true">{sowStars(230, 11)}</pre>
+	<div class="sun"><SkySwitch /></div>
+	<nav class="row" aria-label="The rest of the street">
+		{
+			[before, after].map((side, i) => (
+				<ul class:list={['side', i === 0 ? 'before' : 'after']} style={`order: ${i * 2}`}>
+					{i === 0 && (
+						<li class="far" aria-hidden="true">
+							<pre>{trees}</pre>
+						</li>
+					)}
+					{side.map(({ name, href, label, width, veil, lines, dark, lit }) => (
+						<li data-name={name}>
+							<a href={href} aria-label={label} style={`width: ${width}ch`}>
+								<pre class="veil" aria-hidden="true" set:html={veilOf(veil)} />
+								<pre aria-hidden="true">{lines}</pre>
+								<pre class="dark" aria-hidden="true">{dark}</pre>
+								<pre class="lit" aria-hidden="true">{lit}</pre>
+							</a>
+						</li>
+					))}
+					{i === 1 && (
+						<li class="far" aria-hidden="true">
+							<pre>{trees}</pre>
+						</li>
+					)}
+				</ul>
+			))
+		}
+	</nav>
+	<div class="lot" style={`width: ${LOT}ch`}><slot /></div>
+	<pre class="ground" aria-hidden="true">{'_'.repeat(400)}</pre>
+</div>
+
+<style define:vars={{ lot: `${LOT}ch` }}>
+	.street {
+		--line-height: 1.2em;
+		position: relative;
+		width: 100vw;
+		height: calc(23 * var(--line-height));
+		margin-left: calc(50% - 50vw);
+		/* The corona can reach up out of it. */
+		overflow-x: clip;
+		font: 400 var(--t-street) / var(--line-height) var(--font-code);
+		font-variant-ligatures: none;
+		container-type: inline-size;
+	}
+	.street :global(pre:not(sky-switch pre)) {
+		font: inherit;
+		font-variant-ligatures: none;
+	}
+	.stars {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		translate: -50%;
+		color: light-dark(transparent, var(--muted));
+	}
+	.sun {
+		--disc: 13.2em;
+		position: absolute;
+		bottom: calc(13.25 * var(--line-height));
+		left: 50%;
+		translate: -50% 50%;
+		pointer-events: none;
+		& :global(button) {
+			pointer-events: auto;
+		}
+	}
+	/* Behind the crane, and going down behind whatever is built. */
+	[data-sun='high'] {
+		height: calc(27 * var(--line-height));
+		& .sun {
+			bottom: calc(19 * var(--line-height));
+			left: calc(50% - 14ch);
+		}
+		& .stars {
+			translate: calc(-50% - 14ch);
+		}
+	}
+	.ground {
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		translate: -50%;
+		color: var(--line);
+		pointer-events: none;
+	}
+	.lot {
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		z-index: 2;
+		translate: -50%;
+		color: var(--link);
+		pointer-events: none;
+	}
+	.row {
+		position: absolute;
+		inset: auto 0 0;
+		z-index: 1;
+		/* The sun is behind it, and can be pressed between the buildings. */
+		pointer-events: none;
+		display: flex;
+		justify-content: center;
+		gap: calc(var(--lot) + 2ch);
+	}
+	.side {
+		display: flex;
+		flex: 1 0 0;
+		align-items: end;
+		gap: 3ch;
+		width: 0;
+	}
+	.before {
+		justify-content: end;
+	}
+	.far {
+		flex: none;
+		color: var(--line);
+	}
+	a {
+		position: relative;
+		display: grid;
+		color: var(--link);
+		pointer-events: auto;
+		transition: color 160ms ease;
+		& pre {
+			grid-area: 1 / 1;
+		}
+		& .veil :global(i) {
+			background: var(--bg);
+		}
+		& .dark {
+			color: var(--line);
+		}
+		& .lit {
+			color: var(--accent-ink);
+		}
+		&:is(:hover, :focus-visible) {
+			color: light-dark(var(--primary), var(--strong));
+		}
+		&:focus-visible {
+			outline-offset: 0.25rem;
+		}
+	}
+	/* A building that doesn't fit isn't there. The menu has the same links. */
+	@container (width < 92em) {
+		.far,
+		[data-name='posts'],
+		[data-name='about'] {
+			display: none;
+		}
+	}
+	@container (width < 68em) {
+		[data-name='papers'],
+		[data-name='images'] {
+			display: none;
+		}
+	}
+	@container (width < 44em) {
+		.row {
+			gap: calc(var(--lot) + 1px);
+		}
+	}
+	@media print {
+		.stars,
+		.sun {
+			display: none;
+		}
+	}
+</style>
