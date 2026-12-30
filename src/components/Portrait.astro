@@ -6,7 +6,7 @@ import { AUTHOR } from '../consts';
 
 // Three masks cut from one drawing. The theme supplies the color, so there is only one set.
 const layers = [figure, light, marks].map(({ src }) => src);
-const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url(${marks.src})`;
+const masks = `--figure:url(${figure.src});--light:url(${light.src});--draft:url(${marks.src})`;
 ---
 
 {/* Masks are fetched the way fonts are, so without `crossorigin` they would load twice. */}
@@ -19,8 +19,24 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 		</div>
 		{/* Hidden until the script runs, because the slider does nothing without it. */}
 		<div class="slide" hidden>
+			<span class="ruler" aria-hidden="true"></span>
 			<input type="range" min="0" max="100" step="any" value="0" aria-label="From first draft to last draft" />
-			<div class="ends" aria-hidden="true"><span>First draft</span><span>Last draft</span></div>
+			{/* One pencil. It rubs out with one end, and turns over to draw with the other. */}
+			<i class="pencil" aria-hidden="true">
+				<svg viewBox="0 0 16 60" width="16" height="60">
+					<path class="wood" d="M2 16 8 1l6 15z" />
+					<path class="lead" d="M5.9 6.2 8 1l2.1 5.2z" />
+					<path class="body" d="M2 16q2-2 4 0 2-2 4 0 2-2 4 0v29H2z" />
+					<path class="edge" d="M6 16v29M10 16v29" />
+					<path class="metal" d="M1.5 45h13v6h-13zM1.5 48h13" />
+					<path class="rubber" d="M2.5 51h11v5q0 3-3 3h-5q-3 0-3-3z" />
+				</svg>
+			</i>
+			{/* The slider says the same to a screen reader, and takes the keys. */}
+			<div class="ends" aria-hidden="true">
+				<button type="button" tabindex="-1" data-to="0">First draft</button>
+				<button type="button" tabindex="-1" data-to="100">Last draft</button>
+			</div>
 		</div>
 	</figure>
 </draft-portrait>
@@ -28,45 +44,121 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 <script>
 	const HOLD = 1100;
 	const ERASE = 3600;
+	const JUMP = 1100;
+	/** A crumb of rubber for every so many hundredths of the way, and never too many at once. */
+	const CRUMB = 1.6;
+	const CRUMBS = 16;
 	const calm = matchMedia('(prefers-reduced-motion: reduce)');
 	const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
+	const clamp = (n: number, most: number) => Math.min(most, Math.max(-most, n));
 
 	class DraftPortrait extends HTMLElement {
 		#frame = 0;
 
 		connectedCallback() {
 			const range = this.querySelector('input')!;
-			const drawing = this.querySelector('.drawing')!;
-			this.querySelector<HTMLElement>('.slide')!.hidden = false;
-			const draw = (value: number) => {
-				this.style.setProperty('--at', String(value / 100));
-				range.setAttribute('aria-valuetext', `${Math.round(value)}% erased`);
+			const drawing = this.querySelector<HTMLElement>('.drawing')!;
+			const slide = this.querySelector<HTMLElement>('.slide')!;
+			const pencil = slide.querySelector<HTMLElement>('.pencil')!;
+			slide.hidden = false;
+
+			/** Where the pencil is, from 0 to 100. It follows the slider, a little behind. */
+			let at = 0;
+			/** Where it last turned over, or could have. */
+			let turn = 0;
+			let shed = 0;
+			let still = 0;
+			const crumb = () => {
+				if (slide.querySelectorAll('.crumb').length >= CRUMBS) return;
+				const bit = document.createElement('i');
+				bit.className = 'crumb';
+				bit.style.setProperty('--size', `${2 + Math.round(Math.random() * 2)}px`);
+				slide.append(bit);
+				const [x, up, turned] = [-4 - Math.random() * 22, 3 + Math.random() * 9, Math.random() * 300];
+				bit.animate(
+					[
+						{ transform: 'none', opacity: 1, easing: 'ease-out' },
+						{ transform: `translate(${x * 0.6}px, ${-up}px) rotate(${turned / 2}deg)`, opacity: 1, offset: 0.35, easing: 'ease-in' },
+						{ transform: `translate(${x}px, 4px) rotate(${turned}deg)`, opacity: 1, offset: 0.75 },
+						{ transform: `translate(${x}px, 4px) rotate(${turned}deg)`, opacity: 0 },
+					],
+					{ duration: 700 + Math.random() * 300 },
+				).onfinish = () => bit.remove();
 			};
-			const show = (value: number) => {
-				range.value = String(value);
-				draw(value);
+			const draw = (to: number) => {
+				const by = to - at;
+				at = to;
+				this.style.setProperty('--at', String(at / 100));
+				range.setAttribute('aria-valuetext', `${Math.round(range.valueAsNumber)}% erased`);
+				if (by === 0) return;
+				// It turns over once it's clear which way it's going, so a shaky hand doesn't spin it.
+				const drawn = this.hasAttribute('data-drawing');
+				turn = drawn ? Math.min(turn, at) : Math.max(turn, at);
+				if (Math.abs(at - turn) > 2) {
+					this.toggleAttribute('data-drawing', !drawn);
+					turn = at;
+				}
+				if (calm.matches) return;
+				this.style.setProperty('--lean', `${clamp(by * 9, 20).toFixed(1)}deg`);
+				this.toggleAttribute('data-moving', true);
+				clearTimeout(still);
+				still = window.setTimeout(() => {
+					this.removeAttribute('data-moving');
+					this.style.setProperty('--lean', '0deg');
+				}, 110);
+				shed = by > 0 ? shed + by : 0;
+				if (shed > CRUMB) {
+					shed = 0;
+					crumb();
+				}
 			};
-			const stop = () => {
-				cancelAnimationFrame(this.#frame);
-				this.removeAttribute('data-erasing');
-			};
-			const erase = () => {
+			const stop = () => cancelAnimationFrame(this.#frame);
+			/** Goes where the slider is. */
+			const follow = () => {
 				stop();
-				show(0);
+				if (calm.matches) return draw(range.valueAsNumber);
+				let last = performance.now();
+				const step = (now: number) => {
+					const goal = range.valueAsNumber;
+					const next = goal + (at - goal) * Math.exp(-Math.max(0, now - last) / 55);
+					last = now;
+					const there = Math.abs(goal - next) < 0.05;
+					draw(there ? goal : next);
+					if (!there) this.#frame = requestAnimationFrame(step);
+				};
+				this.#frame = requestAnimationFrame(step);
+			};
+			/** Goes there by itself. */
+			const run = (to: number, time: number, hold = 0, done = () => {}) => {
+				stop();
+				const show = (value: number) => {
+					range.value = String(value);
+					draw(value);
+				};
+				if (calm.matches) return show(to);
+				const from = at;
 				let start = 0;
 				const step = (now: number) => {
-					start ||= now + HOLD;
-					const t = Math.min(1, Math.max(0, (now - start) / ERASE));
-					this.toggleAttribute('data-erasing', t > 0 && t < 1);
-					show(100 * ease(t));
+					start ||= now + hold;
+					const t = Math.min(1, Math.max(0, (now - start) / time));
+					show(from + (to - from) * ease(t));
 					if (t < 1) this.#frame = requestAnimationFrame(step);
+					else done();
 				};
 				this.#frame = requestAnimationFrame(step);
 			};
 
-			// It plays each time the drawing comes back into view, until someone takes the slider.
+			// It plays each time the drawing comes back into view, until someone takes the pencil.
 			let ready = true;
 			let taken = false;
+			let hopped = false;
+			/** Two small hops, once: it can be picked up. */
+			const hop = () => {
+				if (hopped || taken) return;
+				hopped = true;
+				const up = (y: number) => ({ translate: `0 ${-y}px`, easing: y ? 'ease-in' : 'ease-out' });
+				pencil.animate([up(0), up(9), up(0), up(4), up(0)], { duration: 760, delay: 500 });
+			};
 			const watch = new IntersectionObserver(
 				([entry]) => {
 					if (!entry.isIntersecting) {
@@ -74,8 +166,10 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 						stop();
 					} else if (ready && entry.intersectionRatio >= 0.55) {
 						ready = false;
-						if (calm.matches) show(100);
-						else erase();
+						this.removeAttribute('data-drawing');
+						at = turn = 0;
+						draw(0);
+						run(100, ERASE, HOLD, hop);
 					}
 				},
 				{ threshold: [0, 0.55] },
@@ -101,8 +195,36 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 			range.addEventListener('keydown', (e) => e.key !== 'Tab' && take());
 			range.addEventListener('input', () => {
 				take();
-				draw(range.valueAsNumber);
+				follow();
 			});
+			for (const end of slide.querySelectorAll<HTMLElement>('[data-to]')) {
+				end.addEventListener('click', () => {
+					take();
+					run(Number(end.dataset.to), JUMP);
+				});
+			}
+
+			// Rubbing on the drawing itself. A finger still scrolls the page up and down.
+			let rub: { x: number; y: number; on: boolean } | undefined;
+			drawing.addEventListener('pointerdown', (e) => {
+				if (e.isPrimary && e.button === 0) rub = { x: e.clientX, y: e.clientY, on: false };
+			});
+			drawing.addEventListener('pointermove', (e) => {
+				if (!rub || !e.isPrimary) return;
+				if (!rub.on) {
+					const [x, y] = [Math.abs(e.clientX - rub.x), Math.abs(e.clientY - rub.y)];
+					if (x < 6 || x < y) return;
+					rub.on = true;
+					drawing.setPointerCapture(e.pointerId);
+					take();
+				}
+				const box = drawing.getBoundingClientRect();
+				const thumb = pencil.offsetWidth;
+				range.value = String((100 * (e.clientX - box.left - thumb / 2)) / (box.width - thumb));
+				// Heard by the slider above, and by sound.ts.
+				range.dispatchEvent(new Event('input', { bubbles: true }));
+			});
+			for (const end of ['pointerup', 'pointercancel']) drawing.addEventListener(end, () => (rub = undefined));
 		}
 	}
 	customElements.define('draft-portrait', DraftPortrait);
@@ -110,8 +232,8 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 
 <style>
 	.portrait {
-		--thumb: 1.125rem;
-		/* The eraser stays in line with the slider's marker below it. */
+		--thumb: 2rem;
+		/* What's rubbed out ends right above the pencil. */
 		--edge: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at, 0));
 		display: block;
 		max-width: 30rem;
@@ -122,6 +244,10 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 		--lit: light-dark(#ffffff, #e8edfc);
 		position: relative;
 		aspect-ratio: 917 / 1087;
+		user-select: none;
+		-webkit-user-select: none;
+		touch-action: pan-y pinch-zoom;
+		cursor: ew-resize;
 		forced-color-adjust: none;
 		print-color-adjust: exact;
 		& i {
@@ -133,7 +259,7 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 		&::after {
 			content: '';
 			position: absolute;
-			inset: 0 auto -0.75rem var(--edge);
+			inset: 0 auto -1rem var(--edge);
 			width: 1px;
 			background: var(--accent-ink);
 			opacity: 0;
@@ -152,7 +278,7 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 		--ink: #0b236c;
 		--lit: #ffffff;
 	}
-	.portrait[data-erasing] .drawing::after,
+	.portrait[data-moving] .drawing::after,
 	.portrait:has(input:active) .drawing::after {
 		opacity: 1;
 	}
@@ -170,18 +296,136 @@ const masks = `--figure:url(${figure.src});--light:url(${light.src});--marks:url
 	.marks {
 		--soft: calc(var(--at, 0) * 112% - 12%);
 		background: var(--link);
-		mask-image: var(--marks), linear-gradient(90deg, transparent var(--soft), #000 calc(var(--soft) + 12%));
+		mask-image: var(--draft), linear-gradient(90deg, transparent var(--soft), #000 calc(var(--soft) + 12%));
 		mask-composite: intersect;
 	}
 	.slide {
-		margin-top: var(--s-1);
+		/* How far up the ruler is, from the bottom of the slider. */
+		--floor: 0.75rem;
+		--tall: 5rem;
+		position: relative;
+		& input {
+			position: relative;
+			height: var(--tall);
+			background: none;
+			cursor: grab;
+			-webkit-tap-highlight-color: transparent;
+			&:active {
+				cursor: grabbing;
+			}
+			/* The pencil is drawn over it. This is the part you hold. */
+			&::-webkit-slider-thumb {
+				height: var(--tall);
+				background: none;
+				clip-path: none;
+			}
+			&::-moz-range-thumb {
+				height: var(--tall);
+				background: none;
+				clip-path: none;
+			}
+		}
+	}
+	/* The marks on the ruler are rubbed out too, and only the line is left. */
+	.ruler {
+		position: absolute;
+		inset: calc(var(--tall) - var(--floor) - 9px) calc(var(--thumb) / 2) auto;
+		height: 10px;
+		border-bottom: 1px solid var(--link);
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background:
+				linear-gradient(90deg, var(--link) 1px, transparent 0) 0 100% / calc((100% - 1px) / 10) 9px repeat-x,
+				/* The same width as the one above, or rounding pulls the two apart. */
+				linear-gradient(90deg, transparent 0 20%, var(--line) 0 calc(20% + 1px), transparent 0 40%, var(--line) 0 calc(40% + 1px), transparent 0 60%, var(--line) 0 calc(60% + 1px), transparent 0 80%, var(--line) 0 calc(80% + 1px), transparent 0)
+					0 100% / calc((100% - 1px) / 10) 5px repeat-x;
+			clip-path: inset(0 0 0 calc(100% * var(--at, 0)));
+		}
+	}
+	.pencil {
+		position: absolute;
+		top: calc(var(--tall) - var(--floor) - 60px);
+		left: calc((100% - var(--thumb)) * var(--at, 0));
+		display: grid;
+		justify-items: center;
+		width: var(--thumb);
+		pointer-events: none;
+		transform-origin: 50% 100%;
+		/* The top falls behind when it moves, as in a hand. */
+		rotate: calc(-1 * var(--lean, 0deg));
+		transition: rotate 220ms var(--ease-draft);
+		& svg {
+			overflow: visible;
+			transition: rotate 420ms var(--ease-draft);
+			stroke: var(--on-accent);
+			stroke-linejoin: round;
+		}
+	}
+	.portrait[data-drawing] .pencil svg {
+		rotate: 180deg;
+	}
+	.body {
+		fill: var(--accent);
+	}
+	.edge {
+		fill: none;
+		opacity: 0.35;
+	}
+	.wood {
+		fill: #f7e3bd;
+	}
+	/* A blue pencil, so the point shows on a dark page too. */
+	.lead {
+		fill: var(--link);
+		stroke: var(--link);
+	}
+	.metal {
+		fill: #c3cef5;
+	}
+	.rubber {
+		fill: #6f8ff5;
+	}
+	.slide :global(.crumb) {
+		position: absolute;
+		top: calc(var(--tall) - var(--floor) - 4px);
+		left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at, 0));
+		width: var(--size);
+		height: var(--size);
+		background: var(--link);
+		pointer-events: none;
 	}
 	.ends {
 		display: flex;
 		justify-content: space-between;
-		margin-top: calc(-1 * var(--s-1));
-		color: var(--muted);
-		font: 400 var(--t-small)/1.5 var(--font-ui);
+		& button {
+			min-height: var(--control);
+			padding: 0 calc(var(--thumb) / 2);
+			border: 0;
+			color: var(--muted);
+			background: none;
+			font: 400 var(--t-small)/1.5 var(--font-ui);
+			cursor: var(--cur-dart, pointer);
+			transition: color 160ms ease;
+			@media (hover: hover) {
+				&:hover {
+					color: var(--link);
+				}
+			}
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pencil,
+		.pencil svg {
+			transition: none;
+		}
+	}
+	@media (forced-colors: active) {
+		.pencil,
+		.ruler {
+			forced-color-adjust: none;
+		}
 	}
 	@media print {
 		.slide {

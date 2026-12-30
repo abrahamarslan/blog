@@ -1,0 +1,158 @@
+---
+import '../styles/wall.css';
+import Rocket from 'lucide-static/icons/rocket.svg';
+import Flip from 'lucide-static/icons/flip-horizontal-2.svg';
+import Grid from 'lucide-static/icons/grid-3x3.svg';
+import Pin from 'lucide-static/icons/pin.svg';
+import Redo from 'lucide-static/icons/redo-2.svg';
+import Ruler from 'lucide-static/icons/ruler.svg';
+import Trash from 'lucide-static/icons/trash-2.svg';
+import Undo from 'lucide-static/icons/undo-2.svg';
+import X from 'lucide-static/icons/x.svg';
+import PageHeader from '../components/PageHeader.astro';
+import { AUTHOR, WALL } from '../consts';
+import Base from '../layouts/Base.astro';
+import { INKS, MOST, type Tool } from '../lib/doodle';
+
+const first = AUTHOR.split(' ')[0];
+/** Nothing on the site links here except the other easter eggs, and search engines are asked to skip it. */
+const intro = WALL.open ? 'You weren’t supposed to find this. Since you’re here, draw something and pin it up.' : 'You weren’t supposed to find this. The wall is full, but have a look around.';
+const TOOLS: [Tool, string][] = [
+	['pencil', 'Pencil'],
+	['brush', 'Brush'],
+	['marker', 'Marker'],
+	['crayon', 'Crayon'],
+	['eye', 'Googly eyes'],
+	['eraser', 'Eraser'],
+];
+const INK_NAMES = { ink: 'Ink', blue: 'Blue', amber: 'Amber', red: 'Red', green: 'Green', violet: 'Violet' };
+const SIZES = ['Fine', 'Medium', 'Thick'];
+---
+
+<Base title="The wall" description="Drawings by people who found this page." index={false}>
+	<PageHeader title="The wall" intro={intro} />
+	<div class="bp-doodles">
+		<noscript><p class="bp-fine">The wall needs JavaScript, for the paper and for everything pinned to it.</p></noscript>
+		{
+			WALL.open && (
+				<section class="bp-mat needs-script" aria-label="Drawing pad">
+					<div class="acts" role="toolbar" aria-label="Paper">
+						<button type="button" data-act="undo" title="Undo (Ctrl or ⌘ + Z)"><Undo aria-hidden="true" /><span>Undo</span></button>
+						<button type="button" data-act="redo" title="Redo (Ctrl or ⌘ + Shift + Z)"><Redo aria-hidden="true" /><span>Redo</span></button>
+						<button type="button" data-act="straight" aria-pressed="false" title="Straight lines, every 15° (hold Shift)"><Ruler aria-hidden="true" /><span>Straight</span></button>
+						<button type="button" data-act="mirror" aria-pressed="false" title="Draw both sides at once (M)"><Flip aria-hidden="true" /><span>Mirror</span></button>
+						<button type="button" data-act="grid" aria-pressed="true" title="Lines on the paper (G)"><Grid aria-hidden="true" /><span>Grid</span></button>
+						<button type="button" data-act="clear"><Trash aria-hidden="true" /><span>Clear</span></button>
+						<span class="reading" aria-hidden="true"></span>
+					</div>
+					<div class="board">
+						<b class="unit" aria-hidden="true">cm</b>
+						<div class="rule" aria-hidden="true"></div>
+						<div class="rule side" aria-hidden="true"></div>
+						<div class="paper" tabindex="0" role="application" aria-label="Paper. Move with the arrow keys, and press Space to put the pen down or lift it.">
+							<div class="plan"></div>
+							<div class="axis"></div>
+							<div class="guide"></div>
+							<div class="ring"></div>
+							<div class="hint" hidden>
+								<p role="status"></p>
+								<button type="button" data-act="another">Another</button>
+								<button type="button" data-act="blank">Blank</button>
+							</div>
+							<div class="inspector" role="alertdialog" aria-label="Site inspection" aria-describedby="inspector-says" hidden>
+								<div>
+									<b>Site inspection</b>
+									<p id="inspector-says"></p>
+									<div class="answers">
+										<button type="button" data-answer="rocket"><Rocket aria-hidden="true" />Make it a rocket</button>
+										<button type="button" data-answer="clear">Rub it out</button>
+										<button type="button" data-answer="send">Pin it as it is</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="tray">
+						<div class="tools" role="radiogroup" aria-label="Tool">
+							{TOOLS.map(([tool, name], i) => (
+								<button type="button" role="radio" aria-checked="false" data-tool={tool} aria-label={name} title={`${name} (${i + 1})`}>
+									<span class="art">
+										{tool === 'eye' ? (
+											<><i class="stick"></i><i class="eye"></i></>
+										) : (
+											<svg viewBox="0 0 44 110" aria-hidden="true">
+												{tool === 'pencil' && <><path class="wood" d="M13 34 22 6l9 28z" /><path class="tip" d="M19 15.5 22 6l3 9.5z" /><path class="hold" d="M13 34q2.3-3 4.5 0 2.200-3 4.5 0 2.200-3 4.5 0 2.200-3 4.5 0v80H13z" /><path class="edge" d="M17.5 34v80M26.5 34v80" /></>}
+												{tool === 'brush' && <><path class="tip" d="M22 3c1 9 8 14 7 25l-2 9H17l-2-9C14 17 21 12 22 3z" /><path class="metal" d="M16.5 37h11v15h-11zM16.5 43h11M16.5 47h11" /><path class="wood" d="M16.5 52h11c3 14 1 34-1 62h-9c-2-28-4-48-1-62z" /></>}
+												{tool === 'marker' && <><path class="tip" d="M16 22 28 10v14H16z" /><path class="metal" d="M13 24h18l3 15H10z" /><path class="body" d="M8 39h28v75H8z" /><path class="hold" d="M8 52h28v14H8z" /></>}
+												{tool === 'crayon' && <><path class="tip" d="M17 8h10l5 24H12z" /><path class="hold" d="M10 32h24v82H10z" /><path class="band" d="M10 46h24v6H10zM10 58h24v28H10z" /></>}
+												{tool === 'eraser' && <><path class="rubber" d="M12 8h20q4 0 4 4v32H8V12q0-4 4-4z" /><path class="body" d="M7 40h30v74H7z" /><path class="edge" d="M7 54h30M7 60h30" /></>}
+											</svg>
+										)}
+									</span>
+								</button>
+							))}
+						</div>
+						<div class="inks">
+							<div role="radiogroup" aria-label="Color">
+								{INKS.map((ink) => (
+									<button type="button" role="radio" aria-checked="false" data-ink={ink} aria-label={INK_NAMES[ink]} title={INK_NAMES[ink]} style={`--c:var(--ink-${ink})`}><i></i></button>
+								))}
+							</div>
+							<div role="radiogroup" aria-label="Thickness">
+								{SIZES.map((size, i) => (
+									<button type="button" role="radio" aria-checked="false" data-size={i + 1} aria-label={size} title={`${size} ([ and ])`}><i style={`--d:${[5, 10, 17][i]}px`}></i></button>
+								))}
+							</div>
+						</div>
+					</div>
+					<form>
+						{/* A trap for bots: people never see it or tab into it. */}
+						<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+						<input name="who" maxlength={MOST.name} autocomplete="nickname" placeholder="Your name" aria-label="Your name, if you like" />
+						<input name="words" maxlength={MOST.words} autocomplete="off" placeholder="A few words" aria-label="A few words, if you like" />
+						<button type="submit"><Pin aria-hidden="true" />Pin it up</button>
+					</form>
+					<p class="bp-fine">
+						{first} looks at each one before it goes up. Then anyone can see the drawing, the name and the words. The last two are optional. <a class="bp-link" href="/privacy/#the-wall">Privacy</a>
+					</p>
+				</section>
+			)
+		}
+		<form class="desk needs-script" hidden>
+			<b>{first}’s desk</b>
+			<p role="status">Type the key to see who’s waiting.</p>
+			<input type="password" name="key" autocomplete="current-password" aria-label="Key" />
+			<button type="submit"><span class="for-in">Leave</span><span class="for-out">Sit down</span></button>
+		</form>
+		<section class="needs-script" aria-label="Pinned up">
+			<ul class="pinned" role="list"></ul>
+			<div class="state" role="status" hidden>
+				<p></p>
+				<button type="button">Try again</button>
+			</div>
+			<button type="button" class="more" hidden>Show more</button>
+		</section>
+		<dialog aria-labelledby="one-name">
+			<div class="box">
+				<header>
+					<h2 id="one-name"></h2>
+					<time class="bp-mono"></time>
+					<button type="button" data-one="close" aria-label="Close"><X aria-hidden="true" /></button>
+				</header>
+				<div class="paper"></div>
+				<p class="words"></p>
+				<div class="ways">
+					<button type="button" data-one="up">Put it up</button>
+					<button type="button" data-one="again">Draw it again</button>
+					<button type="button" data-one="over">Draw over it</button>
+					<button type="button" data-one="save" data-saves>Save picture</button>
+					<button type="button" data-one="remove">Take it down</button>
+				</div>
+			</div>
+		</dialog>
+	</div>
+</Base>
+
+<script>
+	import '../scripts/wall';
+</script>

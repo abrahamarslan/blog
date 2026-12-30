@@ -115,6 +115,11 @@ export const SOUNDS = {
 	/** The plotter's own motor and pen follow the drawing. These are its other moments. */
 	redrawn: 'redlinePencil',
 	drawingDone: 'checkedStamp',
+	/** On the wall: an eye goes on the paper, the paper is cleared, a drawing leaves, and it's pinned up. */
+	eyeStuck: 'bookSpine',
+	sheetCleared: 'collapse',
+	sent: 'expand',
+	pinned: 'checkedStamp',
 } as const satisfies Record<string, SoundName | false>;
 export type SoundName = keyof typeof import('./scripts/sounds').recipes;
 
@@ -141,6 +146,7 @@ export const HOTKEYS = {
 		/** Easter eggs. The list only shows them to readers who have found them. */
 		blueSheet: 'Shift+B',
 		plotter: 'Shift+P',
+		wall: 'Shift+W',
 		/** These four only work while a picture is open. */
 		pictureTags: 'T',
 		pictureWalk: 'W',
@@ -228,4 +234,11 @@ export const PLOTTER = {
 	on: true,
 	/** How long a finished drawing stays before the next one starts, in seconds. */
 	rest: 4,
+};
+
+/** The wall, an easter egg at /wall/ where readers pin up drawings. The code that keeps them is in wall/. */
+export const WALL = {
+	/** False takes the paper away, so nobody can add one. What's pinned stays up. */
+	open: true,
+	api: 'https://wall.techblueprint.org',
 };

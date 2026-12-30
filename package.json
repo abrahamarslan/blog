@@ -14,7 +14,9 @@
     "design": "node scripts/design.mjs",
     "picture": "node scripts/picture.mjs",
     "links": "node scripts/links.mjs",
-    "newsletter": "npx wrangler@4 deploy --config newsletter/wrangler.jsonc"
+    "newsletter": "npx wrangler@4 deploy --config newsletter/wrangler.jsonc",
+    "wall": "npx wrangler@4 deploy --config wall/wrangler.jsonc",
+    "wall:dev": "npx wrangler@4 dev --config wall/wrangler.jsonc --port 8787"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.1",

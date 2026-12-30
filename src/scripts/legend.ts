@@ -22,11 +22,12 @@ const WHAT: Record<HotkeyId, string> = {
 	help: 'Show this list',
 	blueSheet: 'Turn the page into a blueprint',
 	plotter: 'Open the plotter',
+	wall: 'Go to the wall',
 };
 /** These have a list of their own, once a picture has been open. */
 const PICTURE: HotkeyId[] = ['pictureTags', 'pictureWalk', 'pictureMap', 'picturePlay'];
 /** Not listed until you've found them. */
-const EGGS: Partial<Record<HotkeyId, string>> = { blueSheet: 'blue-sheet', plotter: 'plotter' };
+const EGGS: Partial<Record<HotkeyId, string>> = { blueSheet: 'blue-sheet', plotter: 'plotter', wall: 'wall' };
 const wasFound = (egg: string) => {
 	try {
 		return localStorage.getItem(egg) === 'found';
@@ -84,7 +85,7 @@ const build = () => {
 		for (const id of PICTURE) if (HOTKEYS.keys[id]) row(its, partsOf(HOTKEYS.keys[id]), WHAT[id]);
 		row(its, ['Esc'], 'Close it');
 	}
-	if (hidden > 0) make('p', `${hidden === 1 ? 'One more isn’t' : 'Two more aren’t'} on this list. You’ll have to find ${hidden === 1 ? 'it' : 'them'}.`, box);
+	if (hidden > 0) make('p', `${hidden === 1 ? 'One more isn’t' : `${['Two', 'Three'][hidden - 2]} more aren’t`} on this list. You’ll have to find ${hidden === 1 ? 'it' : 'them'}.`, box);
 
 	const label = make('label', '', box);
 	const box_ = make('input', '', label);

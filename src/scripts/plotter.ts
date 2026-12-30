@@ -186,8 +186,9 @@ panel.innerHTML = `<div>
 		<button type="button" data-pen="1" aria-pressed="false" hidden><span>Thin</span></button>
 		<button type="button" data-pen="2" aria-pressed="true" hidden><span>Ink</span></button>
 		<button type="button" data-pen="3" aria-pressed="false" hidden><span>Amber</span></button>
-		<button type="button" data-redraw hidden>Redraw it</button>
 		<button type="button" data-clear hidden>Clear</button>
+		<button type="button" data-redraw hidden>Redraw it</button>
+		<a href="/wall/" data-wall hidden>To the wall</a>
 		<button type="button" data-done hidden>Done</button>
 	</div>
 </div>`;
@@ -445,6 +446,7 @@ const drawing = (on: boolean) => {
 const refresh = () => {
 	const any = panel.hasAttribute('data-drawing') && sketch.length > 0;
 	part('redraw').hidden = part('clear').hidden = !any;
+	part('wall').hidden = true;
 };
 const choose = (which: Pen) => {
 	pen = which;
@@ -596,6 +598,12 @@ const redraw = () => {
 		pause(0, () => {
 			take(pen);
 			play('drawingDone');
+			// One easter egg leads to the next, and this works without a keyboard.
+			// It takes the place of Redraw it, which has nothing left to do.
+			const focused = document.activeElement === part('redraw');
+			part('wall').hidden = false;
+			part('redraw').hidden = true;
+			if (focused) part('wall').focus({ preventScroll: true });
 		}),
 	]);
 };

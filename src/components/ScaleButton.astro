@@ -33,6 +33,12 @@ import { SCALE } from '../consts';
 		pointer-events: auto;
 		cursor: var(--cur-dart, pointer);
 		-webkit-tap-highlight-color: transparent;
+		/* Easier to hit than it looks. */
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0 -0.625rem;
+		}
 		& [data-ratio] {
 			text-decoration: underline color-mix(in srgb, currentcolor 45%, transparent) 1px;
 			text-underline-offset: 0.35em;

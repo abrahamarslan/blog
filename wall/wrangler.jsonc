@@ -1,0 +1,22 @@
+{
+	"$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+	"name": "techblueprint-wall",
+	"main": "worker.ts",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [{ "pattern": "wall.techblueprint.org", "custom_domain": true }],
+	"observability": { "enabled": true },
+	"vars": {
+		"ORIGINS": ["https://techblueprint.org", "https://www.techblueprint.org", "http://localhost:4321"],
+		// false puts drawings on the wall at once, without you seeing them first.
+		"LOOK_FIRST": true
+	},
+	"d1_databases": [{ "binding": "DB", "database_name": "techblueprint-wall", "database_id": "af94730a-19a5-471d-81ca-36a89e9d147a", "migrations_dir": "migrations" }],
+	"ratelimits": [
+		// Drawings, and tries at your key: five a minute for each visitor.
+		{ "name": "SENDS", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+		// Everything else.
+		{ "name": "TAPS", "namespace_id": "1003", "simple": { "limit": 90, "period": 60 } }
+	]
+}

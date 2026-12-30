@@ -6,6 +6,9 @@ import { bind } from './hotkeys';
 /** Long enough that nobody does it by accident, and as long as a phone's own long press. */
 const HOLD = 550;
 
+// The third easter egg is a page of its own.
+bind('wall', () => location.assign('/wall/'), () => location.pathname !== '/wall/');
+
 if (PLOTTER.on) {
 	let busy = false;
 	const toggle = async (byKey: boolean) => {

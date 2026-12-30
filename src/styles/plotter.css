@@ -17,7 +17,9 @@
 		min-height: 0;
 		overflow: hidden;
 	}
-	& button {
+	/* Not :is(), which would outweigh the speaker's own layout below. */
+	& button,
+	& [data-wall] {
 		display: inline-flex;
 		flex: none;
 		align-items: center;
@@ -99,7 +101,7 @@
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scrollbar-width: none;
-	& > button + button {
+	& > button + :is(button, a) {
 		border-left: 1px solid var(--line);
 	}
 	& [data-done] {

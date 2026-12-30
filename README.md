@@ -218,7 +218,7 @@ The looks are `card`, `quiet`, `big`, `tape`, `margin`, `thread` and `row`. A `t
 - Sound is off until a reader presses the speaker in the footer. `SOUND` in `src/consts.ts` sets the volume or removes it, and `SOUNDS` chooses what each action plays, or `false` for silence. The sounds are made in `src/scripts/sounds.ts`, with no audio files.
 - `HOTKEYS` in `src/consts.ts` holds every keyboard shortcut. Change a key or set it to `false`, and `npm run check` finds typing mistakes. [TanStack Hotkeys](https://tanstack.com/hotkeys/latest) listens for them, in `src/scripts/hotkeys-engine.ts`. Press `?` on the site for the list.
 - `Z` shows a page at half size and `Shift + Z` fits all of it on the screen, with a button for each section. Click a spot to land on it, or a section's name for its start. `SCALE` turns that off, or only its button in the footer.
-- There are two easter eggs: `src/scripts/blue-sheet.ts` and `src/scripts/plotter.ts`. `PLOTTER` in `src/consts.ts` turns the second one off or changes how long each drawing stays.
+- There are three easter eggs: `src/scripts/blue-sheet.ts`, `src/scripts/plotter.ts` and the page `/wall/`. `PLOTTER` in `src/consts.ts` turns the second one off or changes how long each drawing stays. `WALL` has the third one's settings.
 - Interaction ideas (arrow cards, posts by year, the theme toggle) are inspired by [Astro Nano](https://github.com/markhorn-dev/astro-nano) by Mark Horn.
 
 ## Speed
@@ -271,6 +271,27 @@ npx wrangler@4 secret put RESEND_API_KEY --config newsletter/wrangler.jsonc
 ```
 
 To send an issue, make a Broadcast to that segment in Resend.
+
+## The wall
+
+At `/wall/`, readers draw something and pin it up. Only the other easter eggs lead there, and search engines are asked to skip it. `wall/worker.ts` is a Cloudflare Worker at `wall.techblueprint.org` that keeps the drawings in a D1 database.
+
+- A drawing is kept as its strokes, not as a picture. `src/lib/doodle.ts` says what fits, and both the page and the Worker use it.
+- Nobody else sees a drawing until you put it up. Open `/wall/#desk` and type the owner's key. To skip that step, set `LOOK_FIRST` to `false` in `wall/wrangler.jsonc`.
+- Senders can take their own drawing down from the browser they sent it with.
+- `WALL.open: false` in `src/consts.ts` takes the paper away and leaves the wall.
+
+To work on it, run `npm run wall:dev` beside the site. It keeps its own drawings in `wall/.wrangler/`, and its key is in `wall/.dev.vars`, as `OWNER_KEY=…`. The first time, make the tables:
+
+```sh
+npx wrangler@4 d1 migrations apply DB --local --config wall/wrangler.jsonc
+```
+
+After changing the Worker, run `npm run wall`. After adding a file to `wall/migrations/`, run the line above with `--remote`. To change the key:
+
+```sh
+npx wrangler@4 secret put OWNER_KEY --config wall/wrangler.jsonc
+```
 
 ## Deploy
 
