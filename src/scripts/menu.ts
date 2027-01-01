@@ -1,5 +1,5 @@
 // The header. The browser opens and closes the index by itself, so it works without this. Here is
-// what it leaves out, and the bar stepping aside on phones.
+// what it leaves out, such as rolling it back up, and the bar stepping aside on phones.
 import { bind, layer } from './hotkeys';
 import { play } from './sound';
 
@@ -7,18 +7,58 @@ const header = document.querySelector<HTMLElement>('header.site')!;
 const index = document.getElementById('index')!;
 
 if ('popover' in HTMLElement.prototype) {
-	const isOpen = () => index.matches(':popover-open');
-	const close = () => isOpen() && index.hidePopover();
+	const button = header.querySelector<HTMLButtonElement>('[popovertarget=index]')!;
+	// By itself a browser takes it away at once, and only some can wait for it to roll up first.
+	index.popover = 'manual';
+	const isOpen = () => index.matches(':popover-open:not([data-leaving])');
 	let opened = 0;
 	let since = 0;
-	// Before, not after: a scroll can arrive between the two.
-	index.addEventListener('beforetoggle', () => {
+	const open = () => {
 		opened = scrollY;
 		since = performance.now();
+		// On its way up, it turns around where it is.
+		index.removeAttribute('data-leaving');
+		if (!index.matches(':popover-open')) index.showPopover();
+		play('indexOpened');
+	};
+	const close = () => {
+		if (!isOpen()) return;
+		if (index.contains(document.activeElement)) button.focus({ preventScroll: true });
+		index.setAttribute('data-leaving', '');
+		play('indexClosed');
+		const moving = [...index.children].flatMap((part) => part.getAnimations());
+		Promise.all(moving.map(({ finished }) => finished)).then(
+			() => index.hasAttribute('data-leaving') && gone(),
+			() => {}, // It was opened again.
+		);
+		if (moving.length === 0) gone();
+	};
+	const gone = () => {
+		index.removeAttribute('data-leaving');
+		if (index.matches(':popover-open')) index.hidePopover();
+	};
+	const toggle = () => (isOpen() ? close() : open());
+	button.addEventListener('click', (e) => {
+		e.preventDefault();
+		toggle();
 	});
-	index.addEventListener('toggle', () => play(isOpen() ? 'indexOpened' : 'indexClosed'));
-	bind('index', () => index.togglePopover());
+	bind('index', toggle);
 	layer({ order: 50, isOpen, close });
+
+	// A key gets an answer at once, and a hand sees where it came from.
+	addEventListener(
+		'keydown',
+		(e) => {
+			index.setAttribute('data-still', '');
+			if (e.key !== 'Escape' || !isOpen()) return;
+			// One press closes one thing.
+			e.preventDefault();
+			e.stopPropagation();
+			close();
+		},
+		true,
+	);
+	addEventListener('pointerdown', () => index.removeAttribute('data-still'), true);
 
 	// A click beside it only closes it. It doesn't also follow the link that was under the finger.
 	let wasOpen = false;
@@ -46,7 +86,7 @@ if ('popover' in HTMLElement.prototype) {
 		{ passive: true },
 	);
 	// Going back to this page shouldn't find it open.
-	addEventListener('pagehide', close);
+	addEventListener('pagehide', gone);
 } else index.hidden = true;
 
 // On phones the menu steps aside while you read down, and returns as soon as you scroll up.

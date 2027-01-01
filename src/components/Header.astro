@@ -1,29 +1,18 @@
 ---
 import { Image } from 'astro:assets';
-import Right from 'lucide-static/icons/arrow-right.svg';
 import Down from 'lucide-static/icons/chevron-down.svg';
-import About from 'lucide-static/icons/user.svg';
-import Books from 'lucide-static/icons/book-open.svg';
-import Images from 'lucide-static/icons/image.svg';
-import Papers from 'lucide-static/icons/scroll-text.svg';
-import Posts from 'lucide-static/icons/file-text.svg';
-import Tags from 'lucide-static/icons/hash.svg';
-import Talks from 'lucide-static/icons/presentation.svg';
 import LogoShort from '../../assets/logo-short.svg';
 import Logo from '../../assets/logo.svg';
 import { MENU, SITE_TITLE } from '../consts';
 import { SECTIONS, type SectionPath, getMenu, whereIs } from '../lib/menu';
 import FormattedDate from './FormattedDate.astro';
 
-const ICONS = { '/blog/': Posts, '/papers/': Papers, '/talks/': Talks, '/books/': Books, '/images/': Images, '/tags/': Tags, '/about/': About };
 const path = Astro.url.pathname;
 const here = whereIs(path);
 const isHere = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
 // The left says where you are. The words on the right are the same on every page, so they never move.
 const words = SECTIONS.filter(({ href }) => (MENU.words as readonly SectionPath[]).includes(href));
 const { counts, newest } = await getMenu();
-const Sample = newest ? ICONS[newest.section] : Posts;
-const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 ---
 
 <header class="site print:hidden sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
@@ -47,44 +36,44 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 			<ul class:list={['words', here && 'spare']}>
 				{words.map(({ href, name }) => <li><a href={href} aria-current={isHere(href)}>{name}</a></li>)}
 			</ul>
-			<button class="open" type="button" popovertarget="index">Index<Down {...small} /></button>
+			<button class="open" type="button" popovertarget="index"><span>Index<Down width={16} height={16} aria-hidden="true" /></span></button>
 			<div class="index" id="index" popover>
-				<ul class="wrap">
-					{
-						SECTIONS.map(({ href, title, about }) => {
-							const Icon = ICONS[href];
-							return (
+				<div class="shade"></div>
+				<div class="roll">
+					<ul class="wrap">
+						{
+							SECTIONS.map(({ href, title, about }) => (
 								<li>
 									<a href={href} aria-current={isHere(href)}>
-										<Icon {...small} />
 										<b>{title}</b>
-										{counts[href] !== undefined && <i>{counts[href] || 'Soon'}</i>}
+										{MENU.counts && counts[href] !== undefined && <i>{counts[href] || 'Soon'}</i>}
 										<span>{about}</span>
 									</a>
 								</li>
-							);
-						})
-					}
-					{
-						newest && (
-							<li class="newest">
-								<a href={newest.href} aria-current={isHere(newest.href)}>
-									<div class="sample" aria-hidden="true">
-										{newest.cover ? <Image layout="none" src={newest.cover} alt="" height={144} /> : newest.picture ? <img src={newest.picture} alt="" loading="lazy" decoding="async" /> : <Sample width={24} height={24} />}
-									</div>
-									<div class="what">
-										<i>Newest</i>
-										<b dir="auto">{newest.title}</b>
-										<span>
-											{newest.kind}, <FormattedDate date={newest.date} />
-										</span>
-									</div>
-									<Right {...small} />
-								</a>
-							</li>
-						)
-					}
-				</ul>
+							))
+						}
+						{
+							newest && (
+								<li class="newest">
+									<a href={newest.href} aria-current={isHere(newest.href)}>
+										{(newest.cover || newest.picture) && (
+											<div class="sample" aria-hidden="true">
+												{newest.cover ? <Image layout="none" src={newest.cover} alt="" height={144} /> : <img src={newest.picture} alt="" loading="lazy" decoding="async" />}
+											</div>
+										)}
+										<div class="what">
+											<i>Newest</i>
+											<b dir="auto">{newest.title}</b>
+											<span>
+												{newest.kind}, <FormattedDate date={newest.date} />
+											</span>
+										</div>
+									</a>
+								</li>
+							)
+						}
+					</ul>
+				</div>
 			</div>
 		</nav>
 	</div>
@@ -97,6 +86,8 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 <style>
 	.site {
 		--head: 4.25rem;
+		--open: 280ms;
+		--close: 200ms;
 		&:has(.index:popover-open) {
 			background: var(--bg);
 		}
@@ -169,7 +160,6 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 		color: var(--primary);
 	}
 	.open {
-		gap: var(--s-1);
 		margin-left: var(--s-2);
 		color: var(--link);
 		font-weight: 600;
@@ -181,56 +171,76 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 			height: 1.25rem;
 			background: var(--line);
 		}
-		& :global(svg) {
-			transition: rotate 200ms var(--ease-draft);
+		/* It gives a little under the finger. The line beside it doesn't. */
+		& span {
+			display: flex;
+			align-items: center;
+			gap: var(--s-1);
+			transition: transform 160ms var(--ease-draft);
 		}
-		&:has(+ :popover-open) :global(svg) {
-			rotate: 180deg;
+		&:active span {
+			transform: scale(0.97);
+		}
+		& :global(svg) {
+			transition: transform var(--close) var(--ease-draft);
+		}
+		&:has(+ :popover-open:not([data-leaving])) :global(svg) {
+			transform: rotate(180deg);
+			transition-duration: var(--open);
 		}
 	}
 
-	/* The sheet goes from edge to edge, and what's on it stays in the page's column. */
+	/* A drawing on a roll. The roll is behind the bar, and the sheet comes down from it in one piece with
+	   its lower edge first, and goes back the same way a little faster. Nothing on it moves by itself.
+	   This box is the window below the bar. The sheet is cut off at its top, so it never covers the bar. */
 	.index {
 		position: fixed;
-		inset: var(--head) 0 auto;
+		inset: var(--head) 0 0;
 		width: auto;
 		max-width: none;
 		height: auto;
-		max-height: calc(100dvh - var(--head));
+		max-height: none;
 		margin: 0;
 		padding: 0;
+		overflow: hidden;
+		border: 0;
+		border-top: 1px solid var(--primary);
+		background: none;
+		color: var(--text);
+		/* What's beside the sheet is the page, so a press there closes this. */
+		pointer-events: none;
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		background: var(--bg);
+		opacity: 0;
+		transition: opacity var(--close) var(--ease-draft);
+		:popover-open:not([data-leaving]) > & {
+			opacity: 0.75;
+			transition-duration: var(--open);
+			@starting-style {
+				opacity: 0;
+			}
+		}
+	}
+	.roll {
+		position: relative;
+		max-height: 100%;
 		overflow: hidden auto;
 		overscroll-behavior: contain;
-		border: solid var(--primary);
-		border-width: 1px 0 1.5px;
+		border-bottom: 1.5px solid var(--primary);
 		background: var(--surface);
-		color: var(--text);
-		clip-path: inset(0 0 100%);
-		transition:
-			clip-path 160ms var(--ease-draft),
-			display 160ms allow-discrete,
-			overlay 160ms allow-discrete;
-		&::backdrop {
-			inset: var(--head) 0 0;
-			background: var(--bg);
-			opacity: 0;
-			transition:
-				opacity 160ms,
-				display 160ms allow-discrete,
-				overlay 160ms allow-discrete;
+		:popover-open:not([data-leaving]) > & {
+			pointer-events: auto;
 		}
-		&:popover-open {
-			clip-path: inset(0);
-			transition-duration: 260ms;
-			&::backdrop {
-				opacity: 0.75;
-				transition-duration: 260ms;
-			}
+		transform: translateY(-100%);
+		transition: transform var(--close) var(--ease-draft);
+		:popover-open:not([data-leaving]) > & {
+			transform: translateY(0);
+			transition-duration: var(--open);
 			@starting-style {
-				clip-path: inset(0 0 100%);
-				&::backdrop {
-					opacity: 0;
-				}
+				transform: translateY(-100%);
 			}
 		}
 
@@ -251,9 +261,9 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 		& a {
 			position: relative;
 			display: grid;
-			grid-template-columns: auto minmax(0, 1fr) auto;
+			grid-template-columns: minmax(0, 1fr) auto;
 			align-content: start;
-			align-items: center;
+			align-items: baseline;
 			column-gap: var(--s-2);
 			padding: var(--s-4);
 			-webkit-tap-highlight-color: transparent;
@@ -276,9 +286,6 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 				width: 3px;
 				background: var(--accent);
 			}
-			& :global(svg) {
-				color: var(--link);
-			}
 		}
 		& b {
 			color: var(--primary);
@@ -296,12 +303,12 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 			line-height: 1.4;
 			text-wrap: pretty;
 		}
-		/* Twice as wide as the others, with a look at it: a cover, a picture, or the kind of page it is. */
+		/* Twice as wide as the others, with its cover or picture if it has one. */
 		& .newest {
 			grid-column: span 2;
 			& a {
-				grid-template-columns: auto minmax(0, 1fr) auto;
-				align-content: center;
+				display: flex;
+				align-items: center;
 				column-gap: var(--s-4);
 			}
 			& .what {
@@ -316,27 +323,14 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 				}
 			}
 			& .sample {
-				display: grid;
-				place-items: center;
-				min-width: 3rem;
+				flex: none;
 				height: 4.5rem;
 				border: 1px solid var(--line);
-				background:
-					linear-gradient(var(--tint) 1px, transparent 0) 0 0 / 0.5rem 0.5rem,
-					linear-gradient(90deg, var(--tint) 1px, transparent 0) 0 0 / 0.5rem 0.5rem;
 				& img {
 					width: auto;
 					max-width: 6rem;
 					height: calc(4.5rem - 2px);
 					object-fit: cover;
-				}
-			}
-			& a > :global(svg) {
-				transition: translate 200ms var(--ease-draft);
-			}
-			@media (hover: hover) {
-				& a:hover > :global(svg) {
-					translate: var(--s-1) 0;
 				}
 			}
 		}
@@ -362,7 +356,7 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 		.here a::after {
 			bottom: -1px;
 		}
-		.index {
+		.roll {
 			& ul {
 				grid-template-columns: repeat(2, minmax(0, 1fr));
 			}
@@ -382,7 +376,7 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 		.spare {
 			display: none;
 		}
-		.index {
+		.roll {
 			& ul {
 				width: 100%;
 				grid-template-columns: minmax(0, 1fr);
@@ -410,11 +404,29 @@ const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 			padding-inline: 6px; /* drawing */
 		}
 	}
+	/* Opened or closed with a key, it's simply there, or gone. */
+	.site:has(.index[data-still]) {
+		--open: 0s;
+		--close: 0s;
+	}
 	@media (prefers-reduced-motion: reduce) {
-		.index,
-		.index::backdrop,
-		.open :global(svg) {
-			transition: none;
+		/* Nothing travels. It fades in where it is, at the same pace. */
+		.roll {
+			transform: none;
+			opacity: 0;
+			/* global.css stops every other transition. */
+			transition: opacity var(--close) var(--ease-draft) !important;
+			:popover-open:not([data-leaving]) > & {
+				transform: none;
+				opacity: 1;
+				@starting-style {
+					transform: none;
+					opacity: 0;
+				}
+			}
+		}
+		.shade {
+			transition: opacity var(--close) var(--ease-draft) !important;
 		}
 	}
 </style>

@@ -43,6 +43,8 @@ export const NEWSLETTER_URL = 'https://newsletter.techblueprint.org/';
 export const MENU = {
 	/** The ones that stay in sight. Three fit a phone. */
 	words: ['/blog/', '/talks/', '/about/'] as readonly SectionPath[],
+	/** How much is in each section, or Soon when it's empty. */
+	counts: false,
 	/** What was added last, in the index. */
 	newest: true,
 };
