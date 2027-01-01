@@ -143,6 +143,12 @@
 	}
 }
 
+/* A short page would have no scrollbar, and a long one does. It's always there, so nothing moves
+   sideways from one to the other. Phones and most Macs lay theirs over the page, and don't change. */
+:root {
+	overflow-y: scroll;
+}
+
 /* Staggered entrance. CSS only, so content still appears without JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
 	@view-transition {

@@ -1,4 +1,5 @@
 import type { RegisterableHotkey } from '@tanstack/hotkeys';
+import type { SectionPath } from './lib/menu';
 
 export const SITE_TITLE = 'techblueprint';
 /** The motto: in the footer, and where the home page's drafts end up (src/components/Drafts.astro). */
@@ -37,6 +38,14 @@ export const ANALYTICS_TOKEN: string = '0cefecc909b0442b8136f29606701f55';
 
 /** Adds a reader to the newsletter. The code behind it is in newsletter/. */
 export const NEWSLETTER_URL = 'https://newsletter.techblueprint.org/';
+
+/** The top menu. Its left end says where you are, and Index opens everything. src/lib/menu.ts lists the sections. */
+export const MENU = {
+	/** The ones that stay in sight. Three fit a phone. */
+	words: ['/blog/', '/talks/', '/about/'] as readonly SectionPath[],
+	/** What was added last, in the index. */
+	newest: true,
+};
 
 /**
  * The footer:
@@ -92,6 +101,8 @@ export const SOUNDS = {
 	slid: 'vernierTick',
 	noteOpened: 'marginOpen',
 	noteClosed: 'marginClose',
+	indexOpened: 'expand',
+	indexClosed: 'collapse',
 	footerOpened: 'expand',
 	footerClosed: 'collapse',
 	turnedLight: 'themeLight',
@@ -137,6 +148,8 @@ export const HOTKEYS = {
 		theme: 'Shift+M',
 		sound: 'Shift+S',
 		footer: 'Shift+F',
+		/** The index in the top menu. */
+		index: 'Shift+I',
 		/** On the books page. */
 		searchBooks: '/',
 		/** On the images page. */

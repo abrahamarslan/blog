@@ -13,6 +13,7 @@ const WHAT: Record<HotkeyId, string> = {
 	theme: 'Switch between light and dark',
 	sound: 'Turn sound on or off',
 	footer: 'Open or fold the footer',
+	index: 'Open the index',
 	searchBooks: 'Search the books',
 	searchImages: 'Search the images',
 	pictureTags: 'Show or hide the tags',

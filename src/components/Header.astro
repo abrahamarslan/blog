@@ -1,131 +1,420 @@
 ---
+import { Image } from 'astro:assets';
+import Right from 'lucide-static/icons/arrow-right.svg';
+import Down from 'lucide-static/icons/chevron-down.svg';
+import About from 'lucide-static/icons/user.svg';
+import Books from 'lucide-static/icons/book-open.svg';
+import Images from 'lucide-static/icons/image.svg';
+import Papers from 'lucide-static/icons/scroll-text.svg';
+import Posts from 'lucide-static/icons/file-text.svg';
+import Tags from 'lucide-static/icons/hash.svg';
+import Talks from 'lucide-static/icons/presentation.svg';
 import LogoShort from '../../assets/logo-short.svg';
 import Logo from '../../assets/logo.svg';
-import { SITE_TITLE } from '../consts';
+import { MENU, SITE_TITLE } from '../consts';
+import { SECTIONS, type SectionPath, getMenu, whereIs } from '../lib/menu';
+import FormattedDate from './FormattedDate.astro';
 
-const links = [
-	{ href: '/blog/', label: 'posts' },
-	{ href: '/papers/', label: 'papers' },
-	{ href: '/talks/', label: 'talks' },
-	{ href: '/tags/', label: 'tags' },
-	{ href: '/books/', label: 'books' },
-	{ href: '/images/', label: 'images' },
-	{ href: '/about/', label: 'about' },
-];
+const ICONS = { '/blog/': Posts, '/papers/': Papers, '/talks/': Talks, '/books/': Books, '/images/': Images, '/tags/': Tags, '/about/': About };
 const path = Astro.url.pathname;
+const here = whereIs(path);
+const isHere = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+// The left says where you are. The words on the right are the same on every page, so they never move.
+const words = SECTIONS.filter(({ href }) => (MENU.words as readonly SectionPath[]).includes(href));
+const { counts, newest } = await getMenu();
+const Sample = newest ? ICONS[newest.section] : Posts;
+const small = { width: 16, height: 16, 'aria-hidden': 'true' } as const;
 ---
 
 <header class="site print:hidden sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
-	<div class="wrap flex items-center justify-between gap-4 sm:py-4 max-sm:gap-2">
+	<div class="bar wrap">
 		<a class="brand" href="/" aria-label={`${SITE_TITLE} home`}>
 			{/* These viewBoxes trim the empty margin around each logo. */}
 			<Logo class="hidden sm:block" viewBox="80 78 1049 194" width={195} height={36} aria-hidden="true" />
-			<LogoShort
-				class="block sm:hidden"
-				viewBox="0 0 96 116"
-				width={30}
-				height={36}
-				aria-hidden="true"
-			/>
+			<LogoShort class="block sm:hidden" viewBox="0 0 96 116" width={30} height={36} aria-hidden="true" />
 		</a>
-		<nav aria-label="Main">
-			<ul class="menu six flex">
-				{
-					links.map(({ href, label }) => (
-						<li class="sm:not-first:before:mx-1 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
-							<a
-								href={href}
-								aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}
-								class="py-2 text-muted underline-offset-[0.35em] transition-colors hover:text-link aria-[current]:text-primary sm:aria-[current]:underline sm:aria-[current]:decoration-accent sm:aria-[current]:decoration-2"
-							>
-								{label}
-							</a>
-						</li>
-					))
-				}
+		{
+			here && (
+				<nav class="here" aria-label="Where you are">
+					<span aria-hidden="true">/</span>
+					<a href={here.href} aria-current={isHere(here.href)}>
+						{here.name}
+					</a>
+				</nav>
+			)
+		}
+		<nav class="go" aria-label="Main">
+			<ul class:list={['words', here && 'spare']}>
+				{words.map(({ href, name }) => <li><a href={href} aria-current={isHere(href)}>{name}</a></li>)}
 			</ul>
+			<button class="open" type="button" popovertarget="index">Index<Down {...small} /></button>
+			<div class="index" id="index" popover>
+				<ul class="wrap">
+					{
+						SECTIONS.map(({ href, title, about }) => {
+							const Icon = ICONS[href];
+							return (
+								<li>
+									<a href={href} aria-current={isHere(href)}>
+										<Icon {...small} />
+										<b>{title}</b>
+										{counts[href] !== undefined && <i>{counts[href] || 'Soon'}</i>}
+										<span>{about}</span>
+									</a>
+								</li>
+							);
+						})
+					}
+					{
+						newest && (
+							<li class="newest">
+								<a href={newest.href} aria-current={isHere(newest.href)}>
+									<div class="sample" aria-hidden="true">
+										{newest.cover ? <Image layout="none" src={newest.cover} alt="" height={144} /> : newest.picture ? <img src={newest.picture} alt="" loading="lazy" decoding="async" /> : <Sample width={24} height={24} />}
+									</div>
+									<div class="what">
+										<i>Newest</i>
+										<b dir="auto">{newest.title}</b>
+										<span>
+											{newest.kind}, <FormattedDate date={newest.date} />
+										</span>
+									</div>
+									<Right {...small} />
+								</a>
+							</li>
+						)
+					}
+				</ul>
+			</div>
 		</nav>
 	</div>
 </header>
 
 <script>
-	// On phones the menu steps aside while you read down, and returns as soon as you scroll up.
-	const header = document.querySelector<HTMLElement>('header.site')!;
-	let from = scrollY;
-	const current = header.querySelector<HTMLElement>('[aria-current]');
-	const nav = header.querySelector('nav')!;
-	if (current && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = current.offsetLeft - nav.clientWidth / 2;
-	addEventListener(
-		'scroll',
-		() => {
-			// A phone can pull past either end of the page; that isn't reading.
-			const y = Math.min(Math.max(scrollY, 0), document.documentElement.scrollHeight - innerHeight);
-			// Nor is the page getting shorter as the footer folds.
-			if (document.querySelector('.folds[data-moving]:not([data-open])')) from = y;
-			if (Math.abs(y - from) < 8) return;
-			header.toggleAttribute('data-away', y > from && y > 120);
-			from = y;
-		},
-		{ passive: true },
-	);
+	import '../scripts/menu';
 </script>
 
 <style>
-	@media (width < 40rem) {
-		.site {
-			border-bottom: 1px solid var(--border);
-			transition: translate 220ms var(--ease-draft);
-			&[data-away]:not(:focus-within) {
-				translate: 0 -100%;
-			}
+	.site {
+		--head: 4.25rem;
+		&:has(.index:popover-open) {
+			background: var(--bg);
 		}
-		/* Each link is as tall as the bar, and they share the room there is. */
-		.menu {
-			--side: clamp(0.25rem, 5vw - 0.55rem, 0.8rem);
-			margin-right: calc(var(--side) * -1);
-			& a {
-				position: relative;
-				display: flex;
-				align-items: center;
-				height: 3.5rem;
-				padding: 0 var(--side);
-				-webkit-tap-highlight-color: transparent;
-				&:active {
-					color: var(--link);
-				}
-				/* The page you're on is marked on the bar's own edge, like a tab on a drawer. */
-				&[aria-current]::after {
-					content: '';
-					position: absolute;
-					inset: auto var(--side) -1px;
-					height: 3px;
-					background: var(--accent);
-				}
-			}
-		}
-		/* They share the width a phone has. On a small one they slide. */
-		nav {
-			min-width: 0;
-			margin-right: calc(-1 * var(--gutter));
-			padding-right: var(--gutter);
-			overflow: auto hidden;
-			scrollbar-width: none;
-		}
-		.six {
-			--side: clamp(0.125rem, 2.4vw - 0.33rem, 0.8rem);
-			width: max-content;
-			margin-right: 0;
-			font-size: clamp(0.75rem, 3.6vw - 1px, 1.0625rem); /* drawing */
-		}
-		.brand {
-			display: flex;
-			align-items: center;
-			height: 3.5rem;
-			padding-right: var(--s-2);
-		}
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		height: var(--head);
+	}
+	.brand {
+		flex: none;
 	}
 	/* The drafting lines are too fine to read at header size. */
 	.brand :global(:is(.drafting-guides, .internal-blueprint-lines, .crosshairs)) {
 		display: none;
+	}
+
+	.here,
+	.go,
+	.words {
+		display: flex;
+		align-items: center;
+	}
+	.here {
+		margin-left: var(--s-3);
+		& span {
+			color: var(--line);
+			font-size: var(--t-section);
+			line-height: 1;
+		}
+	}
+	.go {
+		margin: 0 calc(-1 * var(--s-2)) 0 auto;
+	}
+	.here a,
+	.words a,
+	.open {
+		position: relative;
+		display: flex;
+		align-items: center;
+		height: var(--control);
+		padding: 0 var(--s-2);
+		color: var(--muted);
+		white-space: nowrap;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		transition: color 150ms;
+		&:active {
+			color: var(--link);
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--link);
+			}
+		}
+	}
+	/* Where you are is the only thing marked, like the tab on a drawer. */
+	.here a {
+		color: var(--primary);
+		font-weight: 600;
+		&::after {
+			content: '';
+			position: absolute;
+			inset: auto var(--s-2) var(--s-1);
+			height: 3px;
+			background: var(--accent);
+		}
+	}
+	.words [aria-current] {
+		color: var(--primary);
+	}
+	.open {
+		gap: var(--s-1);
+		margin-left: var(--s-2);
+		color: var(--link);
+		font-weight: 600;
+		&::before {
+			content: '';
+			position: absolute;
+			left: calc(-1 * var(--s-1));
+			width: 1px;
+			height: 1.25rem;
+			background: var(--line);
+		}
+		& :global(svg) {
+			transition: rotate 200ms var(--ease-draft);
+		}
+		&:has(+ :popover-open) :global(svg) {
+			rotate: 180deg;
+		}
+	}
+
+	/* The sheet goes from edge to edge, and what's on it stays in the page's column. */
+	.index {
+		position: fixed;
+		inset: var(--head) 0 auto;
+		width: auto;
+		max-width: none;
+		height: auto;
+		max-height: calc(100dvh - var(--head));
+		margin: 0;
+		padding: 0;
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		border: solid var(--primary);
+		border-width: 1px 0 1.5px;
+		background: var(--surface);
+		color: var(--text);
+		clip-path: inset(0 0 100%);
+		transition:
+			clip-path 160ms var(--ease-draft),
+			display 160ms allow-discrete,
+			overlay 160ms allow-discrete;
+		&::backdrop {
+			inset: var(--head) 0 0;
+			background: var(--bg);
+			opacity: 0;
+			transition:
+				opacity 160ms,
+				display 160ms allow-discrete,
+				overlay 160ms allow-discrete;
+		}
+		&:popover-open {
+			clip-path: inset(0);
+			transition-duration: 260ms;
+			&::backdrop {
+				opacity: 0.75;
+				transition-duration: 260ms;
+			}
+			@starting-style {
+				clip-path: inset(0 0 100%);
+				&::backdrop {
+					opacity: 0;
+				}
+			}
+		}
+
+		& ul {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			/* The cells draw the other lines, and the right edge. */
+			border-left: 1px solid var(--line);
+		}
+		& li {
+			display: grid;
+			border: solid var(--line);
+			border-width: 0 1px 1px 0;
+			&:nth-child(n + 7) {
+				border-bottom-width: 0;
+			}
+		}
+		& a {
+			position: relative;
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			align-content: start;
+			align-items: center;
+			column-gap: var(--s-2);
+			padding: var(--s-4);
+			-webkit-tap-highlight-color: transparent;
+			transition: background 150ms;
+			@media (hover: hover) {
+				&:hover {
+					background: var(--tint);
+				}
+			}
+			&:active {
+				background: var(--press);
+			}
+			&:focus-visible {
+				outline-offset: -3px;
+			}
+			&[aria-current]::before {
+				content: '';
+				position: absolute;
+				inset: 0 auto 0 0;
+				width: 3px;
+				background: var(--accent);
+			}
+			& :global(svg) {
+				color: var(--link);
+			}
+		}
+		& b {
+			color: var(--primary);
+			font-weight: 600;
+		}
+		& i {
+			color: var(--muted);
+			font: 400 var(--t-fact) / 1.5 var(--font-code);
+		}
+		& span {
+			grid-column: 1 / -1;
+			margin-top: var(--s-1);
+			color: var(--muted);
+			font-size: var(--t-small);
+			line-height: 1.4;
+			text-wrap: pretty;
+		}
+		/* Twice as wide as the others, with a look at it: a cover, a picture, or the kind of page it is. */
+		& .newest {
+			grid-column: span 2;
+			& a {
+				grid-template-columns: auto minmax(0, 1fr) auto;
+				align-content: center;
+				column-gap: var(--s-4);
+			}
+			& .what {
+				display: grid;
+				& i {
+					color: var(--accent-ink);
+				}
+				& b {
+					line-height: 1.3;
+					text-wrap: pretty;
+					overflow-wrap: break-word;
+				}
+			}
+			& .sample {
+				display: grid;
+				place-items: center;
+				min-width: 3rem;
+				height: 4.5rem;
+				border: 1px solid var(--line);
+				background:
+					linear-gradient(var(--tint) 1px, transparent 0) 0 0 / 0.5rem 0.5rem,
+					linear-gradient(90deg, var(--tint) 1px, transparent 0) 0 0 / 0.5rem 0.5rem;
+				& img {
+					width: auto;
+					max-width: 6rem;
+					height: calc(4.5rem - 2px);
+					object-fit: cover;
+				}
+			}
+			& a > :global(svg) {
+				transition: translate 200ms var(--ease-draft);
+			}
+			@media (hover: hover) {
+				& a:hover > :global(svg) {
+					translate: var(--s-1) 0;
+				}
+			}
+		}
+	}
+
+	@media (width < 40rem) {
+		.site {
+			--head: 3.5rem;
+			border-bottom: 1px solid var(--border);
+			transition: translate 220ms var(--ease-draft);
+			&[data-away]:not(:focus-within, :has(:popover-open)) {
+				translate: 0 -100%;
+			}
+		}
+		.here {
+			margin-left: var(--s-2);
+		}
+		.here a,
+		.words a,
+		.open {
+			height: var(--head);
+		}
+		.here a::after {
+			bottom: -1px;
+		}
+		.index {
+			& ul {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+			& li:nth-child(n) {
+				border-width: 0 1px 1px 0;
+			}
+			& li:nth-child(n + 7) {
+				grid-column: 1 / -1;
+			}
+			& li:last-child {
+				border-bottom-width: 0;
+			}
+		}
+	}
+	/* A phone has room for where you are or for the three words, at a size you can read and press. */
+	@media (width < 30rem) {
+		.spare {
+			display: none;
+		}
+		.index {
+			& ul {
+				width: 100%;
+				grid-template-columns: minmax(0, 1fr);
+				border: 0;
+			}
+			& li:nth-child(n) {
+				border-width: 0 0 1px;
+			}
+			& li:last-child {
+				border-bottom-width: 0;
+			}
+			& a {
+				padding: var(--s-2) var(--gutter);
+			}
+			& span {
+				margin-top: 0;
+			}
+			& .newest a {
+				padding-block: var(--s-3);
+			}
+		}
+	}
+	@media (width < 22rem) {
+		.words a {
+			padding-inline: 6px; /* drawing */
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.index,
+		.index::backdrop,
+		.open :global(svg) {
+			transition: none;
+		}
 	}
 </style>

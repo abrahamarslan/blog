@@ -1,5 +1,6 @@
 // Slides and PDFs on a page. The browser does the sliding, so a finger, a trackpad, the arrows and the
 // ruler all move the same row. The pages of a PDF are drawn by deck-pdf.ts, which only comes when it's used.
+import { NONE } from '../lib/deck-html';
 import { along } from './along';
 import { announce, copy } from './copy';
 import { tell } from './note';
@@ -72,7 +73,7 @@ export interface Deck {
 const decks = new Map<Element, Deck>();
 export const deckOf = (root: Element | null) => (root ? decks.get(root) : undefined);
 
-function start(root: HTMLElement) {
+export function start(root: HTMLElement) {
 	const { id = '', thing = 'slide', pdf } = root.dataset;
 	const stage = part(root, '.stage');
 	const pages = [...stage.querySelectorAll<HTMLElement>(':scope > ol > li')];
@@ -97,7 +98,7 @@ function start(root: HTMLElement) {
 		part(root, '[data-called]').textContent = name;
 		if (note) {
 			part(note, '.peek').textContent = said ?? '';
-			part(note, '.note p').textContent = said ?? 'Nothing to add to this one.';
+			part(note, '.note p').textContent = said ?? NONE;
 			note.toggleAttribute('data-none', !said);
 		}
 		pages.forEach((page, i) => {
