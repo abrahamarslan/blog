@@ -1,0 +1,18 @@
+---
+import url from '../styles/video.css?url';
+import sheets from '../styles/sheets.css?url';
+
+interface Props {
+	/** The finished page. */
+	html: string;
+}
+
+const { html } = Astro.props;
+const has = /class="bp-(video|loop|series)/.test(html);
+const sheetsToo = html.includes('class="bp-frame bp-quotes"') || html.includes('class="bp-x');
+---
+
+{/* Videos. A page only loads this if there's one on it, and the player itself only comes with a press. */}
+{has && !sheetsToo && <link rel="stylesheet" href={sheets} />}
+{has && <link rel="stylesheet" href={url} />}
+{has && <script>import '../scripts/video';</script>}

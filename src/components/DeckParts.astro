@@ -1,0 +1,18 @@
+---
+import url from '../styles/deck.css?url';
+import sheets from '../styles/sheets.css?url';
+
+interface Props {
+	/** The finished page. */
+	html: string;
+}
+
+const { html } = Astro.props;
+const has = html.includes('class="bp-deck');
+const sheetsToo = /class="bp-(frame bp-quotes"|x|video|series)/.test(html);
+---
+
+{/* Slides and PDFs. A page only loads this if there's one on it, and the PDF reader only comes when it's used. */}
+{has && !sheetsToo && <link rel="stylesheet" href={sheets} />}
+{has && <link rel="stylesheet" href={url} />}
+{has && <script>import '../scripts/deck';</script>}

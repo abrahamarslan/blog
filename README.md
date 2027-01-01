@@ -202,6 +202,63 @@ The looks are `card`, `quiet`, `big`, `tape`, `margin`, `thread` and `row`. A `t
 - `npm run links` asks if the posts are still there. A deleted one of yours stays with a note, and someone else's is taken off the page. `X_POSTS` in `src/consts.ts` changes that.
 - The looks are in `src/lib/x.ts` and `src/styles/x.css`. The ruler and the notes are shared with quotes, in `src/lib/sheets.ts`, `src/styles/sheets.css` and `src/scripts/along.ts`.
 
+## Talks and slides
+
+Create a Markdown file in `src/content/talks/`. The filename becomes the URL:
+
+```md
+---
+title: Software that works when the network doesn't
+description: What eight hours without signal teaches you about design.
+pubDate: 2026-10-20        # when the page went up
+ref: TK-01                 # never reuse one
+kind: talk                 # or paper, keynote, workshop, panel, podcast
+minutes: 45
+given:                     # each time you gave it, or will
+  - { event: GDG Systems Meetup, place: Ahmedabad, date: 2026-10-18 }
+slides: offline            # src/content/slides/offline.yaml, or a PDF such as /talks/offline.pdf
+paper: /papers/offline.pdf
+recording:
+  url: https://www.youtube.com/watch?v=...
+  parts:
+    - { at: "4:20", name: Who is right first, slide: 2 }
+questions:
+  - { q: What if the server is down for a day?, a: The phone keeps the orders. }
+---
+
+What it's about, in Markdown.
+```
+
+- `title`, `description`, `pubDate`, `ref` and one `given` are needed. What's left out is left off the page.
+- A date in the future puts the talk at the top of `/talks/`, with a calendar file. After that day it joins the list without a new build.
+- A deck is a `.yaml` or `.json` file in `src/content/slides/`. `src/lib/slides.ts` says what each layout holds. A PDF goes in `public/talks/` or `public/papers/`.
+- `[slides](offline "Offline first")` on a line of its own puts a deck in any post, paper or review, and `[slides](/talks/offline.pdf)` a PDF. In `.astro` pages, use `<Deck source="offline" />`.
+- PDFs are read while the site is built, for the shape of each page and a picture of the first one. The reader, [PDF.js](https://mozilla.github.io/pdf.js/), only loads when someone uses a PDF.
+- `SLIDES` and `TALKS` in `src/consts.ts` have the settings. The code is in `src/lib/deck.ts`, `src/styles/deck.css`, `src/scripts/deck.ts` and `src/scripts/rehearse.ts`.
+
+## Videos
+
+Paste a YouTube address on a line of its own, and it becomes a player. A file of your own needs a word in place of the address, and the title after it:
+
+```md
+https://www.youtube.com/watch?v=aqz-KE-bpKQ
+0:00 The meadow
+0:48 Butterflies
+Note 1:05: Watch the eyes here.
+
+[video](/videos/page-split.mp4 "How a page splits")
+
+You can [watch the split](#0:45) again.
+```
+
+- The words are `video`, `loop` (a few seconds, silent, over and over), `sound` and `series` (several, on lines right under each other). In a sentence, an address stays an ordinary link. In `.astro` pages, use `<Video url="…" />`.
+- A line under it that starts with a time is a chapter. `Note 1:05:` is what you make of that moment, and `Note:` of all of it. `Title:` replaces its own title. A link to `#0:45` plays that moment in the video above it.
+- `npm run video -- recording.mov --title "How a page splits"` makes a smaller copy in `public/videos/`, a first picture, and small pictures for the ruler. Add `--loop` for a loop. It needs ffmpeg. Files over about 25 MB are better on YouTube, or at an address of their own.
+- Captions go beside it as `page-split.vtt`, or `page-split.ur.vtt` for another language. What's said then shows under the video. For one on YouTube, `public/videos/ITS-ID.vtt` does the same.
+- The dev server asks YouTube once for the title, length and picture, and keeps them in `src/data/videos.json` and `assets/videos/`. Commit both with the post. A reader's browser asks YouTube for nothing until they press play.
+- `npm run links` asks if the videos are still there. `VIDEOS` in `src/consts.ts` has the settings.
+- The player is [Video.js](https://videojs.org) 10, which is only loaded when someone reaches for a video. The code is in `src/lib/videos.ts`, `src/styles/video.css`, `src/scripts/video.ts` and `src/scripts/video-player.ts`.
+
 ## Design
 
 - Colors and fonts are theme tokens in `src/styles/tokens.css`. Use them through Tailwind (`text-muted`, `bg-surface`, `font-body`): each color already handles light and dark.
@@ -257,7 +314,7 @@ For a page that isn't ready, there's a street with an empty lot and a building g
 
 - Every page needs its own title and description. A post's come from its front matter, so write the `description` as the line you'd want under it in search results.
 - `src/lib/schema.ts` tells search engines what each page is: the site, a post, a review, a paper or the author.
-- Pages with nothing to find ask search engines to skip them, with `index={false}` on `Base`: an empty Papers or Images page, a hashtag with one entry, and the 404 page. They leave the sitemap too, and come back by themselves.
+- Pages with nothing to find ask search engines to skip them, with `index={false}` on `Base`: an empty Papers, Talks or Images page, a hashtag with one entry, and the 404 page. They leave the sitemap too, and come back by themselves.
 - To count visits, paste a Cloudflare Web Analytics token into `ANALYTICS_TOKEN` in `src/consts.ts`. It uses no cookies. If Cloudflare is already set to add its script by itself, leave this empty, or visits count twice.
 
 ## Newsletter

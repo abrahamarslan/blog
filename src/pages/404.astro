@@ -6,6 +6,7 @@ import { getPictures } from '../lib/images';
 import { getPapers, paperPath } from '../lib/papers';
 import { picturePath } from '../lib/picture';
 import { getPosts } from '../lib/posts';
+import { getTalks, talkPath } from '../lib/talks';
 import { tagPath } from '../lib/tag-path';
 import { countTags, getTagged } from '../lib/tags';
 import type { Place } from '../scripts/closest';
@@ -14,6 +15,7 @@ import type { Place } from '../scripts/closest';
 const places: Place[] = [
 	{ title: 'All posts', href: '/blog/', also: ['posts', 'post', 'articles', 'writing', 'archive'] },
 	{ title: 'All papers', href: '/papers/', also: ['paper', 'research', 'publications'] },
+	{ title: 'All talks', href: '/talks/', also: ['talk', 'slides', 'speaking', 'events', 'conference'] },
 	{ title: 'All books', href: '/books/', also: ['book', 'reading', 'library', 'reviews'] },
 	{ title: 'All images', href: '/images/', also: ['image', 'pictures', 'photos', 'gallery'] },
 	{ title: 'All tags', href: '/tags/', also: ['tag', 'topics', 'categories'] },
@@ -21,6 +23,7 @@ const places: Place[] = [
 	{ title: 'The RSS feed', href: '/rss/', also: ['feed', 'atom', 'subscribe'] },
 	...(await getPosts()).map(({ id, data }) => ({ title: data.title, href: `/blog/${id}/` })),
 	...(await getPapers()).map((paper) => ({ title: paper.data.title, href: paperPath(paper) })),
+	...(await getTalks()).map((talk) => ({ title: talk.data.title, href: talkPath(talk) })),
 	...(await getBooks()).filter(hasPage).map((book) => ({ title: book.data.title, href: bookPath(book) })),
 	...(await getPictures()).map(({ title, slug }) => ({ title, href: picturePath(slug) })),
 	...countTags(await getTagged()).map(([tag]) => ({ title: `#${tag}`, href: tagPath(tag) })),

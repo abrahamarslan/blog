@@ -59,10 +59,10 @@ for (const box of document.querySelectorAll('.bp-cite')) {
 	});
 }
 
-/* ---------- Finding a paper ---------- */
+/* ---------- Finding a paper, or a talk ---------- */
 const filters = document.querySelector<HTMLElement>('.bp-filters');
 if (filters) {
-	const rows = [...document.querySelectorAll<HTMLElement>('.bp-paper')];
+	const rows = [...document.querySelectorAll<HTMLElement>('.bp-paper, .bp-talk')];
 	const kinds = [...filters.querySelectorAll<HTMLElement>('[data-show]')];
 	const search = filters.querySelector('input')!;
 	const none = document.querySelector<HTMLElement>('.bp-none')!;
@@ -79,7 +79,7 @@ if (filters) {
 		}
 		for (const button of kinds) button.setAttribute('aria-pressed', String(button.dataset.show === kind));
 		none.hidden = shown > 0;
-		status.textContent = `${shown} of ${rows.length} papers`;
+		status.textContent = `${shown} of ${rows.length} ${filters.dataset.things ?? 'papers'}`;
 	};
 	for (const button of kinds) {
 		button.addEventListener('click', () => {

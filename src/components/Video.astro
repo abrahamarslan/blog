@@ -1,0 +1,36 @@
+---
+import '../styles/sheets.css';
+import '../styles/video.css';
+import { drawVideos } from '../lib/videos';
+import { escape } from '../lib/picture';
+import { seconds } from '../lib/video-key';
+
+/** A video on an .astro page. In Markdown, paste its address on a line of its own instead. */
+interface Props {
+	/** On YouTube, or from the top of this site, such as /videos/clip.mp4. Several make a series. */
+	url: string | string[];
+	look?: 'video' | 'loop' | 'sound';
+	title?: string;
+	/** Where each starts, and its name. */
+	chapters?: [time: string, name: string][];
+	/** What you make of it. */
+	note?: string;
+}
+
+const { url, look = 'video', title, chapters = [], note } = Astro.props;
+const urls = [url].flat();
+const asked = urls.map((address, i) => ({
+	address,
+	word: urls.length > 1 ? ('series' as const) : look,
+	title: urls.length > 1 ? undefined : title,
+	chapters: i ? [] : chapters.map(([time, name]) => ({ at: seconds(time) ?? 0, text: escape(name) })),
+	notes: !i && note ? [{ text: escape(note) }] : [],
+}));
+const html = await drawVideos(asked, Astro.url.pathname, new Set());
+---
+
+<Fragment set:html={html} />
+<script>
+	import '../scripts/video';
+	import '../scripts/slider';
+</script>

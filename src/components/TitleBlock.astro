@@ -6,13 +6,13 @@ import FormattedDate from './FormattedDate.astro';
 import ShareRow from './ShareRow.astro';
 
 interface Props {
-	/** The post or paper: its date and revisions. */
+	/** The post, paper or talk: its date and revisions. */
 	entry: Parameters<typeof revisions>[0];
 	title: string;
 	by?: string;
 	number?: string;
 	/** What the number is called. */
-	label?: 'Drawing' | 'Paper' | 'Book';
+	label?: 'Drawing' | 'Paper' | 'Book' | 'Talk';
 	/** What it's called when shared, if that isn't its title. */
 	share?: string;
 }

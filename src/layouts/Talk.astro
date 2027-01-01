@@ -1,0 +1,213 @@
+---
+import Cite from '../components/Cite.astro';
+import DeckParts from '../components/DeckParts.astro';
+import Framed from '../components/Framed.astro';
+import Hashtags from '../components/Hashtags.astro';
+import Jump from '../components/Jump.astro';
+import MathStyles from '../components/MathStyles.astro';
+import NextTalk from '../components/NextTalk.astro';
+import TitleBlock from '../components/TitleBlock.astro';
+import VideoParts from '../components/VideoParts.astro';
+import XParts from '../components/XParts.astro';
+import { CARD } from '../lib/card';
+import { drawDeck, placeDecks } from '../lib/deck';
+import { placeFigures } from '../lib/figures';
+import { icon } from '../lib/icons';
+import { checkMath } from '../lib/math';
+import { escape } from '../lib/picture';
+import { placeQuotes } from '../lib/quotes';
+import { revisions } from '../lib/posts';
+import { me, trail } from '../lib/schema';
+import { tagsOf } from '../lib/tags';
+import { type Talk, comingOf, dayOf, daysOf, describeTalk, lastOf, talkPath, timesOf } from '../lib/talks';
+import { seconds } from '../lib/video-key';
+import { drawVideos, placeVideos } from '../lib/videos';
+import { placePosts } from '../lib/x';
+import Base from './Base.astro';
+import '../styles/papers.css';
+import '../styles/pictures.css';
+import '../styles/talks.css';
+
+interface Props {
+	talk: Talk;
+	talks: Talk[];
+}
+
+const { talk, talks } = Astro.props;
+const { data, id } = talk;
+const tags = await tagsOf(talk);
+const last = lastOf(talk);
+const times = timesOf(talk);
+const [latest] = revisions(talk);
+
+const ids = new Set<string>();
+const both = Boolean(data.slides && data.paper);
+const sides = [
+	{ name: 'Slides', key: 'slides', source: data.slides },
+	{ name: 'Paper', key: 'paper', source: data.paper },
+].filter((side): side is typeof side & { source: string } => Boolean(side.source));
+const decks: string[] = [];
+for (const { source, key } of sides) decks.push(await drawDeck({ source, name: both ? `${data.title}: ${key}` : data.title, bare: true, minutes: data.minutes }, id, ids));
+
+const { recording } = data;
+const parts = recording?.parts ?? [];
+const follows = Boolean(data.slides) && parts.some(({ slide }) => slide);
+const video = recording
+	? await drawVideos([{ address: recording.url, word: 'video', title: `${data.title}, recorded`, chapters: parts.map(({ at, name }) => ({ at: seconds(at)!, text: escape(name) })), notes: [] }], id, ids)
+	: '';
+const body = await placeFigures(await placePosts(await placeDecks(await placeVideos(await placeQuotes(await Astro.slots.render('default'), id), id), id), id), id);
+// Every part of the page, to see which styles it needs.
+const html = decks.join('') + video + body;
+
+const at = talks.indexOf(talk);
+const neighbours = [
+	{ talk: talks[at - 1], way: 'Previous' },
+	{ talk: talks[at + 1], way: 'Next' },
+].filter((neighbour) => neighbour.talk);
+
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'PresentationDigitalDocument',
+	name: data.title,
+	description: data.description,
+	datePublished: dayOf(data.pubDate),
+	dateModified: dayOf(latest.date),
+	author: me(Astro.site),
+	url: new URL(talkPath(talk), Astro.site).href,
+	keywords: tags.length > 0 ? tags : undefined,
+};
+---
+
+<Base title={data.title} description={data.description} image={{ src: `/og/talks/${id}.png`, ...CARD }} type="article" dates={{ published: data.pubDate, changed: latest.date }} schema={[schema, trail(Astro.site, ['Talks', '/talks/'], [data.title, talkPath(talk)])]}>
+	{checkMath(body, id) && <MathStyles slot="head" />}
+	<Framed slot="head" html={body} page={id} />
+	<XParts slot="head" html={html} />
+	<VideoParts slot="head" html={html} />
+	<DeckParts slot="head" html={html} />
+	<Jump href="/talks/" direction="left">All talks</Jump>
+	<article class="bp-post bp-sheet bp-stage mt-8">
+		<header>
+			<p class="bp-mono bp-facts">
+				<span>{data.ref}</span>
+				<span>{describeTalk(talk)}</span>
+				<time datetime={dayOf(last.date)}>{daysOf(last)}</time>
+				{data.draft && <strong>Draft</strong>}
+			</p>
+			<h1 class:list={['type-title mt-2', data.title.length > 80 && 'long']}>{data.title}</h1>
+			<p class="type-lede mt-3">{data.description}</p>
+			<p class="event">{last.url ? <a class="bp-link" href={last.url}>{last.event}</a> : last.event}{last.place && `, ${last.place}`}</p>
+			<Hashtags tags={tags} class="mt-6" />
+		</header>
+		{comingOf(talk).length > 0 && <NextTalk talk={talk} here />}
+		{
+			sides.length > 0 && (
+				<div class="wide" data-sides>
+					{both && (
+						<div class="sides" role="tablist" aria-label="Slides or paper" hidden>
+							{sides.map(({ name, key }, i) => (
+								<button type="button" role="tab" id={`tab-${key}`} aria-controls={`side-${key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i ? -1 : 0}>
+									<Fragment set:html={icon(key === 'slides' ? 'slides' : 'file')} />
+									{name}
+								</button>
+							))}
+						</div>
+					)}
+					{decks.map((deck, i) => (
+						<div id={`side-${sides[i].key}`} role={both ? 'tabpanel' : undefined} aria-labelledby={both ? `tab-${sides[i].key}` : undefined}>
+							<Fragment set:html={deck} />
+						</div>
+					))}
+				</div>
+			)
+		}
+		{body.trim() && <div class="prose mt-12"><Fragment set:html={body} /></div>}
+		{
+			video && (
+				<section class="recording" data-slides={follows ? JSON.stringify(parts.filter(({ slide }) => slide).map(({ at, slide }) => [seconds(at), slide])) : undefined}>
+					<h2 class="type-section" id="recording">Recording</h2>
+					{follows && (
+						<label class="follow" hidden>
+							<input type="checkbox" /> Turn the slides as it plays
+						</label>
+					)}
+					<Fragment set:html={video} />
+				</section>
+			)
+		}
+		{
+			data.questions.length > 0 && (
+				<section class="questions">
+					<h2 class="type-section" id="questions">What people asked</h2>
+					{data.questions.map(({ q, a }) => (
+						<details>
+							<summary>
+								<span>{q}</span>
+								<Fragment set:html={icon('down')} />
+							</summary>
+							<p>{a}</p>
+						</details>
+					))}
+				</section>
+			)
+		}
+		{
+			times.length > 1 && (
+				<section class="given">
+					<h2 class="type-section" id="given">Where I’ve given it</h2>
+					<ol>
+						{times.map((time) => (
+							<li>
+								<time datetime={dayOf(time.date)}>{daysOf(time)}</time>
+								<p>
+									{time.url ? <a class="bp-link" href={time.url}>{time.event}</a> : <b>{time.event}</b>}
+									{time.place && `, ${time.place}`}
+									{time.note && <small>{time.note}</small>}
+								</p>
+							</li>
+						))}
+					</ol>
+				</section>
+			)
+		}
+		{
+			data.links.length > 0 && (
+				<section class="links">
+					<h2 class="type-section" id="links">Links from the talk</h2>
+					<ul>
+						{data.links.map(({ label, url }) => (
+							<li><a class="bp-link" href={url}>{label}</a></li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+		<section>
+			<h2 class="type-section" id="cite">Cite this talk</h2>
+			<div class="mt-4"><Cite talk={talk} /></div>
+		</section>
+		<TitleBlock entry={talk} title={data.title} number={data.ref} label="Talk" />
+	</article>
+	{
+		neighbours.length > 0 && (
+			<nav class="bp-neighbours" aria-label="More talks">
+				{neighbours.map(({ talk: other, way }) => (
+					<a href={talkPath(other)} data-way={way}>
+						<small>{way}: {other.data.ref}</small>
+						<b>{other.data.title}</b>
+					</a>
+				))}
+			</nav>
+		)
+	}
+	<div class="mt-12 flex justify-end">
+		<Jump href="#top" direction="up">Back to top</Jump>
+	</div>
+	<script>
+		import '../scripts/blueprint.js';
+		import '../scripts/share';
+		import '../scripts/papers';
+		import '../scripts/pictures';
+		import '../scripts/slider';
+		import '../scripts/talks';
+	</script>
+</Base>

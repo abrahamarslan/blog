@@ -1,19 +1,24 @@
 ---
 import { FORMATS, type Format, cite } from '../lib/cite';
 import { type Paper, accessOf, paperPath } from '../lib/papers';
+import { type Talk, citeTalk, talkPath } from '../lib/talks';
 
 interface Props {
-	paper: Paper;
+	paper?: Paper;
+	/** A talk. */
+	talk?: Talk;
 }
 
-const { paper } = Astro.props;
-const texts = cite(paper, Astro.site!);
+const { paper, talk } = Astro.props;
+const texts = paper ? cite(paper, Astro.site!) : citeTalk(talk!, Astro.site!);
+const path = paper ? paperPath(paper) : talkPath(talk!);
+const { ref } = (paper ?? talk!).data;
 const formats = Object.entries(FORMATS) as [Format, string][];
-const access = accessOf(paper);
+const access = paper && accessOf(paper);
 const warning =
 	access === 'review'
 		? 'Still in review. The venue, pages and DOI may change.'
-		: access === 'superseded' && `Cite ${paper.data.supersededBy} instead, unless you mean this version.`;
+		: access === 'superseded' && `Cite ${paper!.data.supersededBy} instead, unless you mean this version.`;
 ---
 
 {/* Without JavaScript the four formats are listed one after another. */}
@@ -40,7 +45,7 @@ const warning =
 	</div>
 	<div class="ways">
 		<button class="main" type="button" data-copy-shown hidden>Copy</button>
-		<a href={`${paperPath(paper)}cite.bib`} download={`${paper.data.ref}.bib`}>Get .bib</a>
-		<a href={`${paperPath(paper)}cite.ris`} download={`${paper.data.ref}.ris`}>Get .ris</a>
+		<a href={`${path}cite.bib`} download={`${ref}.bib`}>Get .bib</a>
+		<a href={`${path}cite.ris`} download={`${ref}.ris`}>Get .ris</a>
 	</div>
 </div>

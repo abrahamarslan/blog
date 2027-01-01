@@ -4,6 +4,8 @@ import Hashtags from '../components/Hashtags.astro';
 import Jump from '../components/Jump.astro';
 import MathStyles from '../components/MathStyles.astro';
 import Framed from '../components/Framed.astro';
+import VideoParts from '../components/VideoParts.astro';
+import DeckParts from '../components/DeckParts.astro';
 import XParts from '../components/XParts.astro';
 import PaperAccess from '../components/PaperAccess.astro';
 import PostCard from '../components/PostCard.astro';
@@ -13,6 +15,8 @@ import { SECTION_NAV } from '../consts';
 import { CARD } from '../lib/card';
 import { placeFigures } from '../lib/figures';
 import { placeQuotes } from '../lib/quotes';
+import { placeVideos } from '../lib/videos';
+import { placeDecks } from '../lib/deck';
 import { placePosts } from '../lib/x';
 import { checkMath } from '../lib/math';
 import { type Paper, accessOf, describeKind, findPaper, paperPath, peopleOf, pdfOf } from '../lib/papers';
@@ -34,7 +38,7 @@ const { data } = paper;
 const { authors, places, notes } = peopleOf(paper);
 const tags = await tagsOf(paper);
 const [latest] = revisions(paper);
-const { html, minutes, sections } = readSections(await placeFigures(await placePosts(await placeQuotes(await Astro.slots.render('default'), paper.id), paper.id), paper.id));
+const { html, minutes, sections } = readSections(await placeFigures(await placePosts(await placeDecks(await placeVideos(await placeQuotes(await Astro.slots.render('default'), paper.id), paper.id), paper.id), paper.id), paper.id));
 const url = new URL(paperPath(paper), Astro.site).href;
 const current = data.supersededBy && findPaper(papers, data.supersededBy, paper);
 
@@ -91,6 +95,8 @@ const schema = {
 	{checkMath(html, paper.id) && <MathStyles slot="head" />}
 	<Framed slot="head" html={html} page={paper.id} />
 	<XParts slot="head" html={html} />
+	<VideoParts slot="head" html={html} />
+	<DeckParts slot="head" html={html} />
 	<Fragment slot="head">
 		{meta.map(([name, content]) => <meta name={`citation_${name}`} content={content} />)}
 		<link rel="alternate" type="application/x-bibtex" href={`${paperPath(paper)}cite.bib`} />

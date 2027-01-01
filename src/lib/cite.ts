@@ -4,21 +4,21 @@ import { type Paper, accessOf, paperPath } from './papers';
 export const FORMATS = { bib: 'BibTeX', ris: 'RIS', ieee: 'IEEE', apa: 'APA' };
 export type Format = keyof typeof FORMATS;
 
-const SMALL = new Set(['a', 'an', 'the', 'on', 'of', 'in', 'for', 'to', 'and', 'with', 'under', 'from', 'by', 'at', 'is']);
+export const SMALL = new Set(['a', 'an', 'the', 'on', 'of', 'in', 'for', 'to', 'and', 'with', 'under', 'from', 'by', 'at', 'is']);
 
-const nameOf = ({ name, family }: { name: string; family?: string }) => {
+export const nameOf = ({ name, family }: { name: string; family?: string }) => {
 	const last = family ?? name.split(' ').at(-1)!;
 	const given = name.slice(0, name.length - last.length).trim();
 	// "Jean-Luc Marie" is "J.-L. M."
 	const initials = given.split(/\s+/).filter(Boolean).map((part) => part.split('-').map((half) => `${half[0]}.`).join('-')).join(' ');
 	return { last, given, initials };
 };
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const listed = (names: string[], and: string) =>
 	names.length < 2 ? names[0] : names.length === 2 ? `${names[0]}${and === '&' ? ',' : ''} ${and} ${names[1]}` : `${names.slice(0, -1).join(', ')}, ${and} ${names.at(-1)}`;
 
 // LaTeX reads these characters as commands.
-const tex = (text: string) =>
+export const tex = (text: string) =>
 	text
 		.replace(/[\\{}]|[&%$#_]|[~^]/g, (c) => (c === '\\' ? '\\textbackslash{}' : c === '~' ? '\\textasciitilde{}' : c === '^' ? '\\textasciicircum{}' : `\\${c}`))
 		.replace(/—/g, '---')

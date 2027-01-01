@@ -3,6 +3,7 @@ import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { bookPath, getBooks, hasPage } from '../lib/books';
 import { getPapers, paperPath } from '../lib/papers';
+import { getTalks, talkPath } from '../lib/talks';
 import { tagsOf } from '../lib/tags';
 import { getPosts } from '../lib/posts';
 
@@ -30,6 +31,13 @@ export async function GET(context: APIContext) {
 				pubDate: paper.data.pubDate,
 				categories: ['paper', ...tags],
 				link: paperPath(paper),
+			})),
+			...(await withTags(await getTalks())).map(({ entry: talk, tags }) => ({
+				title: talk.data.title,
+				description: talk.data.description,
+				pubDate: talk.data.pubDate,
+				categories: ['talk', ...tags],
+				link: talkPath(talk),
 			})),
 			...(await withTags((await getBooks()).filter(hasPage))).map(({ entry: book, tags }) => ({
 				title: `Notes on ${book.data.title}`,

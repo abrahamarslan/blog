@@ -5,6 +5,7 @@ import { getPictures } from './images';
 import { getPapers } from './papers';
 import { type Drawing, LOT, draw, scatter } from './plans';
 import { getPosts } from './posts';
+import { getTalks } from './talks';
 import { countTags, getTagged } from './tags';
 
 /** Enough floors for one window each, within reason. */
@@ -40,6 +41,20 @@ const plans = {
 		' ||_____|||_____|| ',
 		' |     papers    | ',
 		'_|_______________|_',
+	],
+	/** A theater, with its name over the door. */
+	talks: () => [
+		'     ___________     ',
+		'  __/           \\__  ',
+		' /                 \\ ',
+		'|___________________|',
+		' | o o o o o o o o | ',
+		' |      talks      | ',
+		' | o o o o o o o o | ',
+		' |_________________| ',
+		'  |  # |     | #  |  ',
+		'  |  # |     | #  |  ',
+		'  |____|__|__|____|  ',
 	],
 	/** A corner shop with its sign on the roof. */
 	tags: (n: number) => [
@@ -111,6 +126,7 @@ export async function getStreet(): Promise<[Building[], Building[]]> {
 	const counts = {
 		posts: (await getPosts()).length,
 		papers: (await getPapers()).length,
+		talks: (await getTalks()).length,
 		tags: countTags(await getTagged()).length,
 		books: (await getBooks()).filter(hasPage).length,
 		images: (await getPictures()).length,
@@ -123,8 +139,8 @@ export async function getStreet(): Promise<[Building[], Building[]]> {
 		return { name, href, label: name === 'about' ? label : `${label}, ${counts[name]}`, width: plan[0].length, ...draw(plan, counts[name]) };
 	};
 	return [
-		[build('posts', '/blog/'), build('papers', '/papers/'), build('tags', '/tags/')],
-		[build('books', '/books/'), build('images', '/images/'), build('about', '/about/')],
+		[build('posts', '/blog/'), build('papers', '/papers/'), build('talks', '/talks/')],
+		[build('tags', '/tags/'), build('books', '/books/'), build('images', '/images/'), build('about', '/about/')],
 	];
 }
 

@@ -7,6 +7,7 @@ import exifr from 'exifr';
 import sharp from 'sharp';
 import { bookPath, getBooks, hasPage, inline } from './books';
 import { getPapers, paperPath } from './papers';
+import { getTalks, talkPath } from './talks';
 import type { Kind, Mark, Picture } from './picture';
 import { getPosts } from './posts';
 
@@ -70,6 +71,7 @@ export async function getUses() {
 	const pages = [
 		...(await getPosts()).map(({ id, data, body }) => ({ href: `/blog/${id}/`, title: data.title, kind: 'Post', body })),
 		...(await getPapers()).map((paper) => ({ href: paperPath(paper), title: paper.data.title, kind: 'Paper', body: paper.body })),
+		...(await getTalks()).map((talk) => ({ href: talkPath(talk), title: talk.data.title, kind: 'Talk', body: talk.body })),
 		...(await getBooks()).filter(hasPage).map((book) => ({ href: bookPath(book), title: book.data.title, kind: 'Book', body: book.body })),
 	];
 	for (const { body = '', ...page } of pages) {

@@ -8,6 +8,7 @@ import { PAGES } from './pages';
 import { describeKind, getPapers, paperPath } from './papers';
 import { KINDS, picturePath } from './picture';
 import { drawingNumber, getPosts, revisions } from './posts';
+import { describeTalk, getTalks, talkPath } from './talks';
 import { tagPath } from './tag-path';
 import { xCard } from './x';
 import { countTags, describeCount, getTagged } from './tags';
@@ -46,6 +47,9 @@ async function readSite() {
 		const { ref, title, description } = paper.data;
 		cards.set(paperPath(paper), { title, text: words(description), facts: [ref, describeKind(paper)] });
 	}
+	for (const talk of await getTalks()) {
+		cards.set(talkPath(talk), { title: talk.data.title, text: words(talk.data.description), facts: [talk.data.ref, describeTalk(talk)] });
+	}
 	for (const book of (await getBooks()).filter(hasPage)) {
 		const { ref, title, take, status, cover, score } = book.data;
 		const made = cover && (await getImage({ src: cover, width: 176, layout: 'none' }));
@@ -67,6 +71,7 @@ async function readSite() {
 	const totals: Record<string, string> = {
 		'/blog/': plural((await getPosts()).length, 'post'),
 		'/papers/': plural((await getPapers()).length, 'paper'),
+		'/talks/': plural((await getTalks()).length, 'talk'),
 		'/tags/': plural(countTags(tagged).length, 'hashtag'),
 		'/books/': plural((await getBooks()).length, 'book'),
 		'/images/': plural((await getPictures()).length, 'image'),

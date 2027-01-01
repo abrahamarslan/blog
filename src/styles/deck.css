@@ -1,0 +1,977 @@
+/* Slides and PDFs. src/lib/deck.ts writes them. The picture fills the frame and nothing ever covers it: where
+   you are, a ruler and the buttons are all underneath, in the same order as on a video. What you say about
+   a slide is last, so the buttons stay still when one note is longer than the next. */
+@import './slides.css';
+
+.bp-deck {
+	--mine: var(--s-4);
+	/* The tallest a page can be. */
+	--most: min(78svh, 54rem);
+	position: relative;
+	margin: var(--s-8) 0;
+	border: 1.5px solid var(--primary);
+	color: var(--text);
+	background: var(--surface);
+	font: 400 var(--t-small)/1.4 var(--font-ui);
+	container: deck / inline-size;
+	scroll-margin-top: 5rem;
+	& :is(ol, ul, li, p, h3, h4, figure) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	& > .sheet-note {
+		padding: var(--s-2) var(--s-4);
+	}
+	& li::marker {
+		content: none;
+	}
+	& [hidden] {
+		display: none !important;
+	}
+	& svg {
+		flex: none;
+	}
+	& > header {
+		display: flex;
+		align-items: baseline;
+		gap: var(--s-4);
+		padding: var(--s-2) var(--s-4);
+		border-bottom: 1px solid var(--line);
+		& b {
+			flex: 1;
+			min-width: 0;
+			color: var(--primary);
+			font: 700 var(--t-text)/1.35 var(--font-ui);
+			overflow-wrap: anywhere;
+			text-wrap: pretty;
+		}
+		& span {
+			flex: none;
+			color: var(--muted);
+			font: 400 var(--t-fact)/1.35 var(--font-code);
+		}
+	}
+
+	/* ---------- The pages ---------- */
+	& .stage {
+		position: relative;
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		background: light-dark(#e3e9fa, #070d20);
+		-webkit-tap-highlight-color: transparent;
+		&::-webkit-scrollbar {
+			display: none;
+		}
+		&:focus-visible {
+			outline: 3px solid var(--accent);
+			outline-offset: -3px;
+		}
+		& > ol {
+			display: flex;
+			gap: var(--s-4);
+		}
+		& > ol > li {
+			display: grid;
+			flex: 0 0 100%;
+			place-items: center;
+			min-width: 0;
+			scroll-snap-align: center;
+			scroll-snap-stop: always;
+			scroll-margin-top: 6rem;
+		}
+	}
+	& .pg {
+		position: relative;
+		width: min(100%, var(--most) * var(--r));
+		aspect-ratio: var(--r);
+		background: #fff;
+		& > :is(img, canvas) {
+			display: block;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+		}
+		&:empty {
+			background: var(--surface);
+		}
+	}
+	/* A4 on a wide screen has paper on both sides of it, so it gets a little air. */
+	&[data-thing='page'] .stage > ol > li {
+		padding-block: var(--s-3);
+	}
+	&[data-thing='page'] .pg {
+		width: min(100% - 2 * var(--s-3), var(--most) * var(--r));
+		box-shadow: 0 0 0 1px var(--line);
+	}
+	& .pick {
+		display: none;
+	}
+	& .problem {
+		display: grid;
+		place-items: center;
+		height: 100%;
+		color: #55607f;
+	}
+	&[data-pdf][data-dim] .pg {
+		background: #141414;
+		& canvas,
+		& > img {
+			filter: invert(0.9) hue-rotate(180deg);
+		}
+	}
+	/* Bigger than the frame: it moves both ways under a finger or a wheel. */
+	&[data-zoomed] .stage {
+		overflow: hidden;
+		& > ol > li {
+			display: block;
+			place-items: normal;
+			height: calc(var(--most) + 2 * var(--s-3));
+			padding-inline: var(--s-3);
+			overflow: auto;
+			scrollbar-width: thin;
+			scrollbar-color: var(--line) transparent;
+		}
+		& .pg {
+			width: calc(min(100%, var(--most) * var(--r)) * var(--zoom));
+			margin-inline: auto;
+		}
+	}
+
+	/* ---------- All of them at once ---------- */
+	&[data-grid] .stage {
+		max-height: max(70svh, 20rem);
+		overflow: hidden auto;
+		scroll-snap-type: none;
+		scrollbar-width: thin;
+		scrollbar-color: var(--line) transparent;
+		& > ol {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 45%), 1fr));
+			gap: var(--s-4);
+			padding: var(--s-4);
+		}
+		& > ol > li {
+			position: relative;
+			display: block;
+			place-items: normal;
+			padding: 0;
+		}
+		& .pg {
+			width: 100%;
+			box-shadow: 0 0 0 1px var(--line);
+			pointer-events: none;
+		}
+		& > ol > li[data-now] .pg {
+			box-shadow: 0 0 0 3px var(--accent);
+		}
+		& .pick {
+			display: block;
+			padding-top: var(--s-2);
+			overflow: hidden;
+			color: var(--text);
+			font: 400 var(--t-small)/1.35 var(--font-ui);
+			text-decoration: none;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			cursor: var(--cur-dart, pointer);
+			/* The whole card. */
+			&::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+			}
+			& b {
+				color: var(--muted);
+				font: 400 var(--t-fact)/1 var(--font-code);
+			}
+			&:focus-visible {
+				outline: none;
+				&::after {
+					outline: 2px solid var(--link);
+					outline-offset: 3px;
+				}
+			}
+			@media (hover: hover) {
+				&:hover {
+					color: var(--link);
+					&::after {
+						box-shadow: 0 0 0 1px var(--link);
+					}
+				}
+			}
+		}
+	}
+
+	/* ---------- Where you are ---------- */
+	& .where {
+		display: flex;
+		align-items: stretch;
+		border-top: 1px solid var(--line);
+		background: var(--surface);
+		& > p {
+			flex: 0 1 auto;
+			max-width: 50%;
+			min-width: 0;
+			align-self: center;
+			padding-inline: var(--s-4) var(--s-2);
+			overflow: hidden;
+			color: var(--primary);
+			font-weight: 600;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			& b {
+				margin-right: var(--s-1);
+				color: var(--muted);
+				font: 400 var(--t-fact)/1 var(--font-code);
+			}
+		}
+		& .bp-along {
+			flex: 1 1 14rem;
+			min-width: 0;
+		}
+		&:not(:has(.bp-along)) > p {
+			max-width: none;
+			padding-block: var(--s-3);
+		}
+		& .scale i:is([data-hit], [data-ink]) {
+			width: 3px;
+			height: 19px;
+			background: var(--accent-ink);
+		}
+		& .scale i[data-ink]:not([data-hit]) {
+			width: 2px;
+			background: #e0452f;
+		}
+	}
+	&[data-many] .scale i:not(:nth-of-type(10n + 1), [data-hit], [data-ink]) {
+		display: none;
+	}
+	&[data-grid] .bp-along {
+		display: none;
+	}
+	&[data-grid] .where > p {
+		max-width: none;
+		padding-block: var(--s-3);
+	}
+	& .leave {
+		display: none;
+	}
+	& .scale .over {
+		position: absolute;
+		bottom: calc(100% + var(--s-1));
+		z-index: 5;
+		width: 9rem;
+		padding: var(--s-1);
+		border: 1px solid var(--line);
+		background: var(--surface);
+		pointer-events: none;
+		translate: -50% 0;
+		& .pg {
+			width: 100%;
+			box-shadow: none;
+			aspect-ratio: var(--r);
+		}
+		& p {
+			padding-top: var(--s-1);
+			overflow: hidden;
+			color: var(--muted);
+			font-size: var(--t-fact);
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	/* ---------- The buttons ---------- */
+	& .tools {
+		position: relative;
+		display: none;
+		border-top: 1px solid var(--line);
+	}
+	&[data-ready] .tools {
+		display: flex;
+	}
+	& .pens {
+		display: flex;
+		border-top: 1px solid var(--line);
+		background: var(--tint);
+	}
+	& :is(.tools, .pens) :is(button, a) {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--s-2);
+		min-height: var(--control);
+		margin: 0;
+		padding: var(--s-1) var(--s-4);
+		border: 0;
+		color: var(--link);
+		background: none;
+		font: 600 var(--t-small)/1.2 var(--font-ui);
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: var(--cur-dart, pointer);
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		transition: background-color 160ms ease;
+		& i {
+			font-style: normal;
+		}
+		&:active {
+			background: var(--press);
+		}
+		@media (hover: hover) {
+			&:hover:not(:active) {
+				background: var(--tint);
+			}
+		}
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: -3px;
+		}
+		&:is([aria-pressed='true'], [aria-expanded='true'], .on) {
+			color: var(--strong);
+			box-shadow: inset 0 -3px var(--accent);
+		}
+	}
+	& :is(.tools, .pens) > button + button {
+		border-left: 1px solid var(--line);
+	}
+	/* What takes you somewhere else is at the far end. */
+	& .tools > [data-do='show'] {
+		margin-left: auto;
+	}
+	& .pens > [data-do='undo'] {
+		margin-left: auto;
+	}
+	& .menu {
+		position: absolute;
+		right: 0;
+		bottom: 100%;
+		z-index: 6;
+		display: grid;
+		width: 15.5rem;
+		max-width: 100%;
+		border: 1.5px solid var(--primary);
+		background: var(--surface);
+		& :is(button, a) {
+			justify-content: start;
+			gap: var(--s-3);
+			&[aria-pressed='true'] {
+				box-shadow: inset 3px 0 var(--accent);
+			}
+		}
+		& > * + * {
+			border-top: 1px solid var(--border) !important;
+		}
+	}
+	& .find {
+		display: flex;
+		align-items: center;
+		border-top: 1px solid var(--line);
+		& input {
+			flex: 1;
+			min-width: 0;
+			height: var(--control);
+			padding: 0 var(--s-4);
+			border: 0;
+			border-radius: 0;
+			color: var(--text);
+			background: none;
+			/* 16px, or iPhones zoom in when it's tapped. */
+			font: 400 var(--t-text)/1.4 var(--font-ui);
+			&::placeholder {
+				color: var(--muted);
+				opacity: 1;
+			}
+			&:focus-visible {
+				outline: 2px solid var(--link);
+				outline-offset: -3px;
+			}
+		}
+		& span {
+			padding-inline: var(--s-2) var(--s-4);
+			color: var(--muted);
+			white-space: nowrap;
+		}
+		& button {
+			display: grid;
+			flex: none;
+			place-items: center;
+			width: var(--control);
+			height: var(--control);
+			padding: 0;
+			border: 0;
+			border-left: 1px solid var(--line);
+			color: var(--link);
+			background: none;
+			cursor: var(--cur-dart, pointer);
+			@media (hover: hover) {
+				&:hover {
+					background: var(--tint);
+				}
+			}
+			&:focus-visible {
+				outline: 2px solid var(--link);
+				outline-offset: -3px;
+			}
+		}
+	}
+
+	/* ---------- The words ---------- */
+	& .note p {
+		max-width: 62ch;
+		font: 400 var(--t-read)/1.55 var(--font-body);
+		text-wrap: pretty;
+	}
+	& .bp-mine[data-none] .note p {
+		color: var(--muted);
+		font: 400 var(--t-small)/1.55 var(--font-ui);
+	}
+	& .read > ol {
+		padding: 0 var(--s-4) var(--s-4);
+		font-size: var(--t-text);
+		line-height: 1.5;
+		counter-reset: slide;
+		& > li {
+			max-width: 62ch;
+			padding-block: var(--s-4);
+			counter-increment: slide;
+			& + li {
+				border-top: 1px solid var(--border);
+			}
+		}
+		& h3 {
+			color: var(--primary);
+			font: 700 var(--t-text)/1.35 var(--font-heading);
+			&::before {
+				content: counter(slide) ' ';
+				color: var(--muted);
+				font: 400 var(--t-fact)/1 var(--font-code);
+			}
+		}
+		& h4 {
+			margin-top: var(--s-2);
+			font: 600 var(--t-text)/1.4 var(--font-ui);
+		}
+		& li :is(ul, ol) {
+			padding-left: var(--s-6);
+			list-style: disc;
+			& li {
+				list-style: inherit;
+				&::marker {
+					content: normal;
+					color: var(--link);
+				}
+			}
+		}
+		& li ol {
+			list-style: decimal;
+		}
+		& .said {
+			margin-top: var(--s-2);
+			padding-left: var(--s-4);
+			border-left: 1.5px solid var(--link);
+			color: var(--muted);
+			font: 400 var(--t-text)/1.5 var(--font-body);
+		}
+		& pre {
+			margin: var(--s-2) 0 0;
+			overflow-x: auto;
+			font: 400 var(--t-fact)/1.6 var(--font-code);
+		}
+		& table {
+			margin-top: var(--s-2);
+			font-size: var(--t-small);
+		}
+		& :is(th, td) {
+			padding: var(--s-1) var(--s-3) var(--s-1) 0;
+			text-align: start;
+		}
+	}
+	& .plain {
+		padding: var(--s-3) var(--s-4);
+		border-top: 1px solid var(--line);
+	}
+
+	/* ---------- Drawn on ---------- */
+	& .ink {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		pointer-events: none;
+		&[data-turned] {
+			display: none;
+		}
+	}
+	&[data-drawing] .stage {
+		touch-action: none;
+		cursor: crosshair;
+		user-select: none;
+		-webkit-user-select: none;
+		& * {
+			cursor: crosshair;
+		}
+	}
+
+	/* ---------- Full screen ---------- */
+	&[data-full] {
+		--most: 100dvh;
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		display: grid;
+		align-content: center;
+		margin: 0;
+		border: 0;
+		background: #000;
+		& > :not(.stage, .where, .sheet-note) {
+			display: none !important;
+		}
+		& .stage {
+			outline: none;
+			background: #000;
+			& > ol > li {
+				height: 100dvh;
+				padding: 0;
+			}
+		}
+		& .pg {
+			width: min(100%, var(--most) * var(--r));
+			box-shadow: none;
+		}
+		& .where {
+			position: absolute;
+			inset: auto 0 0;
+			padding-bottom: env(safe-area-inset-bottom);
+			transition: opacity 200ms ease;
+		}
+		& .leave {
+			display: grid;
+			flex: none;
+			place-items: center;
+			width: var(--control);
+			min-height: var(--control);
+			padding: 0;
+			border: 0;
+			border-left: 1px solid var(--line);
+			color: var(--link);
+			background: none;
+			cursor: var(--cur-dart, pointer);
+			&:focus-visible {
+				outline: 2px solid var(--link);
+				outline-offset: -3px;
+			}
+		}
+		&[data-quiet] {
+			cursor: none;
+			& .where {
+				opacity: 0;
+				pointer-events: none;
+			}
+			& .stage,
+			& .stage * {
+				cursor: none;
+			}
+		}
+		&[data-dark] .stage {
+			visibility: hidden;
+		}
+		&[data-pointer] .stage * {
+			cursor: none;
+		}
+		&[data-pointer]::after {
+			content: '';
+			position: fixed;
+			top: var(--y);
+			left: var(--x);
+			width: 14px;
+			height: 14px;
+			border-radius: 50%;
+			background: #ff3b25;
+			box-shadow: 0 0 12px 4px rgb(255 59 37 / 0.5);
+			translate: -50% -50%;
+			pointer-events: none;
+		}
+	}
+
+	/* ---------- Small screens: where you are gets its own line, and each button's name goes under it ---------- */
+	@container deck (width < 44rem) {
+		& .where {
+			flex-wrap: wrap;
+			& > p {
+				flex: 1 1 0;
+				max-width: none;
+				padding: var(--s-3) var(--s-4) 0;
+			}
+			& .bp-along {
+				flex: 1 0 100%;
+				order: 1;
+			}
+		}
+	}
+	@container deck (width < 36rem) {
+		& :is(.tools, .pens) > button {
+			flex: 1 1 0;
+			flex-direction: column;
+			gap: var(--s-1);
+			min-width: 0;
+			min-height: calc(var(--control) + var(--s-3));
+			margin: 0 !important;
+			padding: var(--s-1);
+			font-size: var(--t-fact);
+			& span {
+				max-width: 100%;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			& i {
+				display: none;
+			}
+		}
+		& .tools > button + button {
+			border-left-color: var(--border);
+		}
+	}
+}
+/* On a phone, all the way to the edges, because a slide's words are small there. */
+@media (width < 36rem) {
+	.prose > .bp-deck {
+		margin-inline: calc(-1 * var(--gutter));
+		border-inline: 0;
+	}
+}
+@media (scripting: enabled) {
+	.bp-deck:not([data-grid]) .bp-along {
+		display: flex;
+	}
+}
+/* Outside the frame too: a copy for the printer, and the rehearsal. */
+.ink {
+	& .pen {
+		stroke: #e0452f;
+		stroke-width: 4;
+	}
+	& .mark {
+		stroke: #ffcf4a;
+		stroke-width: 26;
+		opacity: 0.5;
+		mix-blend-mode: multiply;
+	}
+	.blue + & .mark {
+		opacity: 0.45;
+		mix-blend-mode: screen;
+	}
+}
+::highlight(bp-found) {
+	color: #0b1536;
+	background: #ffb52e;
+}
+html[data-deck-full] {
+	overflow: hidden;
+}
+@media (scripting: none) {
+	.bp-deck .stage {
+		scrollbar-width: thin;
+		&::-webkit-scrollbar {
+			display: block;
+		}
+	}
+	.bp-deck .where {
+		display: none;
+	}
+}
+@media (hover: hover) and (pointer: fine) {
+	.bp-deck:not([data-grid], [data-zoomed], [data-drawing], [data-full]) .stage {
+		cursor: grab;
+	}
+}
+.bp-deck .stage:is([data-dragging], [data-landing]) {
+	scroll-snap-type: none;
+}
+.bp-deck .stage[data-dragging] {
+	cursor: grabbing;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* ---------- The words of a PDF, laid over its picture. From pdf.js. ---------- */
+.bp-deck .words {
+	--min-font-size: 1;
+	--text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+	--min-font-size-inv: calc(1 / var(--min-font-size));
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	line-height: 1;
+	text-align: initial;
+	text-size-adjust: none;
+	transform-origin: 0 0;
+	forced-color-adjust: none;
+	& :is(span, br) {
+		position: absolute;
+		color: transparent;
+		white-space: pre;
+		cursor: text;
+		transform-origin: 0 0;
+	}
+	& > :not(.markedContent),
+	& .markedContent span:not(.markedContent) {
+		--font-height: 0;
+		--scale-x: 1;
+		--rotate: 0deg;
+		font-size: calc(var(--text-scale-factor) * var(--font-height));
+		transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+	}
+	& .markedContent {
+		display: contents;
+	}
+	& ::selection {
+		color: transparent;
+		background: rgb(58 95 217 / 0.3);
+	}
+	& ::highlight(bp-found) {
+		color: transparent;
+		background: rgb(255 181 46 / 0.5);
+	}
+}
+
+/* ---------- Rehearse ---------- */
+.bp-rehearse {
+	width: 100vw;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: var(--s-4);
+	overflow-y: auto;
+	border: 0;
+	color: var(--text);
+	background: var(--bg);
+	font: 400 var(--t-text)/1.45 var(--font-ui);
+	& p {
+		margin: 0;
+	}
+	& .pg {
+		position: relative;
+		aspect-ratio: var(--r, 16 / 9);
+		box-shadow: 0 0 0 1px var(--line);
+	}
+	& .ink {
+		position: absolute;
+		inset: 0;
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	& header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--s-3) var(--s-6);
+	}
+	& .time {
+		color: var(--muted);
+		font-family: var(--font-code);
+		font-variant-numeric: tabular-nums;
+		& b {
+			color: var(--primary);
+			font: 700 var(--t-title)/1 var(--font-code);
+		}
+	}
+	& .pace {
+		padding: var(--s-1) var(--s-3);
+		border-left: 3px solid var(--line);
+		font-weight: 600;
+		&[data-late] {
+			border-color: var(--accent);
+			background: var(--wash);
+		}
+	}
+	& .acts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s-2);
+		margin-left: auto;
+	}
+	& button {
+		display: flex;
+		align-items: center;
+		gap: var(--s-2);
+		min-height: var(--control);
+		padding: var(--s-1) var(--s-4);
+		border: 1px solid var(--line);
+		color: var(--link);
+		background: var(--surface);
+		font: 600 var(--t-small)/1.2 var(--font-ui);
+		cursor: var(--cur-dart, pointer);
+		&.main {
+			border-color: var(--primary);
+			color: var(--on-primary);
+			background: var(--primary);
+		}
+		&:disabled {
+			opacity: 0.4;
+		}
+	}
+	& label {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s-2);
+		margin-block: var(--s-3) var(--s-4);
+		color: var(--muted);
+		font-size: var(--t-small);
+	}
+	& input {
+		width: 5rem;
+		min-height: var(--control);
+		padding: 0 var(--s-2);
+		border: 1px solid var(--field);
+		border-radius: 0;
+		color: var(--text);
+		background: var(--surface);
+		font: 400 var(--t-text)/1 var(--font-ui);
+	}
+	& .desk {
+		display: grid;
+		grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+		gap: var(--s-6);
+	}
+	& .turn {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: var(--s-3);
+	}
+	& .count {
+		color: var(--muted);
+		font: 400 var(--t-fact)/1 var(--font-code);
+	}
+	& .say {
+		min-height: 9rem;
+		font: 400 var(--t-section)/1.45 var(--font-body);
+		text-wrap: pretty;
+	}
+	& .then {
+		margin: var(--s-6) 0 var(--s-2);
+		color: var(--muted);
+		font-size: var(--t-small);
+	}
+	@media (width < 56rem) {
+		& .desk {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		& .acts {
+			margin-left: 0;
+		}
+		& .say {
+			min-height: 0;
+			font-size: var(--t-read);
+		}
+		& .next {
+			width: 12rem;
+		}
+		& [data-act='hall'] {
+			display: none;
+		}
+	}
+}
+.bp-hall {
+	display: grid;
+	place-items: center;
+	height: 100vh;
+	margin: 0;
+	background: #000;
+	cursor: none;
+	& .pg {
+		position: relative;
+		width: min(100vw, 100vh * var(--r));
+	}
+	& .ink {
+		position: absolute;
+		inset: 0;
+		fill: none;
+	}
+}
+
+/* ---------- On paper, every slide, one under the other ---------- */
+.bp-deck-print {
+	display: none;
+}
+@media print {
+	.bp-deck {
+		break-inside: auto;
+		& > :not(header, .stage) {
+			display: none !important;
+		}
+		& .stage {
+			overflow: visible;
+			background: none;
+			& > ol {
+				display: grid;
+				gap: var(--s-4);
+			}
+			& li {
+				break-inside: avoid;
+			}
+		}
+	}
+	html[data-deck-prints] {
+		& body > :not(.bp-deck-print) {
+			display: none !important;
+		}
+		& body {
+			background: none;
+		}
+		& .bp-deck-print {
+			display: block;
+		}
+	}
+	.bp-deck-print {
+		& .pg {
+			position: relative;
+			width: 100vw;
+			overflow: hidden;
+			break-after: page;
+			break-inside: avoid;
+			&:last-child {
+				break-after: auto;
+			}
+		}
+		& .ink {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			fill: none;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+	}
+	:is(.bp-deck, .bp-deck-print) * {
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.bp-deck * {
+		transition: none !important;
+	}
+}
+@media (forced-colors: active) {
+	.bp-deck {
+		& :is(.sl, .pg) {
+			forced-color-adjust: none;
+		}
+		& :is(.tools, .pens) [aria-pressed='true'] {
+			outline: 2px solid Highlight;
+			outline-offset: -4px;
+		}
+	}
+}

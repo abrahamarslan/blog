@@ -30,6 +30,11 @@
 		"text": "All rights reserved. You can read the code and learn from it. Ask before you reuse it.",
 		"site": "GitHub"
 	},
+	"https://policies.google.com/privacy": {
+		"title": "Privacy Policy – Privacy & Terms",
+		"text": "When you use our services, you’re trusting us with your information. We understand this is a big responsibility and work hard to protect your information and put you in control.",
+		"site": "policies.google.com"
+	},
 	"https://www.cloudflare.com/web-analytics/": {
 		"title": "Cloudflare Web Analytics",
 		"text": "Privacy-first, accurate, essential web analytics - for free. Cloudflare Web Analytics allows you to view and track essential stats on the usage of your website.",

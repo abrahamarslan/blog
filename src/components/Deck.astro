@@ -1,0 +1,15 @@
+---
+import '../styles/sheets.css';
+import '../styles/deck.css';
+import { type Asked, drawDeck } from '../lib/deck';
+
+/** Slides or a PDF on an .astro page. In Markdown, write [slides](name) on a line of its own instead. */
+type Props = Asked;
+
+const html = await drawDeck(Astro.props, Astro.url.pathname, new Set());
+---
+
+<Fragment set:html={html} />
+<script>
+	import '../scripts/deck';
+</script>

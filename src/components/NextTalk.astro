@@ -1,0 +1,40 @@
+---
+import { type Talk, comingOf, dayOf, daysOf, talkPath } from '../lib/talks';
+
+interface Props {
+	talk: Talk;
+	/** On the talk's own page, which already has its name. */
+	here?: boolean;
+}
+
+const { talk, here } = Astro.props;
+const times = comingOf(talk);
+---
+
+{/* The site is built once and read for months, so talks.ts checks the day again, and says how long is left. */}
+{
+	times.map((time) => (
+		<div class="bp-next" data-from={dayOf(time.date)} data-to={dayOf(time.until ?? time.date)}>
+			<p class="soon">Coming up</p>
+			{!here && (
+				<h2>
+					<a href={talkPath(talk)}>{talk.data.title}</a>
+				</h2>
+			)}
+			<p class="at">
+				<time datetime={dayOf(time.date)}>{daysOf(time)}</time>
+				{time.url ? (
+					<a class="bp-link" href={time.url}>
+						{time.event}
+					</a>
+				) : (
+					<b>{time.event}</b>
+				)}
+				{time.place && <span>{time.place}</span>}
+			</p>
+			<a class="save" href={`${talkPath(talk)}talk.ics`} download={`${talk.id}.ics`}>
+				Add to calendar
+			</a>
+		</div>
+	))
+}

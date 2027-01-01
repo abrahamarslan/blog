@@ -181,6 +181,34 @@ export const X_POSTS = {
 	notes: 'folded' as 'folded' | 'open',
 };
 
+/** Videos, from YouTube or files of your own. src/lib/videos.ts has how to write one. */
+export const VIDEOS = {
+	/** The speed button goes through these. */
+	speeds: [1, 1.25, 1.5, 2, 0.75],
+	/** In a series, how many seconds until the next one starts. 0 waits for the reader. */
+	next: 5,
+	/** On a wide screen, a playing video goes along in the corner while you read on. */
+	corner: true,
+	/** The browser remembers where the reader stopped. */
+	remember: true,
+	/** Whether what's said starts out open. */
+	transcript: 'folded' as 'folded' | 'open',
+};
+
+/** Slides and PDFs. src/lib/deck.ts has how to put one in a post. */
+export const SLIDES = {
+	/** Whether what you say on each slide starts out open under it. */
+	notes: 'open' as 'folded' | 'open',
+	/** Readers can draw on them. The drawings stay in that reader's browser. */
+	draw: true,
+};
+
+/** The talks page. */
+export const TALKS = {
+	/** Asks organizers to write to you, under the list. */
+	invite: true,
+};
+
 /** Gets the next page ready while the mouse is on its link, so it opens at once. */
 export const NEXT_PAGE_READY = true;
 

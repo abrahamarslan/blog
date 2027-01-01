@@ -6,6 +6,7 @@ import { SITE_TITLE } from '../consts';
 const links = [
 	{ href: '/blog/', label: 'posts' },
 	{ href: '/papers/', label: 'papers' },
+	{ href: '/talks/', label: 'talks' },
 	{ href: '/tags/', label: 'tags' },
 	{ href: '/books/', label: 'books' },
 	{ href: '/images/', label: 'images' },
@@ -15,7 +16,7 @@ const path = Astro.url.pathname;
 ---
 
 <header class="site print:hidden sticky top-0 z-10 bg-bg/85 backdrop-blur-sm">
-	<div class="wrap flex items-center justify-between gap-6 sm:py-4 max-sm:gap-2">
+	<div class="wrap flex items-center justify-between gap-4 sm:py-4 max-sm:gap-2">
 		<a class="brand" href="/" aria-label={`${SITE_TITLE} home`}>
 			{/* These viewBoxes trim the empty margin around each logo. */}
 			<Logo class="hidden sm:block" viewBox="80 78 1049 194" width={195} height={36} aria-hidden="true" />
@@ -31,7 +32,7 @@ const path = Astro.url.pathname;
 			<ul class="menu six flex">
 				{
 					links.map(({ href, label }) => (
-						<li class="sm:not-first:before:mx-1 md:not-first:before:mx-2 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
+						<li class="sm:not-first:before:mx-1 sm:not-first:before:text-muted sm:not-first:before:content-['/'/'']">
 							<a
 								href={href}
 								aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}
@@ -102,7 +103,7 @@ const path = Astro.url.pathname;
 				}
 			}
 		}
-		/* Six links share the width a small phone has. On the smallest they slide. */
+		/* They share the width a phone has. On a small one they slide. */
 		nav {
 			min-width: 0;
 			margin-right: calc(-1 * var(--gutter));
@@ -114,7 +115,7 @@ const path = Astro.url.pathname;
 			--side: clamp(0.125rem, 2.4vw - 0.33rem, 0.8rem);
 			width: max-content;
 			margin-right: 0;
-			font-size: clamp(0.75rem, 4.1vw - 1px, 1.0625rem); /* drawing */
+			font-size: clamp(0.75rem, 3.6vw - 1px, 1.0625rem); /* drawing */
 		}
 		.brand {
 			display: flex;

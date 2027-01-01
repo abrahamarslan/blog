@@ -1,0 +1,67 @@
+---
+import NextTalk from '../../components/NextTalk.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Slider from '../../components/Slider.astro';
+import TalkRow from '../../components/TalkRow.astro';
+import { EMAILS, TALKS } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { PAGES } from '../../lib/pages';
+import { KIND_FILTERS, comingOf, getTalks } from '../../lib/talks';
+import '../../styles/papers.css';
+import '../../styles/slides.css';
+import '../../styles/talks.css';
+
+const { title, intro } = PAGES['/talks/'];
+const talks = await getTalks();
+const coming = talks.filter((talk) => comingOf(talk).length > 0).sort((a, b) => comingOf(a)[0].date.valueOf() - comingOf(b)[0].date.valueOf());
+const kinds = Object.entries(KIND_FILTERS)
+	.map(([kind, name]) => ({ kind, name, count: talks.filter(({ data }) => data.kind === kind).length }))
+	.filter(({ count }) => count > 0);
+// Search only helps once there's something to search.
+const many = talks.length > 3;
+const letter = `mailto:${EMAILS[0]}?subject=${encodeURIComponent('A talk at ')}&body=${encodeURIComponent('The event:\nThe date and place:\nWho comes:\nWhat you’d like me to talk about:\n')}`;
+---
+
+<Base title={title} description={intro} index={talks.length > 0}>
+	<PageHeader title={title} intro={intro} />
+	{talks.length === 0 && <p>The first talk is on its way.</p>}
+	{coming.length > 0 && <section class="bp-coming" aria-label="Coming up">{coming.map((talk) => <NextTalk talk={talk} />)}</section>}
+	{
+		many && (
+			<>
+				<div class="bp-filters" data-things="talks" hidden>
+					{kinds.length > 1 && (
+						<Slider class="kinds">
+							<div role="group" aria-label="Kind of talk">
+								<button type="button" aria-pressed="true" data-show="">
+									All <span>{talks.length}</span>
+								</button>
+								{kinds.map(({ kind, name, count }) => (
+									<button type="button" aria-pressed="false" data-show={kind}>
+										{name} <span>{count}</span>
+									</button>
+								))}
+							</div>
+						</Slider>
+					)}
+					<input type="search" placeholder="Search talks and slides..." aria-label="Search talks and what’s on their slides" autocomplete="off" enterkeyhint="search" />
+				</div>
+				<p class="sr-only" role="status" />
+			</>
+		)
+	}
+	{talks.length > 0 && <ul class="bp-register">{talks.map((talk) => <TalkRow talk={talk} />)}</ul>}
+	{many && <p class="bp-none" hidden>No talk matches that. <button class="bp-link" type="button">Show them all</button></p>}
+	{
+		TALKS.invite && (
+			<p class="bp-invite">
+				Want me to speak at your event? <a class="bp-link" href={letter}>Write to me</a> with the date, the place and who’ll be there.
+			</p>
+		)
+	}
+	<script>
+		import '../../scripts/papers';
+		import '../../scripts/slider';
+		import '../../scripts/talks';
+	</script>
+</Base>

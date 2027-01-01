@@ -1,0 +1,325 @@
+/* Slides and A4 pages. src/lib/slides.ts writes them. 1cqw is a hundredth of the slide, so the same slide
+   fits a thumbnail, a phone, a projector and paper. drawing: none of these sizes are on the type scale. */
+.sl {
+	--paper: #fff;
+	--ink1: #0f2c82;
+	--ink2: #0b1536;
+	--ink3: #55607f;
+	--rule: #9cafec;
+	--soft: #eef2fd;
+	--hot: #ffb52e;
+	--hotline: #b87300;
+	container-type: inline-size;
+	aspect-ratio: 16 / 9;
+	width: 100%;
+	overflow: hidden;
+	background: var(--paper);
+	color: var(--ink2);
+	font-family: var(--font-ui);
+	text-align: start;
+}
+.sl :where(p, ul, ol, li, figure, blockquote) {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.sl.blue {
+	--paper: #0f2c82;
+	--ink1: #fff;
+	--ink2: #fff;
+	--ink3: #c6d2f7;
+	--rule: #6f86cf;
+	--soft: #1b3a95;
+	--hotline: #ffb52e;
+}
+.sl.blue .in {
+	background: linear-gradient(90deg, #ffffff0d 1px, transparent 0) 0 0 / 4cqw 4cqw, linear-gradient(#ffffff0d 1px, transparent 0) 0 0 / 4cqw 4cqw;
+}
+.sl.a4 {
+	aspect-ratio: 210 / 297;
+}
+.sl .in {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: 4cqw 5.5cqw 3.2cqw;
+	font-size: 2.1cqw;
+	line-height: 1.4;
+}
+.sl :is(.top, .end) {
+	display: flex;
+	justify-content: space-between;
+	gap: 2cqw;
+	color: var(--ink3);
+	font: 400 1.5cqw/1.4 var(--font-code);
+	white-space: nowrap;
+}
+.sl .end {
+	margin-top: auto;
+	padding-top: 2cqw;
+}
+.sl .top span:first-child {
+	color: var(--ink1);
+}
+.sl .end span + span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.sl .t {
+	margin-top: 2.6cqw;
+	color: var(--ink1);
+	font: 700 4.3cqw/1.1 var(--font-heading);
+	letter-spacing: -0.025em;
+	text-wrap: balance;
+}
+.sl .h {
+	color: var(--ink1);
+	font: 700 2.2cqw/1.3 var(--font-heading);
+}
+.sl .mid {
+	margin-block: auto;
+}
+.sl.l-cover .t {
+	margin: 0;
+	font-size: 6.6cqw;
+	line-height: 1.04;
+	letter-spacing: -0.035em;
+	max-width: 78cqw;
+}
+.sl .sub {
+	margin-top: 2cqw;
+	color: var(--ink3);
+	font-size: 2.6cqw;
+	line-height: 1.35;
+	max-width: 66cqw;
+}
+.sl .facts {
+	display: flex;
+	width: fit-content;
+	margin-top: 4cqw;
+	border: 1px solid var(--rule);
+}
+.sl .facts li {
+	padding: 1.1cqw 2cqw;
+	font-weight: 600;
+	font-size: 1.9cqw;
+}
+.sl .facts li + li {
+	border-left: 1px solid var(--rule);
+}
+.sl .ps {
+	display: grid;
+	gap: 1.5cqw;
+	align-content: start;
+}
+.sl .ps li {
+	position: relative;
+	padding-left: 3.2cqw;
+	text-wrap: pretty;
+}
+.sl .ps li::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0.7em;
+	width: 1.9cqw;
+	border-top: 0.2cqw solid var(--hotline);
+}
+.sl .side {
+	display: grid;
+	grid-template-columns: 1fr 1.25fr;
+	gap: 4.5cqw;
+	margin-block: auto;
+	align-items: center;
+}
+.sl .side > :only-child {
+	grid-column: 1 / -1;
+}
+.sl .side > * {
+	min-width: 0;
+}
+.sl .two {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2.5cqw;
+	margin-block: auto;
+}
+.sl .two > div {
+	display: grid;
+	gap: 1.6cqw;
+	align-content: start;
+	padding: 2.6cqw;
+	border: 1px solid var(--rule);
+}
+.sl .two > .hot {
+	border: 0.25cqw solid var(--hotline);
+	background: var(--soft);
+}
+.sl .flow {
+	display: grid;
+	gap: 2.8cqw;
+}
+.sl .flow li {
+	position: relative;
+	padding: 1.1cqw 2cqw;
+	border: 1px solid var(--rule);
+	background: var(--soft);
+	text-align: center;
+	font-weight: 600;
+}
+.sl .flow li + li::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	bottom: 100%;
+	height: 2.8cqw;
+	border-left: 1px solid var(--rule);
+}
+.sl .flow li + li::after {
+	content: '';
+	position: absolute;
+	left: calc(50% - 0.6cqw);
+	top: -1.5cqw;
+	width: 1.1cqw;
+	height: 1.1cqw;
+	border: solid var(--rule);
+	border-width: 0 1px 1px 0;
+	rotate: 45deg;
+}
+.sl .flow .hot {
+	border-color: var(--hot);
+	background: var(--hot);
+	color: #0b1536;
+}
+.sl pre {
+	margin: 0;
+	padding: 2cqw;
+	overflow: hidden;
+	border: 1px solid var(--rule);
+	background: var(--soft);
+	font: 400 1.75cqw/1.6 var(--font-code);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	tab-size: 2;
+}
+.sl .bars > div {
+	display: grid;
+	gap: 1.5cqw;
+}
+.sl .bars p {
+	display: grid;
+	gap: 1.4cqw;
+	align-items: center;
+	font-size: 1.9cqw;
+	grid-template-columns: 7.2em 1fr 2.6em;
+}
+.sl .bars i {
+	height: 2.6cqw;
+	background: linear-gradient(var(--rule), var(--rule)) 0 0 / calc(var(--v) * 100%) 100% no-repeat;
+	border-left: 1px solid var(--ink3);
+}
+.sl .bars .hot i {
+	background-image: linear-gradient(var(--hot), var(--hot));
+}
+.sl .bars b {
+	font-family: var(--font-code);
+	font-weight: 600;
+	text-align: end;
+}
+.sl figcaption {
+	margin-top: 1.6cqw;
+	color: var(--ink3);
+	font-size: 1.6cqw;
+}
+.sl blockquote {
+	margin-inline: 0;
+	padding-left: 3cqw;
+	border-left: 0.5cqw solid var(--hot);
+}
+.sl blockquote p {
+	color: var(--ink1);
+	font: italic 400 5cqw/1.25 var(--font-body);
+	text-wrap: balance;
+}
+.sl blockquote footer {
+	margin-top: 2.4cqw;
+	color: var(--ink3);
+}
+/* A4 */
+.sl.a4 .in {
+	padding: 7cqw 8cqw 5cqw;
+	font: 400 1.78cqw/1.5 var(--font-body);
+}
+.sl.a4 .t {
+	font-size: 3.5cqw;
+	line-height: 1.15;
+	margin-top: 3cqw;
+	letter-spacing: -0.015em;
+}
+.sl.a4 .h {
+	font-size: 1.9cqw;
+	margin-bottom: 0.5cqw;
+}
+.sl.a4 .sub {
+	font: 400 1.7cqw/1.4 var(--font-ui);
+	margin: 1.2cqw 0 0;
+}
+.sl.a4 .abstract {
+	margin: 3cqw 0;
+	padding: 2cqw 2.4cqw;
+	border: 1px solid var(--rule);
+	background: var(--soft);
+}
+.sl.a4 .cols {
+	columns: 2;
+	column-gap: 4cqw;
+	margin-top: 3cqw;
+	text-align: justify;
+	hyphens: auto;
+}
+.sl.a4 .cols p {
+	margin-bottom: 1.6cqw;
+}
+.sl.a4 .cols .h {
+	break-after: avoid;
+}
+.sl.a4 .eq {
+	margin-top: 3cqw;
+	padding: 2.4cqw;
+	border-block: 1px solid var(--rule);
+	text-align: center;
+	font: 400 1.9cqw/1.4 var(--font-code);
+}
+.sl.a4 .bars {
+	margin: 3cqw 0 0;
+	padding: 2.4cqw;
+	border: 1px solid var(--rule);
+}
+.sl.a4 figcaption {
+	font-family: var(--font-ui);
+}
+.sl.a4 table {
+	margin-top: 3cqw;
+	border-block: 1.5px solid var(--ink2);
+	font: 400 1.65cqw/1.4 var(--font-ui);
+}
+.sl.a4 :is(th, td) {
+	padding: 0.8cqw 1cqw;
+	text-align: start;
+}
+.sl.a4 thead {
+	border-bottom: 1px solid var(--ink3);
+}
+.sl.a4 tbody tr:last-child {
+	font-weight: 600;
+}
+.sl.a4 .full {
+	margin: 3cqw 0;
+}
+.sl.a4 .refs {
+	list-style: decimal;
+	padding-left: 3cqw;
+	display: grid;
+	gap: 1cqw;
+	margin-top: 1cqw;
+}

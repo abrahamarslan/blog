@@ -1,0 +1,15 @@
+---
+import { render } from 'astro:content';
+import Talk from '../../../layouts/Talk.astro';
+import { getTalks } from '../../../lib/talks';
+
+export async function getStaticPaths() {
+	const talks = await getTalks();
+	return talks.map((talk) => ({ params: { slug: talk.id }, props: { talk, talks } }));
+}
+
+const { talk, talks } = Astro.props;
+const { Content } = await render(talk);
+---
+
+<Talk talk={talk} talks={talks}><Content /></Talk>

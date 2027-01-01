@@ -14,6 +14,7 @@
     "design": "node scripts/design.mjs",
     "picture": "node scripts/picture.mjs",
     "links": "node scripts/links.mjs",
+    "video": "node scripts/video.mjs",
     "newsletter": "npx wrangler@4 deploy --config newsletter/wrangler.jsonc",
     "wall": "npx wrangler@4 deploy --config wall/wrangler.jsonc",
     "wall:dev": "npx wrangler@4 dev --config wall/wrangler.jsonc --port 8787"
@@ -29,9 +30,12 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/charts": "^1.6.1",
     "@tanstack/hotkeys": "^1.1.0",
+    "@videojs/html": "10.10.0",
+    "@videojs/youtube-video": "10.10.0",
     "astro": "^7.5.2",
     "astro-d2": "^0.16.0",
     "katex": "^0.19.4",
+    "pdfjs-dist": "^6.5.438",
     "satori": "^0.67.1",
     "satteri": "^0.11.7",
     "sharp": "^0.35.0",
@@ -39,6 +43,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@napi-rs/canvas": "^1.2.1",
     "exifr": "^7.1.3",
     "lucide-static": "^1.96.0",
     "typescript": "^6.0.3"

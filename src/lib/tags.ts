@@ -5,12 +5,13 @@ import { getPictures } from './images';
 import { type Paper, describeKind, getPapers, paperPath } from './papers';
 import { type Picture, picturePath } from './picture';
 import { type Post, getPosts } from './posts';
+import { type Talk, describeTalk, getTalks, talkPath } from './talks';
 
 const options = { features: { math: true }, mdastPlugins: [hashtagPlugin] };
 const read = new Map<string, Promise<string[]>>();
 
 /** The hashtags typed in the text, found by the same plugin that links them. */
-function typedIn({ body, filePath }: Post | Paper | Book) {
+function typedIn({ body, filePath }: Post | Paper | Book | Talk) {
 	if (!body?.includes('#')) return [];
 	const mdx = filePath?.endsWith('.mdx') ?? false;
 	const key = `${mdx}${body}`;
@@ -28,7 +29,7 @@ function typedInSettings({ data }: Book) {
 }
 
 /** A page's hashtags: the ones in its settings, then the ones in its text. */
-export async function tagsOf(entry: Post | Paper | Book) {
+export async function tagsOf(entry: Post | Paper | Book | Talk) {
 	return [...new Set([...entry.data.tags, ...(entry.collection === 'books' ? typedInSettings(entry) : []), ...(await typedIn(entry))])];
 }
 
@@ -38,7 +39,7 @@ export interface Tagged {
 	description?: string;
 	date: Date;
 	tags: string[];
-	kind: 'post' | 'paper' | 'book' | 'picture';
+	kind: 'post' | 'paper' | 'talk' | 'book' | 'picture';
 	/** Pictures are shown as themselves. */
 	picture?: Picture;
 	/** What it is, when it isn't a post. */
@@ -67,6 +68,16 @@ export async function getTagged(): Promise<Tagged[]> {
 		label: describeKind(paper),
 		draft: paper.data.draft,
 	}));
+	const talks = (await getTalks()).map(async (talk) => ({
+		href: talkPath(talk),
+		title: talk.data.title,
+		description: talk.data.description,
+		date: talk.data.pubDate,
+		tags: await tagsOf(talk),
+		kind: 'talk' as const,
+		label: describeTalk(talk),
+		draft: talk.data.draft,
+	}));
 	const books = (await getBooks()).filter(hasPage).map(async (book) => ({
 		href: bookPath(book),
 		title: book.data.title,
@@ -86,7 +97,7 @@ export async function getTagged(): Promise<Tagged[]> {
 		picture,
 		draft: picture.draft,
 	}));
-	const all: Tagged[] = await Promise.all([...posts, ...papers, ...books, ...pictures]);
+	const all: Tagged[] = await Promise.all([...posts, ...papers, ...talks, ...books, ...pictures]);
 	return all.filter(({ tags }) => tags.length > 0).sort((a, b) => b.date.valueOf() - a.date.valueOf());
 }
 
@@ -99,7 +110,7 @@ export function countTags(items: Tagged[]) {
 
 /** "2 posts and 1 book" */
 export function describeCount(items: Tagged[]) {
-	const parts = (['post', 'paper', 'book', 'picture'] as const).flatMap((kind) => {
+	const parts = (['post', 'paper', 'talk', 'book', 'picture'] as const).flatMap((kind) => {
 		const n = items.filter((item) => item.kind === kind).length;
 		return n ? `${n} ${kind}${n === 1 ? '' : 's'}` : [];
 	});

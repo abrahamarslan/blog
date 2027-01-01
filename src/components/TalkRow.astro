@@ -1,0 +1,37 @@
+---
+import { firstOf, wordsOf } from '../lib/deck';
+import { type Talk, KINDS, dayOf, daysOf, describeTalk, lastOf, talkPath, timesOf } from '../lib/talks';
+import { tagsOf } from '../lib/tags';
+
+interface Props {
+	talk: Talk;
+}
+
+const { talk } = Astro.props;
+const { data } = talk;
+const last = lastOf(talk);
+const more = data.given.length - 1;
+const picture = data.slides ?? data.paper;
+const first = picture && (await firstOf(picture, talk.id));
+const has = [data.slides && 'Slides', data.recording && 'Recording', data.paper && 'Paper'].filter(Boolean);
+const words = [data.ref, data.title, data.description, KINDS[data.kind], ...timesOf(talk).flatMap(({ event, place, date }) => [event, place, date.getUTCFullYear()]), ...(await tagsOf(talk)), ...data.questions.flatMap(({ q, a }) => [q, a]), data.slides && (await wordsOf(data.slides, talk.id))];
+---
+
+<li class="bp-talk" data-kind={data.kind} data-words={words.filter(Boolean).join(' ').toLowerCase()}>
+	{
+		first && (
+			<div class="first" style={`--r:${first.ratio.toFixed(4)}`} inert set:html={first.html} />
+		)
+	}
+	<div class="body">
+		<p class="bp-mono bp-facts">
+			<time datetime={dayOf(last.date)}>{daysOf(last)}</time>
+			<span>{describeTalk(talk)}</span>
+			{data.draft && <strong>Draft</strong>}
+		</p>
+		<h2><a href={talkPath(talk)}>{data.title}</a></h2>
+		<p class="event">{last.event}{last.place && `, ${last.place}`}{more > 0 && <span>, and {more === 1 ? 'once' : `${more} times`} before</span>}</p>
+		<p class="line">{data.description}</p>
+		{has.length > 0 && <ul class="has">{has.map((name) => <li>{name}</li>)}</ul>}
+	</div>
+</li>

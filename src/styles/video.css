@@ -1,0 +1,1142 @@
+/* Videos. src/lib/videos.ts writes them. The controls are under the picture and never on it, so nothing
+   covers what's shown. The timeline is a ruler, to scale: thin marks at round times, taller ones where
+   a chapter starts, and amber where there's a note. */
+.bp-video {
+	--mine: var(--s-4);
+	position: relative;
+	margin: var(--s-8) 0;
+	border: 1.5px solid var(--primary);
+	color: var(--text);
+	background: var(--surface);
+	font: 400 var(--t-small)/1.4 var(--font-ui);
+	scroll-margin-top: 6rem;
+	& :is(p, ol, li) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	& a {
+		margin: 0;
+		padding: 0;
+		color: inherit;
+		background: none;
+		text-decoration: none;
+		&::after {
+			display: none;
+		}
+	}
+	& :is(a, button, .press, .ruler, .volume) {
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+		cursor: var(--cur-dart, pointer);
+	}
+	& :is(a, button, .press, summary):focus-visible {
+		outline: 2px solid var(--link);
+		outline-offset: -3px;
+	}
+	& > header {
+		display: flex;
+		align-items: baseline;
+		gap: var(--s-4);
+		min-height: var(--control);
+		padding: var(--s-2) var(--s-4);
+		border-bottom: 1px solid var(--line);
+		& b {
+			flex: 1;
+			min-width: 0;
+			align-self: center;
+			color: var(--primary);
+			font: 700 var(--t-text)/1.35 var(--font-ui);
+			overflow-wrap: anywhere;
+			text-wrap: pretty;
+		}
+		& .by {
+			flex: none;
+			max-width: 40%;
+			align-self: center;
+			overflow: hidden;
+			color: var(--muted);
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		& a.by {
+			color: var(--link);
+		}
+	}
+	& :is(video-player, media-container) {
+		display: block;
+		outline: none;
+	}
+	/* Only for screen readers. */
+	& media-status-announcer {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	& media-hotkey,
+	& [hidden] {
+		display: none !important;
+	}
+	& svg {
+		display: block;
+		flex: none;
+	}
+
+	/* ---------- The picture ---------- */
+	& .stage {
+		position: relative;
+		width: 100%;
+		max-width: var(--w, none);
+		aspect-ratio: var(--ratio);
+		margin-inline: auto;
+		background: #070d20;
+	}
+	/* Room beside an upright one. */
+	& media-container {
+		background: light-dark(#dfe6fa, #070d20);
+	}
+	& .bar {
+		background: var(--surface);
+	}
+	& .screen {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		background: #070d20;
+	}
+	& :is(video, youtube-video, hls-video) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		object-fit: contain;
+	}
+	& .cover {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		color: var(--on-accent);
+		transition: opacity 200ms ease;
+		& img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			object-fit: cover;
+		}
+		&:focus-visible {
+			outline: 3px solid var(--accent);
+			outline-offset: -6px;
+		}
+	}
+	/* Bottom left, like the first cell of a title block: the middle of the picture stays clear. */
+	& .go {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		min-height: var(--bar);
+		padding-right: var(--s-6);
+		background: var(--accent);
+		font: 600 var(--t-text)/1.3 var(--font-ui);
+		font-variant-numeric: tabular-nums;
+		& i {
+			display: grid;
+			place-items: center;
+			width: var(--bar);
+			height: var(--bar);
+		}
+		& svg {
+			fill: currentcolor;
+			transition: scale 160ms var(--ease-draft);
+		}
+	}
+	@media (hover: hover) {
+		& .cover:hover .go svg {
+			scale: 1.2;
+		}
+	}
+	& .cover:active .go svg {
+		scale: 0.95;
+	}
+	& .over {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		z-index: 2;
+		min-height: var(--control);
+		padding: 0 var(--s-4);
+		border: 0;
+		color: #fff;
+		background: rgb(7 13 32 / 0.86);
+		font: 600 var(--t-small)/1.3 var(--font-ui);
+	}
+	&[data-state] .over {
+		display: none;
+	}
+	&[data-state='awake'] .cover,
+	&[data-state='plain'] .cover {
+		visibility: hidden;
+		opacity: 0;
+		pointer-events: none;
+	}
+	/* While it's coming, a line is drawn along the bottom. */
+	&[data-state='waking'] .screen::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		z-index: 2;
+		height: 3px;
+		background: var(--accent);
+		transform-origin: 0 50%;
+		animation: bp-video-wait 1.4s var(--ease-draft) infinite;
+	}
+	& .trouble {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 3;
+		padding: var(--s-3) var(--s-4);
+		color: var(--on-accent);
+		background: var(--accent);
+		& a {
+			text-decoration: underline 1px;
+			text-underline-offset: 0.2em;
+		}
+	}
+	& ::cue {
+		color: #fff;
+		background: rgb(7 13 32 / 0.86);
+	}
+
+	/* ---------- The ruler ---------- */
+	& .bar {
+		position: relative;
+		border-top: 1px solid var(--line);
+		container-type: inline-size;
+	}
+	&:not([data-state], [data-kind='sound']) .line {
+		border-bottom: 0;
+	}
+	& .line {
+		display: flex;
+		align-items: center;
+		gap: var(--s-3);
+		padding-inline: var(--s-4);
+		color: var(--muted);
+		font: 400 var(--t-fact)/1 var(--font-code);
+		font-variant-numeric: tabular-nums;
+		border-bottom: 1px solid var(--line);
+	}
+	& .now {
+		min-width: 4ch;
+		color: var(--text);
+	}
+	& .long:empty {
+		display: none;
+	}
+	& .ruler {
+		--done: var(--media-slider-fill, 0%);
+		position: relative;
+		flex: 1;
+		display: block;
+		min-width: 0;
+		height: var(--control);
+		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
+		&[data-dragging] {
+			--done: var(--media-slider-pointer);
+		}
+		/* Both ends of what's measured. */
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background:
+				linear-gradient(var(--line) 0 0) 0 50% / 100% 1px,
+				linear-gradient(var(--link) 0 0) 0 50% / 1px 17px,
+				linear-gradient(var(--link) 0 0) 100% 50% / 1px 17px;
+			background-repeat: no-repeat;
+		}
+	}
+	& .marks :is(i, b, u) {
+		position: absolute;
+		top: 50%;
+		left: clamp(0%, var(--t) / var(--length) * 100%, 100%);
+		translate: -50% 0;
+	}
+	& .marks i {
+		width: 1px;
+		height: 5px;
+		background: var(--line);
+	}
+	& .marks b {
+		width: 1.5px;
+		height: 19px;
+		background: var(--link);
+		translate: -50% -50%;
+	}
+	/* A note hangs above the line. */
+	& .marks u {
+		width: 7px;
+		height: 7px;
+		border: 1.5px solid var(--accent-ink);
+		border-radius: 50%;
+		background: var(--surface);
+		translate: -50% -15px;
+	}
+	& .ruler > media-slider-track {
+		position: absolute;
+		inset: calc(50% - 1.5px) 0 auto;
+		display: block;
+		height: 3px;
+	}
+	& :is(media-slider-buffer, media-slider-fill) {
+		position: absolute;
+		inset: 0 auto 0 0;
+		display: block;
+	}
+	& media-slider-buffer {
+		width: var(--media-slider-buffer, 0%);
+		background: var(--press);
+	}
+	& .ruler media-slider-fill {
+		width: var(--done);
+		background: var(--link);
+	}
+	& .ruler > media-slider-thumb {
+		position: absolute;
+		top: 50%;
+		left: var(--done);
+		display: block;
+		width: 11px;
+		height: 11px;
+		background: var(--accent);
+		outline: 1px solid var(--accent-ink);
+		translate: -50% -50%;
+		rotate: 45deg;
+		transition: scale 140ms var(--ease-draft);
+		&:focus-visible {
+			outline: 2px solid var(--link);
+			outline-offset: 3px;
+		}
+	}
+	& .ruler:is([data-interactive], :hover) > media-slider-thumb {
+		scale: 1.25;
+	}
+	/* The part that repeats, measured like anything else: a line between two arrows, and how long it is. */
+	& .again {
+		position: absolute;
+		bottom: 3px;
+		left: calc(var(--from, 0) * 100%);
+		display: none;
+		width: calc((var(--to, 0) - var(--from, 0)) * 100%);
+		height: 9px;
+		border: solid var(--accent-ink);
+		border-width: 0 1px;
+		background: linear-gradient(var(--accent-ink) 0 0) 0 50% / 100% 1px no-repeat;
+		pointer-events: none;
+		& small {
+			position: absolute;
+			top: 50%;
+			left: 100%;
+			padding: 0 var(--s-1);
+			color: var(--accent-ink);
+			font: 700 var(--t-fact)/1 var(--font-code);
+			translate: 0 -50%;
+		}
+		&[data-late] small {
+			right: 100%;
+			left: auto;
+		}
+	}
+	& [data-repeats] .again {
+		display: block;
+	}
+	& .peek {
+		position: absolute;
+		bottom: calc(100% - var(--s-1));
+		left: var(--media-slider-pointer, 0%);
+		z-index: 4;
+		display: grid;
+		border: 1px solid var(--line);
+		color: var(--text);
+		background: var(--surface);
+		font: 400 var(--t-fact)/1.4 var(--font-code);
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 120ms ease;
+		&[data-pointing],
+		&[data-dragging] {
+			opacity: 1;
+		}
+		& media-thumbnail {
+			display: block;
+			max-width: 10rem;
+			max-height: 6rem;
+		}
+		& > span {
+			display: flex;
+			gap: var(--s-2);
+			max-width: 16rem;
+			padding: var(--s-1) var(--s-2);
+		}
+		/* As wide as the small picture. */
+		& media-thumbnail + span {
+			box-sizing: border-box;
+			max-width: 10rem;
+		}
+		& [data-chapter] {
+			overflow: hidden;
+			font-family: var(--font-ui);
+			text-overflow: ellipsis;
+			&:empty {
+				display: none;
+			}
+		}
+	}
+	@media (hover: none) {
+		& .peek:not([data-dragging]) {
+			opacity: 0;
+		}
+	}
+
+	/* ---------- The buttons ---------- */
+	& :is(.row, .rest, .next) {
+		display: flex;
+		align-items: stretch;
+		min-height: var(--control);
+	}
+	& :is(.rest, .next) {
+		flex: 1;
+		min-width: 0;
+	}
+	& .press {
+		display: grid;
+		flex: none;
+		place-items: center;
+		box-sizing: border-box;
+		min-width: var(--control);
+		min-height: var(--control);
+		padding: 0;
+		border: 0;
+		color: var(--link);
+		background: none;
+		user-select: none;
+		-webkit-user-select: none;
+		transition: background-color 160ms ease;
+		& > svg {
+			grid-area: 1 / 1;
+		}
+		&:active {
+			background: var(--press);
+		}
+		@media (hover: hover) {
+			&:hover:not(:active) {
+				background: var(--tint);
+			}
+		}
+	}
+	& .play {
+		border-right: 1px solid var(--line);
+		& svg {
+			fill: currentcolor;
+			&:last-child {
+				fill: none;
+			}
+		}
+		& svg:nth-child(n + 2) {
+			visibility: hidden;
+		}
+	}
+	&[data-state='waking'] .play,
+	& .play[data-started]:not([data-paused]) {
+		& svg:nth-child(1) {
+			visibility: hidden;
+		}
+		& svg:nth-child(2) {
+			visibility: visible;
+		}
+	}
+	& .play[data-ended] {
+		& svg:nth-child(-n + 2) {
+			visibility: hidden !important;
+		}
+		& svg:nth-child(3) {
+			visibility: visible;
+		}
+	}
+	& .ten small {
+		grid-area: 1 / 1;
+		padding-top: 1px;
+		font: 700 0.5rem/1 var(--font-code); /* drawing */
+	}
+	& .mute svg:last-child,
+	& .mute[data-muted] svg:first-child,
+	& .full svg:last-child,
+	& .full[data-fullscreen] svg:first-child {
+		visibility: hidden;
+	}
+	& .mute[data-muted] svg:last-child,
+	& .full[data-fullscreen] svg:last-child {
+		visibility: visible;
+	}
+	& .speed {
+		min-width: 3.5rem;
+		font: 600 var(--t-small)/1 var(--font-ui);
+		font-variant-numeric: tabular-nums;
+		&::after {
+			content: attr(data-rate) '×';
+		}
+		&:not([data-rate])::after {
+			content: '1×';
+		}
+	}
+	/* Amber under what's on. */
+	& :is(.cc[data-active], .repeat[data-on], .float[data-pip]) {
+		box-shadow: inset 0 -3px var(--accent);
+	}
+	& .volume {
+		position: relative;
+		display: block;
+		flex: none;
+		width: 4.5rem;
+		height: var(--control);
+		margin: 0 var(--s-3) 0 var(--s-1);
+		touch-action: none;
+		& media-slider-track {
+			position: absolute;
+			inset: calc(50% - 1px) 0 auto;
+			height: 1px;
+			background: var(--line);
+		}
+		& media-slider-fill {
+			width: var(--media-slider-fill, 100%);
+			height: 3px;
+			top: -1px;
+			background: var(--link);
+		}
+		& media-slider-thumb {
+			position: absolute;
+			top: 50%;
+			left: var(--media-slider-fill, 100%);
+			width: 3px;
+			height: 13px;
+			background: var(--link);
+			translate: -50% -50%;
+			&:focus-visible {
+				outline: 2px solid var(--link);
+				outline-offset: 3px;
+			}
+		}
+	}
+	& .said {
+		flex: 1;
+		align-self: center;
+		min-width: 0;
+		padding-inline: var(--s-2);
+		overflow: hidden;
+		color: var(--muted);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	/* Before it starts there's only one thing to press, on the picture. */
+	&:not([data-state], [data-kind='sound']) .row {
+		display: none;
+	}
+	& .rest {
+		transition: opacity 200ms ease;
+		&[inert] {
+			opacity: 0.4;
+		}
+	}
+	&[data-state='plain'] .bar {
+		display: none;
+	}
+	@media (hover: none) {
+		& .volume {
+			display: none;
+		}
+	}
+	@container (width < 34rem) {
+		& .volume {
+			display: none;
+		}
+	}
+	/* The smallest phones have buttons of their own for the sound. */
+	@container (width < 20rem) {
+		& :is(.mute, .float, .said) {
+			display: none;
+		}
+		& .speed {
+			min-width: var(--control);
+		}
+	}
+	& .next {
+		align-items: center;
+		& span {
+			flex: 1;
+			min-width: 0;
+			padding-inline: var(--s-4);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			font-variant-numeric: tabular-nums;
+		}
+		& button {
+			flex: none;
+			min-height: var(--control);
+			padding: 0 var(--s-4);
+			border: 0;
+			border-left: 1px solid var(--line);
+			color: var(--link);
+			background: none;
+			font: 600 var(--t-small)/1.3 var(--font-ui);
+			&:last-child {
+				color: var(--on-accent);
+				background: var(--accent);
+			}
+		}
+	}
+
+	/* ---------- Chapters ---------- */
+	& .chapters {
+		border-top: 1px solid var(--line);
+		& .track {
+			display: flex;
+			position: relative;
+		}
+		& a {
+			display: grid;
+			flex: none;
+			align-content: center;
+			max-width: 16rem;
+			min-height: var(--bar);
+			padding: var(--s-2) var(--s-4);
+			border-right: 1px solid var(--line);
+			font: 400 var(--t-small)/1.4 var(--font-ui);
+			white-space: nowrap;
+			transition: background-color 160ms ease;
+			&:active {
+				background: var(--press);
+			}
+			@media (hover: hover) {
+				&:hover:not(:active) {
+					background: var(--tint);
+				}
+			}
+			& time {
+				color: var(--muted);
+				font: 400 var(--t-fact)/1.4 var(--font-code);
+			}
+			& span {
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			&[data-on] {
+				box-shadow: inset 0 3px var(--accent);
+				& span {
+					color: var(--primary);
+				}
+			}
+		}
+	}
+
+	/* ---------- Notes, and what's said ---------- */
+	& .bp-mine .note a,
+	& .said-all li > a {
+		color: var(--link);
+		font: 400 var(--t-fact)/1.4 var(--font-code);
+		text-decoration: underline 1px var(--line);
+		text-underline-offset: 0.25em;
+	}
+	& .bp-mine .note a {
+		margin-right: var(--s-1);
+	}
+	& :is(.note [data-on] > span, .said-all [data-on]) {
+		background: var(--wash);
+		box-decoration-break: clone;
+		-webkit-box-decoration-break: clone;
+	}
+	& .bp-mine .peek[data-on] {
+		color: var(--text);
+	}
+	/* .peek is also the ruler's. */
+	& .bp-mine .peek {
+		position: static;
+		display: block;
+		border: 0;
+		background: none;
+		font: inherit;
+		opacity: 1;
+	}
+	& .bp-mine[open] > summary .peek {
+		opacity: 0;
+	}
+	& .said-all {
+		border-top: 1px solid var(--line);
+		& summary {
+			display: flex;
+			align-items: center;
+			gap: var(--s-2);
+			min-height: var(--control);
+			padding-inline: var(--s-4);
+			color: var(--link);
+			list-style: none;
+			user-select: none;
+			-webkit-user-select: none;
+			cursor: var(--cur-dart, pointer);
+			transition: background-color 160ms ease;
+			&::-webkit-details-marker {
+				display: none;
+			}
+			& b {
+				flex: 1;
+				color: inherit;
+			}
+			& svg:last-child {
+				transition: rotate 200ms var(--ease-draft);
+			}
+			&:active {
+				background: var(--press);
+			}
+			@media (hover: hover) {
+				&:hover:not(:active) {
+					background: var(--tint);
+				}
+			}
+		}
+		&[open] > summary svg:last-child {
+			rotate: 180deg;
+		}
+		& ol {
+			max-height: 22rem;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			padding: var(--s-2) var(--s-4) var(--s-4);
+			scrollbar-width: thin;
+			scrollbar-color: var(--line) transparent;
+		}
+		& li {
+			display: grid;
+			grid-template-columns: 4rem 1fr;
+			align-items: baseline;
+			& + li {
+				margin-top: var(--s-3);
+			}
+			& > a {
+				justify-self: start;
+			}
+		}
+		& p {
+			font: 400 var(--t-text)/1.6 var(--font-body);
+			overflow-wrap: anywhere;
+			text-wrap: pretty;
+		}
+		& span[data-t] {
+			cursor: var(--cur-dart, pointer);
+			@media (hover: hover) {
+				&:hover:not([data-on]) {
+					background: var(--tint);
+				}
+			}
+		}
+	}
+
+	/* ---------- Along the bottom, as in a title block ---------- */
+	& .cells {
+		display: flex;
+		margin: 0;
+		border-top: 1px solid var(--line);
+		& > div {
+			display: grid;
+			align-content: center;
+			min-width: 0;
+			min-height: var(--control);
+			padding: var(--s-2) var(--s-4);
+			font: 400 var(--t-fact)/1.4 var(--font-code);
+			& > span {
+				color: var(--muted);
+			}
+			& b {
+				font-weight: 400;
+			}
+			& :is(time, b) {
+				white-space: nowrap;
+			}
+		}
+		& > :is(.copies, .view) {
+			display: flex;
+			flex: none;
+			align-items: center;
+			justify-content: center;
+			gap: var(--s-1);
+			min-height: var(--control);
+			padding: var(--s-2) var(--s-4);
+			border-left: 1px solid var(--line);
+			color: var(--link);
+			font: 600 var(--t-small)/1.3 var(--font-ui);
+			white-space: nowrap;
+			transition: background-color 160ms ease;
+			&:active {
+				background: var(--press);
+			}
+			@media (hover: hover) {
+				&:hover:not(:active, [data-done]) {
+					background: var(--tint);
+				}
+			}
+		}
+		& .copies {
+			margin-left: auto;
+			&[data-done] {
+				color: var(--on-accent);
+				background: var(--accent);
+			}
+		}
+	}
+	@media (width < 30rem) {
+		& > header {
+			display: grid;
+			gap: 0;
+			& .by {
+				max-width: 100%;
+				justify-self: start;
+			}
+		}
+		& .said-all li {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (width < 24rem) {
+		& .cells > div:has(~ .view) {
+			display: none;
+		}
+	}
+
+	/* ---------- In the corner, while you read on ---------- */
+	& .screen[data-corner] {
+		position: fixed;
+		inset: auto var(--s-4) 5rem auto;
+		z-index: 35;
+		width: min(18rem, (100vw - 41rem) / 2);
+		border: 1.5px solid var(--primary);
+		overflow: visible;
+		aspect-ratio: max(var(--ratio), 0.8);
+		animation: bp-video-corner 260ms var(--ease-draft);
+	}
+	& .aside {
+		position: absolute;
+		inset: 100% -1.5px auto;
+		display: flex;
+		border: 1.5px solid var(--primary);
+		border-top: 1px solid var(--line);
+		background: var(--surface);
+		& button {
+			display: flex;
+			align-items: center;
+			gap: var(--s-2);
+			min-width: 0;
+			min-height: var(--control);
+			padding: 0 var(--s-3);
+			border: 0;
+			color: var(--link);
+			background: none;
+			font: 600 var(--t-small)/1.3 var(--font-ui);
+			&:first-child {
+				flex: 1;
+			}
+			&:last-child {
+				border-left: 1px solid var(--line);
+			}
+			&:hover {
+				background: var(--tint);
+			}
+			& span {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
+	}
+
+	/* ---------- Full screen: the picture takes what the controls leave ---------- */
+	& media-container:fullscreen {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		height: 100%;
+		background: #070d20;
+		& .stage {
+			flex: 1;
+			min-height: 0;
+			max-width: none;
+			aspect-ratio: auto;
+		}
+	}
+	&[data-kind='sound'] {
+		& .screen {
+			position: static;
+			height: 0;
+		}
+		& .bar {
+			border-top: 0;
+		}
+		& :is(.full, .float) {
+			display: none;
+		}
+	}
+}
+@keyframes bp-video-wait {
+	from {
+		scale: 0 1;
+	}
+	60%,
+	to {
+		scale: 1 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+@keyframes bp-video-corner {
+	from {
+		opacity: 0;
+		translate: 0 var(--s-4);
+	}
+}
+
+/* ---------- A series ---------- */
+.bp-series {
+	margin: var(--s-8) 0;
+	& .bp-video {
+		margin: 0;
+	}
+	& .bp-video[data-later] {
+		display: none;
+	}
+	& .reel {
+		border: 1.5px solid var(--primary);
+		border-bottom: 0;
+		background: var(--surface);
+		& .track {
+			position: relative;
+			display: flex;
+		}
+		& .track > button {
+			position: relative;
+			display: grid;
+			flex: none;
+			align-content: start;
+			gap: var(--s-1);
+			width: 10rem;
+			padding: var(--s-2);
+			border: 0;
+			border-right: 1px solid var(--line);
+			color: var(--text);
+			background: none;
+			font: 400 var(--t-small)/1.35 var(--font-ui);
+			text-align: left;
+			touch-action: manipulation;
+			-webkit-tap-highlight-color: transparent;
+			cursor: var(--cur-dart, pointer);
+			transition: background-color 160ms ease;
+			&:active {
+				background: var(--press);
+			}
+			@media (hover: hover) {
+				&:hover:not(:active) {
+					background: var(--tint);
+				}
+			}
+			&:focus-visible {
+				outline: 2px solid var(--link);
+				outline-offset: -3px;
+			}
+			&[aria-current] {
+				box-shadow: inset 0 3px var(--accent);
+			}
+		}
+		& .shot {
+			position: relative;
+			display: grid;
+			place-items: center;
+			aspect-ratio: 16 / 9;
+			margin-top: var(--s-half);
+			color: var(--link);
+			background: var(--tint);
+			& img {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				margin: 0;
+				object-fit: cover;
+			}
+			/* How much of it you've seen. */
+			& i {
+				position: absolute;
+				inset: auto 0 0;
+				height: 3px;
+				background: var(--accent);
+				transform-origin: 0 50%;
+				scale: var(--seen, 0) 1;
+			}
+		}
+		& .name {
+			display: -webkit-box;
+			overflow: hidden;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			& b {
+				color: var(--muted);
+				font: 400 var(--t-fact)/1 var(--font-code);
+			}
+		}
+		& time {
+			color: var(--muted);
+			font: 400 var(--t-fact)/1.4 var(--font-code);
+		}
+	}
+}
+
+/* ---------- A few seconds, silent, over and over ---------- */
+.bp-loop {
+	max-width: var(--w, none);
+	margin-inline: auto;
+	& .screen {
+		position: relative;
+		aspect-ratio: var(--ratio);
+		background: #070d20;
+	}
+	& video {
+		display: block;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		object-fit: cover;
+	}
+	& .screen button {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		display: grid;
+		place-items: center;
+		width: var(--control);
+		height: var(--control);
+		padding: 0;
+		border: 0;
+		color: #fff;
+		background: rgb(7 13 32 / 0.72);
+		-webkit-tap-highlight-color: transparent;
+		cursor: var(--cur-dart, pointer);
+		transition: opacity 160ms ease;
+		& svg {
+			grid-area: 1 / 1;
+			fill: currentcolor;
+			&:last-child {
+				visibility: hidden;
+			}
+		}
+		&:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: -4px;
+		}
+	}
+	&[data-paused] .screen button svg {
+		visibility: hidden;
+		&:last-child {
+			visibility: visible;
+		}
+	}
+	/* Out of the way until there's a mouse to use it. */
+	@media (hover: hover) {
+		&:not(:hover, :focus-within, [data-paused]) .screen button {
+			opacity: 0;
+		}
+	}
+}
+
+/* ---------- A moment, from a sentence ---------- */
+a.bp-moment {
+	color: var(--link);
+	text-decoration: none;
+	& svg {
+		display: inline-block;
+		width: 0.8em;
+		height: 0.8em;
+		margin: 0;
+		fill: currentcolor;
+		vertical-align: -0.03em;
+	}
+	& > span {
+		text-decoration: underline 1px var(--line);
+		text-underline-offset: 0.2em;
+	}
+	& time {
+		color: var(--muted);
+		font: 400 0.8em/1 var(--font-code); /* drawing */
+	}
+	&:hover > span {
+		text-decoration-color: currentcolor;
+	}
+}
+
+@media (scripting: none) {
+	.bp-video :is(.bar, .copies),
+	.bp-video:is([data-kind='file'], [data-kind='sound']) .cover,
+	.bp-loop .screen button,
+	.bp-series .reel {
+		display: none;
+	}
+	.bp-series .bp-video[data-later] {
+		display: block;
+		margin-top: var(--s-4);
+	}
+	.bp-video[data-kind='sound'] .screen {
+		height: auto;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	:is(.bp-video, .bp-series, .bp-loop) * {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+@media (forced-colors: active) {
+	.bp-video :is(.ruler media-slider-fill, .ruler media-slider-thumb, .marks b, .marks i, .volume media-slider-fill, .volume media-slider-thumb),
+	.bp-series .shot i {
+		forced-color-adjust: none;
+		background: Highlight;
+	}
+	.bp-video :is([data-on], .cc[data-active]),
+	.bp-series [aria-current] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
+@media print {
+	.bp-video {
+		break-inside: avoid;
+		& :is(.bar, .copies, .go, .over, .said-all) {
+			display: none !important;
+		}
+		& .chapters .track {
+			flex-wrap: wrap;
+		}
+	}
+	.bp-series .reel,
+	.bp-loop .screen button {
+		display: none;
+	}
+	.bp-series .bp-video[data-later] {
+		display: block;
+		margin-top: var(--s-4);
+	}
+}

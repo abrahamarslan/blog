@@ -1,8 +1,8 @@
 // A short message at the bottom of the screen, which screen readers hear too.
 let note: HTMLElement | undefined;
 let timer = 0;
-/** An open dialog hides everything outside it, so there the message goes inside. */
-export const front = () => [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body;
+/** An open dialog, and full screen, hide everything outside them, so there the message goes inside. */
+export const front = () => [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.fullscreenElement ?? document.body;
 export const tell = (text: string) => {
 	if (!note) {
 		note = document.createElement('p');

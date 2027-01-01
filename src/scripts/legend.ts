@@ -85,6 +85,17 @@ const build = () => {
 		for (const id of PICTURE) if (HOTKEYS.keys[id]) row(its, partsOf(HOTKEYS.keys[id]), WHAT[id]);
 		row(its, ['Esc'], 'Close it');
 	}
+	if (document.querySelector('.bp-video')) {
+		make('h3', 'While you’re on a video', box);
+		const its = make('dl', '', box);
+		row(its, ['Space'], 'Play or pause');
+		row(its, ['←', '→'], 'Back or on 5 seconds');
+		row(its, ['J', 'L'], 'Back or on 10 seconds');
+		row(its, ['0', '9'], 'From the start to nearly the end');
+		row(its, ['M'], 'Sound on or off');
+		row(its, ['C'], 'Captions');
+		row(its, ['F'], 'Full screen');
+	}
 	if (hidden > 0) make('p', `${hidden === 1 ? 'One more isn’t' : `${['Two', 'Three'][hidden - 2]} more aren’t`} on this list. You’ll have to find ${hidden === 1 ? 'it' : 'them'}.`, box);
 
 	const label = make('label', '', box);

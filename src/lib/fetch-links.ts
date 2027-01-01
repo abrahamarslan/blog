@@ -7,6 +7,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { youTube } from './video-key.ts';
 import { type KeptLink, linkKey, linksIn, unknownLinks } from './link-key.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -141,19 +142,19 @@ async function findBuilt() {
 	return found;
 }
 
-/** Every address in the posts, papers, reviews and pictures, outside of code. */
+/** Every address in the posts, papers, talks, reviews and pictures, outside of code. */
 async function findLinks() {
 	const found = new Set([...unknownLinks, ...(await findBuilt())]);
 	unknownLinks.clear();
 	for (const [folder, kinds] of [['src/content', /\.mdx?$/], ['src/pages', /\.(astro|mdx?)$/]] as const) {
 		for (const file of await readdir(join(root, folder), { recursive: true })) {
 			if (!kinds.test(file)) continue;
-			const source = (await readFile(join(root, folder, file), 'utf8')).replace(/^(`{3,}|~{3,})[\s\S]*?^\1/gm, '').replace(/`[^`\n]*`/g, '');
+			const source = (await readFile(join(root, folder, file), 'utf8')).replace(/^(`{3,}|~{3,})[\s\S]*?^\1/gm, '').replace(/`[^`\n]*`/g, '').replace(/^\[(?:video|series|slides)\]\(.*$/gm, '');
 			const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---/, '');
 			for (const [, url] of source.matchAll(/\]\(<?(https?:\/\/(?:\([^\s()]*\)|[^\s()<>])+)/g)) found.add(url);
 			for (const [, url] of source.matchAll(/\bhref="(https?:\/\/[^"{}]+)"/g)) found.add(url);
 			// Addresses typed as they are, and "[name]: https://…"
-			if (/\.mdx?$/.test(file)) for (const [url] of body.matchAll(/(?<![("'=/\w])https?:\/\/[^\s<>()"'\]]+/g)) found.add(url.replace(/[.,;:!?*_]+$/, ''));
+			if (/\.mdx?$/.test(file)) for (const [url] of body.matchAll(/(?<![("'=/\w])https?:\/\/[^\s<>()"'\]]+/g)) if (!youTube(url)) found.add(url.replace(/[.,;:!?*_]+$/, ''));
 		}
 	}
 	return [...new Set([...found].map(linkKey).filter((key) => key !== undefined))];

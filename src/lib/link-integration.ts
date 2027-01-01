@@ -2,11 +2,12 @@ import type { AstroIntegration } from 'astro';
 import { LINK_CARDS } from '../consts';
 import { updateLinks } from './fetch-links';
 import { updatePosts } from './fetch-posts';
+import { updateVideos } from './fetch-videos';
 import { unknownLinks } from './link-key';
 
-/** Pages on other sites, and posts on X. */
+/** Pages on other sites, posts on X and videos on YouTube. */
 const lookUp = async (logger: { info(line: string): void; warn(line: string): void }) => {
-	for (const update of LINK_CARDS.on ? [updatePosts, updateLinks] : [updatePosts]) await update((line) => logger.info(line)).catch((error) => logger.warn(String(error)));
+	for (const update of LINK_CARDS.on ? [updatePosts, updateVideos, updateLinks] : [updatePosts, updateVideos]) await update((line) => logger.info(line)).catch((error) => logger.warn(String(error)));
 };
 
 /** Looks up new links while you write, and before a build if you wrote somewhere else. */

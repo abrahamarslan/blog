@@ -3,6 +3,7 @@ import { AUTHOR, SITE_DESCRIPTION, TAGLINE } from '../../consts';
 import { STATUS, authorsOf, getBooks, hasPage } from '../../lib/books';
 import { drawCard } from '../../lib/card';
 import { describeKind, getPapers } from '../../lib/papers';
+import { describeTalk, getTalks, lastOf } from '../../lib/talks';
 import { drawingNumber, getPosts, revisions } from '../../lib/posts';
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -34,6 +35,13 @@ export const getStaticPaths = (async () => {
 			},
 		};
 	});
+	const talks = (await getTalks()).map((talk) => {
+		const { event, date } = lastOf(talk);
+		return {
+			params: { slug: `talks/${talk.id}` },
+			props: { label: `${talk.data.ref} · ${describeTalk(talk).toUpperCase()}`, title: talk.data.title, description: talk.data.description, note: `${event} · ${day.format(date)}` },
+		};
+	});
 	const books = (await getBooks()).filter(hasPage).map((book) => {
 		const { ref, title, take, status, score } = book.data;
 		return {
@@ -47,7 +55,7 @@ export const getStaticPaths = (async () => {
 		};
 	});
 	const site = { label: 'TECHBLUEPRINT', title: TAGLINE, description: SITE_DESCRIPTION, note: AUTHOR };
-	return [...posts, ...papers, ...books, { params: { slug: 'site' }, props: site }];
+	return [...posts, ...papers, ...talks, ...books, { params: { slug: 'site' }, props: site }];
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props }) =>

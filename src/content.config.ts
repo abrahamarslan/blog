@@ -4,6 +4,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { AUTHOR, SECTION_NAV_STYLES } from './consts';
 import { isSlug, slugOf } from './lib/hashtags';
+import { deckSchema } from './lib/slides';
 
 // Written any way you like: design, "Risk management" or "#ai". Typing #design in the text does the same.
 const tags = z
@@ -282,4 +283,42 @@ const images = defineCollection({
 		),
 });
 
-export const collections = { blog, papers, books, images };
+// The words of each deck. src/lib/slides.ts says what every kind of slide can hold.
+const slides = defineCollection({
+	loader: glob({ base: './src/content/slides', pattern: '**/*.{yaml,yml,json}' }),
+	schema: deckSchema,
+});
+
+// One file for each talk. Under the settings goes what it's about, in Markdown, with anything a post can have.
+const talks = defineCollection({
+	loader: glob({ base: './src/content/talks', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		// When this page went up, not when the talk was given.
+		pubDate: z.coerce.date(),
+		// Such as TK-01. Never reuse one.
+		ref: z.string(),
+		kind: z.enum(['talk', 'paper', 'keynote', 'workshop', 'panel', 'podcast']).default('talk'),
+		minutes: z.number().int().positive().optional(),
+		// Each time it was given, or will be. One in the future is next, and it stops being next by itself.
+		given: z
+			.array(z.object({ event: z.string(), date: z.coerce.date(), until: z.coerce.date().optional(), place: z.string().optional(), url: z.url().optional(), note: z.string().optional() }))
+			.min(1),
+		// A file in src/content/slides/ without its ending, or a PDF such as /talks/offline.pdf.
+		slides: z.string().optional(),
+		// The paper that goes with it, written the same way.
+		paper: z.string().optional(),
+		// On YouTube, or a file such as /videos/offline.mp4. Each part can turn the slides to its own.
+		recording: z
+			.object({ url: z.string(), parts: z.array(z.object({ at: z.string().regex(/^\d+(:[0-5]\d){1,2}$/, 'A time, such as "4:20", in quotes.'), name: z.string(), slide: z.number().int().positive().optional() })).default([]) })
+			.optional(),
+		questions: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+		links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+		tags,
+		revisions,
+		draft: z.boolean().default(false),
+	}),
+});
+
+export const collections = { blog, papers, books, images, slides, talks };

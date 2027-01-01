@@ -14,12 +14,14 @@ interface Row {
 	stops: () => number[];
 	/** Whether it's a row just now, or something else, such as a list. */
 	on?: () => boolean;
+	/** Whether a mouse can drag it just now. */
+	drags?: () => boolean;
 	/** What a screen reader calls one of them. */
 	called?: (i: number) => string;
 	turned?: (now: number) => void;
 }
 
-export function along({ stage, bar, stops, on: works = () => true, called, turned }: Row) {
+export function along({ stage, bar, stops, on: works = () => true, drags = () => true, called, turned }: Row) {
 	const scale = bar.querySelector<HTMLElement>('.scale')!;
 	const line = scale.querySelector<HTMLElement>('span')!;
 	const marker = line.querySelector<HTMLElement>('b')!;
@@ -67,6 +69,8 @@ export function along({ stage, bar, stops, on: works = () => true, called, turne
 	const go = (to: number, slowly: boolean) => {
 		goal = Math.min(last, Math.max(0, to));
 		stage.scrollTo({ left: stops()[goal], behavior: slowly && !still.matches ? 'smooth' : 'instant' });
+		// The scroll event comes later, and something else could ask where it is before that.
+		if (!slowly || still.matches) update();
 	};
 	new ResizeObserver(() => {
 		// The same one stays in front when the phone turns.
@@ -76,7 +80,7 @@ export function along({ stage, bar, stops, on: works = () => true, called, turne
 
 	// A flick goes to the next one, and so does a fifth of the way. Less than that slides back.
 	draggable(stage, {
-		on: works,
+		on: () => works() && drags(),
 		land: (speed, by) => {
 			const at = far();
 			const way = Math.abs(speed) >= 0.3 ? speed : Math.abs(by) > stage.clientWidth / 5 ? by : 0;
